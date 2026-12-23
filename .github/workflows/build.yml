@@ -18,8 +18,14 @@ jobs:
       - name: Fixed signing key (from repository secrets)
         env:
           KS_B64: ${{ secrets.KS_B64 }}
+          KS_PASS: ${{ secrets.KS_PASS }}
         run: |
-          if [ -n "$KS_B64" ]; then echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/ks.jks"; echo "KS_PATH=$RUNNER_TEMP/ks.jks" >> $GITHUB_ENV; fi
+          if [ -n "$KS_B64" ]; then
+            printf '%s' "$KS_B64" | tr -cd 'A-Za-z0-9+/=' | base64 -d > "$RUNNER_TEMP/ks.jks" 2>/dev/null || true
+            if keytool -list -keystore "$RUNNER_TEMP/ks.jks" -storepass "$KS_PASS" >/dev/null 2>&1; then
+              echo "KS_PATH=$RUNNER_TEMP/ks.jks" >> $GITHUB_ENV; echo "Using fixed signing key"
+            else echo "Signing secrets unreadable, using default key"; fi
+          fi
       - run: ./gradlew assembleDebug --no-daemon
         env:
           KS_PASS: ${{ secrets.KS_PASS }}
