@@ -1,0 +1,23 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.kraytous.spartan'
+    compileSdk 34
+    defaultConfig {
+        applicationId "com.kraytous.spartan"
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+    }
+    signingConfigs {
+        ks {
+            def p = System.getenv("KS_PATH")
+            if (p) { storeFile file(p); storePassword System.getenv("KS_PASS"); keyAlias "ks"; keyPassword System.getenv("KS_PASS") }
+        }
+    }
+    buildTypes {
+        release { minifyEnabled false }
+        debug { if (System.getenv("KS_PATH")) signingConfig signingConfigs.ks }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
+}

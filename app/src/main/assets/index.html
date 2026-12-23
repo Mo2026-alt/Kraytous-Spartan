@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kraytous Spartan</title>
+<meta name="claude:search" content="Kraytous Spartan is a fitness and bodybuilding training app with a Spartan helmet theme. You enter age, height, weight and goal, and it builds a five-week training plan, supplement timing, meal plans and animated movement guides. Dark bronze and crimson design. Similar to a workout planner or gym tracker.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Cinzel:wght@600;800&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Spartan palette: iron black, bronze, crimson cloak, bone. Layout: phone-first column with a fixed bottom bar. */
+  --ink:#0b0908; --panel:#15110e; --panel2:#1e1814; --line:#3a2e22; --bronze:#c8923b; --gold:#e6bb6a;
+  --crimson:#9b1f1f; --crimson2:#c42c2c; --bone:#efe6d2; --mute:#a89b84; --ok:#6fb26f;
+  --display:"Cinzel","Trajan Pro",Georgia,serif; --body:"Barlow","Segoe UI",system-ui,sans-serif;
+  color-scheme:dark;
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box;margin:0}
+html,body{background:var(--ink);color:var(--bone);font-family:var(--body);font-size:16px;line-height:1.45;-webkit-text-size-adjust:100%}
+body{min-height:100%;padding-bottom:84px;background:
+  radial-gradient(900px 500px at 80% -10%,rgba(155,31,31,.28),transparent 60%),
+  radial-gradient(700px 500px at -10% 40%,rgba(200,146,59,.10),transparent 60%),var(--ink)}
+#bgHelm{position:fixed;inset:0;display:flex;justify-content:center;align-items:flex-start;pointer-events:none;z-index:0;opacity:.13}
+#bgHelm svg{width:min(560px,92vw);margin-top:70px}
+header,main,nav{position:relative;z-index:1}
+header{display:flex;align-items:center;gap:12px;padding:14px 16px 10px;max-width:780px;margin:auto}
+header .logo{width:42px;height:50px;flex:none}
+header h1{font-family:var(--display);font-weight:800;letter-spacing:.14em;font-size:1.05rem;line-height:1.1;text-transform:uppercase}
+header h1 span{display:block;font-family:var(--body);font-weight:500;letter-spacing:.2em;font-size:.68rem;color:var(--bronze);margin-top:3px}
+header .edit{margin-inline-start:auto}
+main{max-width:780px;margin:auto;padding:4px 16px 24px}
+section.tab{display:none}section.tab.on{display:block;animation:rise .35s ease both}
+@keyframes rise{from{opacity:.0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h2{font-family:var(--display);font-size:1.35rem;letter-spacing:.08em;text-transform:uppercase;margin:6px 0 10px;text-wrap:balance}
+h3{font-family:var(--display);font-size:1rem;letter-spacing:.06em;text-transform:uppercase;margin:0 0 6px;color:var(--gold)}
+p.sub{color:var(--mute);margin-bottom:12px}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.card.hero{border-color:var(--bronze);background:linear-gradient(135deg,#2a1210,var(--panel) 60%)}
+.grid{display:grid;gap:10px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}
+@media(max-width:380px){.g3{grid-template-columns:1fr 1fr}}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;border-top:3px solid var(--bronze)}
+.stat b{display:block;font-family:var(--display);font-size:1.5rem;font-variant-numeric:tabular-nums;color:var(--gold)}
+.stat span{font-size:.72rem;color:var(--mute);letter-spacing:.1em;text-transform:uppercase}
+label{display:block;font-size:.8rem;color:var(--mute);letter-spacing:.08em;text-transform:uppercase;margin:0 0 4px}
+input,select{width:100%;background:#0f0c0a;color:var(--bone);border:1px solid var(--line);border-radius:10px;padding:11px 12px;font:inherit;min-height:44px}
+input:focus,select:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.field{margin-bottom:10px}
+button,.btn{font:inherit;cursor:pointer;border:1px solid var(--bronze);background:transparent;color:var(--gold);border-radius:10px;padding:10px 14px;min-height:44px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-size:.82rem;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button:hover,.btn:hover{background:rgba(200,146,59,.12)}
+button.primary{background:linear-gradient(180deg,var(--crimson2),var(--crimson));border-color:#d86a50;color:#fff3e0;box-shadow:0 4px 18px rgba(155,31,31,.4)}
+button.primary:hover{filter:brightness(1.1)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{padding:8px 12px;min-height:40px;border-radius:99px;font-size:.78rem}
+.chip.on{background:var(--bronze);color:#1b1206;border-color:var(--bronze)}
+.chip small{font-weight:500;opacity:.8;text-transform:none;letter-spacing:0}
+.scroll{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px;scroll-snap-type:x proximity}
+.scroll>*{flex:none;scroll-snap-align:start}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--line);color:var(--mute)}
+.pill.t1{color:#1b1206;background:var(--gold);border-color:var(--gold)}
+.pill.t2{color:var(--gold);border-color:var(--bronze)}
+.pill.red{background:var(--crimson);border-color:var(--crimson2);color:#fff}
+.note{border-inline-start:4px solid var(--crimson2);background:rgba(155,31,31,.14);padding:10px 12px;border-radius:0 10px 10px 0;margin:10px 0;font-size:.92rem}
+.note.gold{border-color:var(--bronze);background:rgba(200,146,59,.1)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row.sp{justify-content:space-between}
+.ex{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center}
+.ex h3{margin:0;color:var(--bone);font-size:1rem}
+.ex .meta{color:var(--mute);font-size:.84rem}
+.ex .big{font-family:var(--display);font-size:1.15rem;color:var(--gold);text-align:end;font-variant-numeric:tabular-nums}
+.ex .num{width:28px;height:28px;border-radius:50%;background:var(--crimson);display:inline-grid;place-items:center;font-family:var(--display);font-size:.85rem;margin-right:8px;flex:none}
+.sets{display:none;margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
+.sets.open{display:block}
+.setrow{display:grid;grid-template-columns:34px 1fr 1fr 44px;gap:8px;align-items:center;margin-bottom:6px}
+.setrow span{color:var(--mute);font-size:.85rem}
+.setrow input[type=checkbox]{width:28px;height:28px;min-height:0;accent-color:var(--crimson2)}
+.bar{height:10px;border-radius:99px;background:#0f0c0a;border:1px solid var(--line);overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.macro{display:grid;grid-template-columns:70px 1fr 64px;gap:8px;align-items:center;margin:6px 0;font-size:.9rem}
+.macro .bar i{background:var(--bronze)}
+.tl{list-style:none;padding:0;border-inline-start:2px solid var(--line);margin-inline-start:6px}
+.tl li{padding:0 0 12px 16px;position:relative}
+.tl li::before{content:"";position:absolute;inset-inline-start:-7px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--crimson2);border:2px solid var(--ink)}
+.tl b{font-family:var(--display);color:var(--gold);letter-spacing:.06em;margin-inline-end:6px}
+.meal .items{margin:6px 0 0;padding:0;list-style:none}
+.meal .items li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #26201a;padding:5px 0}
+.meal .items li b{font-variant-numeric:tabular-nums;color:var(--gold);white-space:nowrap}
+.mini{color:var(--mute);font-size:.8rem}
+.coach h3{color:var(--bone)}
+.coach .tagline{color:var(--bronze);font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}
+a{color:var(--gold)}
+ul.clean{padding-inline-start:18px}ul.clean li{margin:3px 0}
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(11,9,8,.96);border-top:2px solid var(--bronze);z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+nav .in{max-width:780px;margin:auto;display:grid;grid-template-columns:repeat(6,1fr)}
+nav button{border:0;border-radius:0;flex-direction:column;gap:2px;padding:8px 2px 7px;min-height:58px;font-size:.62rem;color:var(--mute);letter-spacing:.08em}
+nav button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--gold);background:linear-gradient(180deg,rgba(155,31,31,.35),transparent)}
+#modal{position:fixed;inset:0;z-index:40;background:#0b0908;display:none;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#modal.open{display:block}
+#modal .sheet{max-width:640px;margin:0 auto;padding:12px 16px 40px}
+#modal .top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+.stage{background:radial-gradient(circle at 50% 30%,#2a1a14,#0e0a08 70%);border:1px solid var(--bronze);border-radius:14px;padding:6px;position:relative}
+.stage svg{width:100%;height:auto;max-height:46vh;display:block}
+.phase{min-height:3.2em;margin:8px 2px}
+.phase b{font-family:var(--display);color:var(--gold);letter-spacing:.08em;text-transform:uppercase;margin-inline-end:6px}
+.plan{counter-reset:s;list-style:none;padding:0}
+.plan li{counter-increment:s;display:grid;grid-template-columns:30px 1fr;gap:10px;margin:8px 0}
+.plan li::before{content:counter(s);width:28px;height:28px;border-radius:50%;background:var(--crimson);display:grid;place-items:center;font-family:var(--display);font-size:.85rem}
+.err li::marker{color:var(--crimson2)}
+.sr{position:absolute;left:-9999px}
+@media(min-width:700px){body{font-size:17px}.g3{grid-template-columns:repeat(3,1fr)}}
+
+html[dir=rtl] .note{border-radius:10px 0 0 10px}
+html[lang=ar] body,html[lang=ar] button,html[lang=ar] input,html[lang=ar] select,html[lang=ar] h1,html[lang=ar] h2,html[lang=ar] h3,html[lang=ar] .big,html[lang=ar] .stat b,html[lang=ar] .tl b,html[lang=ar] .phase b,html[lang=ar] .tagline{font-family:"Cairo","Barlow",system-ui,sans-serif}
+html[lang=ar] *{letter-spacing:0!important;text-transform:none!important}
+html[dir=rtl] .stage{direction:ltr}
+#langBtn{font-family:"Cairo","Barlow",sans-serif;padding:8px 14px;min-height:40px;letter-spacing:0}
+
+</style>
+</head>
+<body>
+<div id="bgHelm"><svg viewBox="0 0 240 300" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <defs>
+  <linearGradient id="HB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0c877"/><stop offset=".55" stop-color="#c8923b"/><stop offset="1" stop-color="#7a5319"/></linearGradient>
+  <linearGradient id="HC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c42c2c"/><stop offset="1" stop-color="#6e1111"/></linearGradient>
+ </defs>
+ <!-- crest -->
+ <path d="M26,104 C22,22 218,22 214,104 L196,106 C194,52 46,52 44,106 Z" fill="url(#HC)"/>
+ <g stroke="#2a0909" stroke-width="2" opacity=".55">
+  <path d="M40,100 L48,60"/><path d="M58,94 L62,50"/><path d="M76,90 L78,42"/><path d="M96,88 L96,38"/><path d="M120,87 L120,36"/><path d="M144,88 L144,38"/><path d="M164,90 L162,42"/><path d="M182,94 L178,50"/><path d="M200,100 L192,60"/>
+ </g>
+ <!-- dome and cheek guards -->
+ <path d="M54,110 C54,80 84,66 120,66 C156,66 186,80 186,110 L188,176 C188,220 172,254 150,284 L136,284 L131,232 L109,232 L104,284 L90,284 C68,254 52,220 52,176 Z" fill="url(#HB)" stroke="#4a3210" stroke-width="3"/>
+ <path d="M62,112 C66,88 92,76 120,76 C148,76 174,88 178,112" fill="none" stroke="#fbe2a6" stroke-width="3" opacity=".65"/>
+ <!-- eye openings -->
+ <path d="M72,122 L110,122 L110,160 C96,162 82,158 72,150 Z" fill="#0b0908"/>
+ <path d="M168,122 L130,122 L130,160 C144,162 158,158 168,150 Z" fill="#0b0908"/>
+ <!-- nose guard -->
+ <path d="M110,122 L130,122 L128,196 L112,196 Z" fill="url(#HB)" stroke="#4a3210" stroke-width="2"/>
+ <!-- mouth opening -->
+ <path d="M92,198 L148,198 L142,236 L98,236 Z" fill="#0b0908"/>
+ <path d="M60,176 C62,206 76,236 96,262" fill="none" stroke="#fbe2a6" stroke-width="2.5" opacity=".5"/>
+ <path d="M180,176 C178,206 164,236 144,262" fill="none" stroke="#4a3210" stroke-width="2.5" opacity=".6"/>
+</svg></div>
+<header>
+  <div class="logo"><svg viewBox="0 0 240 300" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <defs>
+  <linearGradient id="HBl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0c877"/><stop offset=".55" stop-color="#c8923b"/><stop offset="1" stop-color="#7a5319"/></linearGradient>
+  <linearGradient id="HCl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c42c2c"/><stop offset="1" stop-color="#6e1111"/></linearGradient>
+ </defs>
+ <!-- crest -->
+ <path d="M26,104 C22,22 218,22 214,104 L196,106 C194,52 46,52 44,106 Z" fill="url(#HCl)"/>
+ <g stroke="#2a0909" stroke-width="2" opacity=".55">
+  <path d="M40,100 L48,60"/><path d="M58,94 L62,50"/><path d="M76,90 L78,42"/><path d="M96,88 L96,38"/><path d="M120,87 L120,36"/><path d="M144,88 L144,38"/><path d="M164,90 L162,42"/><path d="M182,94 L178,50"/><path d="M200,100 L192,60"/>
+ </g>
+ <!-- dome and cheek guards -->
+ <path d="M54,110 C54,80 84,66 120,66 C156,66 186,80 186,110 L188,176 C188,220 172,254 150,284 L136,284 L131,232 L109,232 L104,284 L90,284 C68,254 52,220 52,176 Z" fill="url(#HBl)" stroke="#4a3210" stroke-width="3"/>
+ <path d="M62,112 C66,88 92,76 120,76 C148,76 174,88 178,112" fill="none" stroke="#fbe2a6" stroke-width="3" opacity=".65"/>
+ <!-- eye openings -->
+ <path d="M72,122 L110,122 L110,160 C96,162 82,158 72,150 Z" fill="#0b0908"/>
+ <path d="M168,122 L130,122 L130,160 C144,162 158,158 168,150 Z" fill="#0b0908"/>
+ <!-- nose guard -->
+ <path d="M110,122 L130,122 L128,196 L112,196 Z" fill="url(#HBl)" stroke="#4a3210" stroke-width="2"/>
+ <!-- mouth opening -->
+ <path d="M92,198 L148,198 L142,236 L98,236 Z" fill="#0b0908"/>
+ <path d="M60,176 C62,206 76,236 96,262" fill="none" stroke="#fbe2a6" stroke-width="2.5" opacity=".5"/>
+ <path d="M180,176 C178,206 164,236 144,262" fill="none" stroke="#4a3210" stroke-width="2.5" opacity=".6"/>
+</svg></div>
+  <h1>Kraytous Spartan<span>FORGE · FUEL · FIGHT</span></h1>
+  <button id="langBtn" class="edit" aria-label="Language">العربية</button>
+</header>
+<main>
+  <section class="tab" id="t-enlist"></section>
+  <section class="tab" id="t-camp"></section>
+  <section class="tab" id="t-train"></section>
+  <section class="tab" id="t-moves"></section>
+  <section class="tab" id="t-fuel"></section>
+  <section class="tab" id="t-eat"></section>
+  <section class="tab" id="t-council"></section>
+</main>
+<nav><div class="in" id="nav"></div></nav>
+<div id="modal"></div>
+<script>
+/* ===== Kraytous Spartan: data ===== */
+const MUSCLES = ["Chest","Back","Shoulders","Biceps","Triceps","Quads","Hamstrings","Glutes","Calves","Core"];
+
+/* Exercise library. pat = animation pattern id (null = text guide only). tp: c compound, i isolation */
+const EX = {
+squat:{n:"Barbell back squat",m:"Quads",m2:"Glutes",tp:"c",pat:"squat",eq:"Barbell + rack",
+ start:"Bar on your upper traps, feet shoulder width, toes slightly out. Take a big belly breath, brace, then walk the bar out two steps.",
+ steps:["Brace: air into your belly, ribs down, squeeze the bar into your back.","Sit down and back: hips and knees bend together, knees track over the toes.","Reach at least thigh parallel with a flat back and heels flat.","Drive the floor away, chest and hips rise together, exhale at the top."],
+ cues:["Screw your feet into the floor","Spread the floor with your feet","Chest proud"],
+ err:["Knees caving in","Heels lifting","Hips shooting up first so the back rounds"],yt:"barbell back squat proper form"},
+goblet:{n:"Goblet squat",m:"Quads",m2:"Glutes",tp:"c",pat:"squat",eq:"One dumbbell",
+ start:"Hold one dumbbell vertically against your chest with both hands, elbows pointing down. Feet a little wider than shoulders.",
+ steps:["Take a breath and brace.","Sit straight down between your knees, elbows inside the knees.","Pause one second at the bottom, chest tall.","Stand up by pushing the floor away."],
+ cues:["Elbows inside knees","Tall chest"],err:["Rounding the upper back","Letting the weight pull you forward"],yt:"goblet squat form"},
+deadlift:{n:"Conventional deadlift",m:"Back",m2:"Hamstrings",tp:"c",pat:"deadlift",eq:"Barbell",
+ start:"Bar over mid-foot, feet hip width. Hinge down, grip just outside the knees, shins touch the bar, chest up, pull the slack out of the bar.",
+ steps:["Setup: bar over mid-foot, hips above knees and below shoulders, flat back.","Take the slack out: arms straight, lats tight, brace hard.","Push the floor away, keep the bar touching your legs all the way up.","Lock out hips and knees together, then lower by pushing the hips back first."],
+ cues:["Bend the bar around your shins","Push the floor, don't yank","Lats tight, protect your armpits"],
+ err:["Bar drifting away from the body","Hips shooting up before the bar moves","Rounding the lower back or hyperextending at the top"],yt:"conventional deadlift form setup"},
+rdl:{n:"Romanian deadlift",m:"Hamstrings",m2:"Glutes",tp:"c",pat:"rdl",eq:"Barbell",
+ start:"Stand tall holding the bar at the hips, soft knees, feet hip width. Shoulder blades pulled back.",
+ steps:["Soft knees, then push the hips straight back as if closing a door with your backside.","Bar slides down the thighs, back stays flat.","Stop when you feel a deep hamstring stretch, around mid-shin.","Squeeze the glutes and drive the hips forward to stand."],
+ cues:["Hips back, not down","Keep the bar glued to the legs"],err:["Squatting the movement","Rounding the back to go lower"],yt:"romanian deadlift form"},
+dbrdl:{n:"Dumbbell Romanian deadlift",m:"Hamstrings",m2:"Glutes",tp:"c",pat:"rdl",eq:"Dumbbells",
+ start:"Stand tall with a dumbbell in each hand in front of the thighs, soft knees.",
+ steps:["Push the hips back, dumbbells slide down the legs.","Flat back, feel the hamstrings stretch.","Stop around mid-shin.","Drive the hips forward and squeeze the glutes."],
+ cues:["Hips back","Proud chest"],err:["Rounding the back","Bending the knees too much"],yt:"dumbbell romanian deadlift"},
+bench:{n:"Barbell bench press",m:"Chest",m2:"Triceps",tp:"c",pat:"bench",eq:"Barbell + bench",
+ start:"Lie with eyes under the bar, shoulder blades pinched and pushed into the bench, feet planted. Grip a little wider than shoulders. Unrack with straight arms.",
+ steps:["Pinch the shoulder blades back and down, small arch, feet driving into the floor.","Lower the bar to the lower chest, elbows about 45 to 70 degrees from the body.","Touch lightly and pause for a beat on heavy sets.","Press up and slightly back toward the rack until the elbows lock."],
+ cues:["Bend the bar","Elbows under the bar","Leg drive"],err:["Elbows flared at 90 degrees","Bouncing the bar off the chest","Hips leaving the bench"],yt:"barbell bench press form"},
+dbbench:{n:"Dumbbell bench press",m:"Chest",m2:"Triceps",tp:"c",pat:"bench",eq:"Dumbbells + bench",
+ start:"Sit with the dumbbells on your thighs, lie back and kick them up one at a time. Shoulder blades pinched, feet planted.",
+ steps:["Dumbbells over the chest, palms forward.","Lower until the elbows are slightly below the bench, deep chest stretch.","Press up and slightly in.","Control the way down for two seconds."],
+ cues:["Stretch the chest at the bottom","Wrists stacked over elbows"],err:["Dropping too fast","Flaring the elbows"],yt:"dumbbell bench press form"},
+incdb:{n:"Incline dumbbell press",m:"Chest",m2:"Shoulders",tp:"c",pat:"bench",eq:"Dumbbells + incline bench",
+ start:"Bench at 30 degrees (low incline). Same setup as the dumbbell bench: blades pinched, feet planted.",
+ steps:["Dumbbells above the upper chest.","Lower with control until you feel the stretch.","Press up in a slight arc.","Keep the ribs down, do not over-arch."],
+ cues:["Low incline hits the upper chest best","Slow lowering"],err:["Bench too steep, turns into a shoulder press","Short range of motion"],yt:"incline dumbbell press form"},
+dbfloor:{n:"Dumbbell floor press",m:"Chest",m2:"Triceps",tp:"c",pat:"bench",eq:"Dumbbells",
+ start:"Lie on the floor, knees bent, dumbbells held over the chest.",
+ steps:["Lower until the upper arms touch the floor.","Pause one second.","Press up and squeeze the chest at the top.","Control the way down."],
+ cues:["Elbows at 45 degrees","Pause on the floor"],err:["Bouncing off the floor","Wrists bending back"],yt:"dumbbell floor press"},
+pushup:{n:"Push-up",m:"Chest",m2:"Triceps",tp:"c",pat:null,eq:"Bodyweight",
+ start:"Hands under the shoulders, a straight line from head to heels, glutes and abs tight.",
+ steps:["Lower the chest to just above the floor, elbows about 45 degrees.","Keep the body in one straight line.","Press the floor away until the arms are straight.","Make it harder: feet raised, slow lowering, weight vest."],
+ cues:["Plank first, then push-up","Screw hands into the floor"],err:["Sagging hips","Head dropping forward"],yt:"perfect push up form"},
+ohp:{n:"Barbell overhead press",m:"Shoulders",m2:"Triceps",tp:"c",pat:"ohp",eq:"Barbell",
+ start:"Bar rests on the front shoulders, elbows slightly in front of the bar, grip just outside the shoulders. Glutes and abs squeezed, ribs down.",
+ steps:["Brace and squeeze the glutes.","Press the bar up, move the head back out of the way.","Finish with the bar over mid-foot and the head pushed through.","Lower to the collarbone under control."],
+ cues:["Squeeze glutes","Head through at the top"],err:["Leaning back into a standing incline press","Pressing the bar out in front"],yt:"barbell overhead press form"},
+dbohp:{n:"Dumbbell shoulder press",m:"Shoulders",m2:"Triceps",tp:"c",pat:"ohp",eq:"Dumbbells",
+ start:"Dumbbells at shoulder height, palms forward, abs braced, seated or standing.",
+ steps:["Press the dumbbells up in a slight arc.","Finish with arms straight over the shoulders.","Lower slowly until the elbows are just below the shoulders.","Keep the ribs down."],
+ cues:["Stack wrists over elbows","Slow lowering"],err:["Arching the lower back","Half repetitions"],yt:"dumbbell shoulder press form"},
+latraise:{n:"Lateral raise",m:"Shoulders",tp:"i",pat:null,eq:"Dumbbells or cable",
+ start:"Stand with light dumbbells at your sides, a small bend in the elbows, slight lean forward.",
+ steps:["Raise the arms out to the sides until the hands reach shoulder height.","Lead with the elbows, not the hands.","Pause one second at the top.","Lower over three seconds."],
+ cues:["Pour water out of a jug","Lead with the elbows"],err:["Swinging the body","Shrugging the traps"],yt:"lateral raise form"},
+row:{n:"Barbell bent-over row",m:"Back",m2:"Biceps",tp:"c",pat:"row",eq:"Barbell",
+ start:"Hinge until the torso is about 45 degrees, knees soft, flat back, bar hanging below the shoulders.",
+ steps:["Brace and hold the hinge position.","Pull the bar to the lower ribs, elbows go back and past the body.","Squeeze the shoulder blades together for one second.","Lower under control until the arms are straight."],
+ cues:["Elbows to the back pocket","Chest stays still"],err:["Using the hips to heave","Pulling to the chest with the shrugs"],yt:"barbell bent over row form"},
+dbrow:{n:"One-arm dumbbell row",m:"Back",m2:"Biceps",tp:"c",pat:"row",eq:"Dumbbell + bench",
+ start:"One hand and knee on the bench, flat back, dumbbell hanging under the shoulder.",
+ steps:["Pull the dumbbell toward the hip, elbow close to the body.","Squeeze the back for one second.","Lower slowly to a full stretch.","Keep the torso still, no twisting."],
+ cues:["Elbow to the hip","Full stretch at the bottom"],err:["Twisting the torso","Short pulls"],yt:"one arm dumbbell row form"},
+pullup:{n:"Pull-up",m:"Back",m2:"Biceps",tp:"c",pat:"pullup",eq:"Pull-up bar",
+ start:"Hang from the bar with an overhand grip a little wider than the shoulders, shoulder blades pulled down, legs slightly bent behind you.",
+ steps:["Start from a dead hang with the shoulder blades set.","Drive the elbows down toward the ribs.","Chin clearly over the bar, chest toward the bar.","Lower for three seconds to a full hang. Use a band or negatives if needed."],
+ cues:["Elbows to the back pockets","Chest to the bar"],err:["Kipping and swinging","Half range at the bottom"],yt:"pull up proper form"},
+pulldown:{n:"Lat pulldown",m:"Back",m2:"Biceps",tp:"c",pat:"pullup",eq:"Cable machine",
+ start:"Sit with thighs locked under the pads, grip a bit wider than the shoulders, lean back slightly.",
+ steps:["Pull the shoulder blades down first.","Drive the elbows down to the sides.","Bar to the upper chest, chest up.","Let the arms stretch fully at the top."],
+ cues:["Elbows to the pockets","Chest up to meet the bar"],err:["Leaning way back","Pulling behind the neck"],yt:"lat pulldown form"},
+seatedrow:{n:"Seated cable row",m:"Back",m2:"Biceps",tp:"c",pat:null,eq:"Cable machine",
+ start:"Sit tall, feet on the plates, knees slightly bent, neutral spine, handle in both hands.",
+ steps:["Start with the shoulder blades protracted and the arms straight.","Pull the handle to the stomach, elbows close.","Squeeze the shoulder blades for one second.","Return slowly, do not round the back."],
+ cues:["Chest tall","Pull with the elbows"],err:["Rocking the torso","Shrugging the shoulders"],yt:"seated cable row form"},
+facepull:{n:"Face pull",m:"Shoulders",m2:"Back",tp:"i",pat:null,eq:"Cable + rope",
+ start:"Rope at forehead height, step back, arms straight, feet hip width.",
+ steps:["Pull the rope toward the face, hands apart.","Elbows high and wide, rotate the hands up and back.","Squeeze the rear shoulders for one second.","Return slowly."],
+ cues:["Pull apart","Elbows high"],err:["Too heavy so the torso leans back","Pulling to the chin"],yt:"face pull form"},
+lunge:{n:"Walking lunge",m:"Quads",m2:"Glutes",tp:"c",pat:"lunge",eq:"Dumbbells optional",
+ start:"Stand tall, dumbbells at the sides if you use them, take a long step forward.",
+ steps:["Step far enough that the front shin stays almost vertical.","Lower the back knee toward the floor, torso upright.","Push through the front heel and stand up.","Step into the next lunge with the other leg."],
+ cues:["Tall torso","Back knee kisses the floor"],err:["Short steps that load the knee","Front knee caving in"],yt:"walking lunge form"},
+bss:{n:"Bulgarian split squat",m:"Quads",m2:"Glutes",tp:"c",pat:"lunge",eq:"Bench + dumbbells",
+ start:"Back foot on a bench behind you, front foot about a long step ahead, torso slightly forward.",
+ steps:["Lower straight down, back knee toward the floor.","Front shin stays near vertical, heel down.","Go as deep as comfortable with control.","Push through the whole front foot to stand."],
+ cues:["Drop straight down","Front heel heavy"],err:["Standing too close to the bench","Leaning to one side"],yt:"bulgarian split squat form"},
+legpress:{n:"Leg press",m:"Quads",m2:"Glutes",tp:"c",pat:null,eq:"Machine",
+ start:"Feet shoulder width in the middle of the plate, back and hips flat on the pad.",
+ steps:["Lower the sled until the knees reach about 90 degrees or deeper.","Keep the hips glued to the pad, do not curl the pelvis.","Press through the whole foot.","Stop just before the knees lock."],
+ cues:["Hips stay down","Control the lowering"],err:["Butt lifting off the pad","Locking the knees hard"],yt:"leg press form"},
+legcurl:{n:"Lying leg curl",m:"Hamstrings",tp:"i",pat:null,eq:"Machine",
+ start:"Lie face down, pad just above the heels, hips pressed down.",
+ steps:["Curl the heels toward the glutes.","Squeeze the hamstrings for one second.","Lower for three seconds.","Do not let the hips rise."],
+ cues:["Hips pinned to the pad","Slow lowering"],err:["Swinging","Short range"],yt:"lying leg curl form"},
+legext:{n:"Leg extension",m:"Quads",tp:"i",pat:null,eq:"Machine",
+ start:"Back against the pad, knees in line with the machine pivot, pad on the lower shin.",
+ steps:["Extend the knees until the legs are straight.","Squeeze the quads for one second.","Lower for three seconds.","Do not slam the weight stack."],
+ cues:["Squeeze at the top","Slow lowering"],err:["Kicking the weight","Hips lifting"],yt:"leg extension form"},
+hipthrust:{n:"Barbell hip thrust",m:"Glutes",m2:"Hamstrings",tp:"c",pat:"hipthrust",eq:"Barbell + bench",
+ start:"Upper back on the bench edge, bar across the hips with a pad, feet flat, shins vertical at the top.",
+ steps:["Tuck the chin, ribs down.","Drive through the heels and lift the hips.","At the top the shins are vertical and the body forms a table.","Squeeze the glutes for one second, lower slowly."],
+ cues:["Chin tucked","Ribs down, squeeze at the top"],err:["Over-arching the lower back","Feet too far forward or too close"],yt:"barbell hip thrust form"},
+glutebridge:{n:"Glute bridge",m:"Glutes",m2:"Hamstrings",tp:"i",pat:"hipthrust",eq:"Bodyweight or dumbbell",
+ start:"Lie on your back, knees bent, feet flat close to the hips.",
+ steps:["Press the heels into the floor and lift the hips.","Squeeze the glutes hard at the top.","Hold one second.","Lower slowly. Add a dumbbell on the hips to progress."],
+ cues:["Ribs down","Squeeze, don't arch"],err:["Pushing with the lower back","Feet too far away"],yt:"glute bridge form"},
+calf:{n:"Standing calf raise",m:"Calves",tp:"i",pat:"calf",eq:"Step or machine",
+ start:"Balls of the feet on a step, heels hanging, hold a dumbbell or a rail for balance.",
+ steps:["Lower the heels to a full stretch, pause one second.","Rise as high as you can on the toes.","Pause one second at the top.","Slow lowering, calves respond to full range."],
+ cues:["Stretch, pause, squeeze","Straight knees"],err:["Bouncing","Half range"],yt:"standing calf raise form"},
+curl:{n:"Dumbbell biceps curl",m:"Biceps",tp:"i",pat:"curl",eq:"Dumbbells",
+ start:"Stand tall, dumbbells at your sides, palms forward, elbows pinned to the ribs.",
+ steps:["Curl the dumbbells up, elbows stay still.","Squeeze the biceps at the top.","Lower for three seconds to a full stretch.","No swinging."],
+ cues:["Elbows glued to the sides","Slow lowering"],err:["Swinging the torso","Elbows drifting forward"],yt:"dumbbell bicep curl form"},
+hammer:{n:"Hammer curl",m:"Biceps",tp:"i",pat:"curl",eq:"Dumbbells",
+ start:"Stand tall, palms facing each other, elbows at the sides.",
+ steps:["Curl with the thumbs up.","Elbows stay fixed.","Squeeze at the top.","Lower slowly."],
+ cues:["Thumbs up","Elbows still"],err:["Swinging","Half range"],yt:"hammer curl form"},
+pushdown:{n:"Triceps pushdown",m:"Triceps",tp:"i",pat:"pushdown",eq:"Cable",
+ start:"Face the cable, slight forward lean, elbows pinned to the sides, grip the bar or rope.",
+ steps:["Push down until the arms are fully straight.","Squeeze the triceps for one second.","Let the hands rise back to chest height, elbows stay put.","Do not let the shoulders roll forward."],
+ cues:["Elbows nailed to the ribs","Full lockout"],err:["Elbows flaring","Leaning on the bar with the body"],yt:"triceps pushdown form"},
+ohext:{n:"Overhead triceps extension",m:"Triceps",tp:"i",pat:null,eq:"Dumbbell or cable",
+ start:"Hold one dumbbell overhead with both hands, elbows pointing forward, ribs down.",
+ steps:["Lower the weight behind the head until the triceps are stretched.","Keep the elbows close to the head.","Extend until the arms are straight.","Slow lowering."],
+ cues:["Elbows in","Deep stretch"],err:["Elbows flaring","Arching the back"],yt:"overhead triceps extension form"},
+skull:{n:"Skull crusher",m:"Triceps",tp:"i",pat:null,eq:"EZ bar or dumbbells",
+ start:"Lie on a bench, bar over the forehead with straight arms.",
+ steps:["Bend only at the elbows, lower the bar toward the forehead.","Keep the upper arms still, angled slightly back.","Stretch, then extend.","Use a spotter or light weight at first."],
+ cues:["Only the forearms move","Elbows in"],err:["Elbows flaring","Too heavy"],yt:"skull crusher form"},
+dips:{n:"Dips",m:"Chest",m2:"Triceps",tp:"c",pat:null,eq:"Dip bars",
+ start:"Support yourself on the bars with straight arms, shoulders down, slight forward lean for chest or upright for triceps.",
+ steps:["Lower until the upper arms are about parallel to the floor.","Keep the shoulders down, not hunched.","Press up to full lockout.","Stop if the shoulders hurt."],
+ cues:["Shoulders down","Control the bottom"],err:["Going too deep so the shoulders strain","Swinging"],yt:"dips proper form chest"},
+plank:{n:"Plank",m:"Core",tp:"i",pat:"plank",eq:"Bodyweight",
+ start:"Forearms on the floor, elbows under the shoulders, body in one straight line from head to heels.",
+ steps:["Squeeze the glutes and quads, pull the ribs down.","Push the floor away with the forearms.","Breathe slowly, do not hold the breath.","Stop when the hips sag."],
+ cues:["Glutes tight","Ribs down"],err:["Sagging or piking the hips","Looking up and straining the neck"],yt:"plank proper form"},
+hlr:{n:"Hanging leg raise",m:"Core",tp:"i",pat:null,eq:"Pull-up bar",
+ start:"Hang from the bar, shoulders active, legs together.",
+ steps:["Tilt the pelvis up and raise the knees or straight legs.","Go as high as you can without swinging.","Lower slowly.","Bend the knees to make it easier."],
+ cues:["Curl the pelvis","No swinging"],err:["Swinging","Using only the hip flexors"],yt:"hanging leg raise form"},
+cardioz2:{n:"Zone 2 cardio",m:"Core",tp:"i",pat:null,eq:"Bike, walk, rower",cardio:true,
+ start:"Steady pace where you can still speak in sentences. 30 to 45 minutes.",
+ steps:["Warm up for 5 minutes.","Hold a pace you could keep for an hour.","Nose breathing or short sentences possible.","Cool down and stretch."],cues:["Easy and steady"],err:["Going too hard so you cannot recover for lifting"],yt:"zone 2 cardio explained"},
+hiit:{n:"Sprint intervals",m:"Core",tp:"i",pat:null,eq:"Bike, track, rower",cardio:true,
+ start:"After a full warm-up: 8 rounds of 20 seconds hard, 100 seconds easy.",
+ steps:["Warm up 8 minutes.","20 seconds all-out effort.","100 seconds easy recovery.","Repeat 6 to 10 rounds, cool down."],cues:["Hard but clean form"],err:["Doing it on heavy leg day","Skipping the warm-up"],yt:"sprint interval training bike"}
+};
+Object.keys(EX).forEach(k=>EX[k].id=k);
+
+/* Home / dumbbell substitution */
+const HOME = {squat:"goblet",deadlift:"dbrdl",rdl:"dbrdl",bench:"dbfloor",incdb:"dbfloor",dbbench:"dbfloor",ohp:"dbohp",row:"dbrow",
+ pulldown:"pullup",seatedrow:"dbrow",facepull:"latraise",legpress:"bss",legcurl:"glutebridge",legext:"lunge",hipthrust:"glutebridge",
+ pushdown:"ohext",skull:"ohext",dips:"pushup"};
+
+/* Split templates: each day = list of exercise ids (first = main lift). */
+const SPLITS = {
+ 3:{names:["Full body A","Full body B","Full body A"],
+    days:[["squat","bench","row","latraise","curl","plank"],["deadlift","ohp","pulldown","lunge","pushdown","calf"],["squat","incdb","seatedrow","hipthrust","hammer","plank"]],
+    alt:true},
+ 4:{names:["Upper power","Lower power","Upper volume","Lower volume"],
+    days:[["bench","row","ohp","pullup","curl","pushdown"],["squat","rdl","lunge","calf","plank"],["incdb","pulldown","latraise","seatedrow","hammer","skull"],["deadlift","legpress","hipthrust","legcurl","calf","hlr"]]},
+ 5:{names:["Push","Pull","Legs","Upper","Lower"],
+    days:[["bench","ohp","incdb","latraise","pushdown","ohext"],["pullup","row","facepull","curl","hammer"],["squat","rdl","legpress","legcurl","calf"],["incdb","pulldown","dbohp","seatedrow","latraise","curl"],["deadlift","lunge","hipthrust","legext","calf","plank"]]},
+ 6:{names:["Push A","Pull A","Legs A","Push B","Pull B","Legs B"],
+    days:[["bench","ohp","incdb","latraise","pushdown","ohext"],["pullup","row","facepull","curl","hammer"],["squat","rdl","legpress","legcurl","calf"],["ohp","dbbench","dips","latraise","skull","pushdown"],["deadlift","pulldown","seatedrow","facepull","hammer","curl"],["hipthrust","bss","legext","legcurl","calf","hlr"]]}
+};
+const DAY_TITLES = {
+ "Push":"The Phalanx","Pull":"The Spear","Legs":"The March","Upper":"The Shield","Lower":"The Foundation",
+ "Full":"The Hoplite","Push A":"The Phalanx","Pull A":"The Spear","Legs A":"The March","Push B":"Shield Wall","Pull B":"Javelin","Legs B":"Thermopylae"
+};
+const WEEK_PLAN = [
+ {w:1,tag:"Foundation",rir:"3",note:"Learn the lifts. Stop with 3 clean reps left in the tank."},
+ {w:2,tag:"Build",rir:"2",note:"Add weight or one rep versus last week."},
+ {w:3,tag:"Push",rir:"1",note:"One extra set on every exercise. Last rep is hard but clean."},
+ {w:4,tag:"Spartan week",rir:"0",note:"Maximum effort. Last set of each exercise goes to the limit with perfect form. Compounds stop one rep before form breaks."},
+ {w:5,tag:"Deload",rir:"4",note:"Half the sets, lighter weights. Sleep, eat, and come back stronger."}
+];
+
+/* Supplements */
+const SUPPS = [
+ {id:"protein",n:"Whey or plant protein",tier:1,why:"Convenient way to hit your daily protein target. Whole food works equally well.",dose:(p)=>"20 to 40 g per serving, 1 to 2 servings a day only if food does not reach your target.",src:"ISSN protein position stand"},
+ {id:"creatine",n:"Creatine monohydrate",tier:1,why:"Most researched performance supplement: more strength, power and training volume.",dose:(p)=>`${Math.min(5,Math.max(3,Math.round(p.w*0.1*2)/2))} g every day (about 0.1 g/kg), any time, with water. No loading needed.`,src:"ISSN creatine position stand"},
+ {id:"caffeine",n:"Caffeine (coffee or tablets)",tier:1,why:"Improves performance in many studies when used 60 minutes before training.",dose:(p)=>`Start at ${Math.round(p.w*2)} mg, up to ${Math.round(p.w*3)} to ${Math.round(Math.min(p.w*6,400))} mg, 60 minutes before. Stay under 400 mg a day. None after 14:00 if you sleep badly.`,src:"ISSN caffeine position stand (3 to 6 mg/kg)",adult:true},
+ {id:"d3",n:"Vitamin D3",tier:2,why:"Many people are low, especially with little sun. Test your level first if you can.",dose:(p)=>"1,000 to 2,000 IU daily with a fat-containing meal, unless your doctor says otherwise.",src:"General guidance, check bloodwork"},
+ {id:"omega3",n:"Omega-3 (fish oil)",tier:2,why:"Helps if you eat little oily fish. Supports recovery and general health.",dose:(p)=>"1 to 2 g combined EPA+DHA per day with a meal.",src:"General guidance"},
+ {id:"mag",n:"Magnesium",tier:2,why:"May help sleep quality when your diet is low in it.",dose:(p)=>"200 to 400 mg in the evening (glycinate or citrate).",src:"General guidance"},
+ {id:"lyte",n:"Electrolytes and water",tier:2,why:"Heavy sweating in a hot climate. Keeps training quality up.",dose:(p)=>`Drink about ${(p.w*0.035).toFixed(1)} L a day, more on training days. Add a pinch of salt in hot weather.`,src:"General guidance"},
+ {id:"cit",n:"Citrulline malate",tier:3,why:"Mixed evidence for pump and endurance on high-rep sets. Optional.",dose:(p)=>"6 to 8 g about 45 minutes before training.",src:"Mixed evidence",adult:true},
+ {id:"beta",n:"Beta-alanine",tier:3,why:"Helps efforts of 1 to 4 minutes. Causes harmless tingling. Optional.",dose:(p)=>"3.2 to 6.4 g daily, split into 2 doses.",src:"Mixed evidence",adult:true}
+];
+const AVOID = ["Anabolic steroids, prohormones and SARMs: serious risks to heart, hormones and fertility. Not part of this app.","Testosterone boosters and most fat burners: weak evidence, some contain hidden or banned ingredients.","Mega-dose pre-workouts: stacked stimulants can push you far above 400 mg of caffeine.","Anything you cannot verify: buy products tested by a third party."];
+
+/* Foods per 100 g: [protein, carbs, fat] and grams per unit when countable */
+const FOOD = {
+ chicken:{n:"Chicken breast, cooked",p:31,c:0,f:3.6},
+ beef:{n:"Lean beef or kebab, cooked",p:27,c:0,f:10},
+ fish:{n:"White fish or grilled masgouf",p:22,c:0,f:5},
+ tuna:{n:"Tuna in water",p:26,c:0,f:1},
+ turkey:{n:"Turkey breast, cooked",p:29,c:0,f:1.5},
+ egg:{n:"Whole eggs",p:13,c:1.1,f:11,unit:50,unitName:"egg"},
+ yogurt:{n:"Greek yogurt or low-fat labneh",p:10,c:4,f:2},
+ cottage:{n:"Cottage cheese",p:11,c:3.4,f:4.3},
+ whey:{n:"Whey or protein powder",p:80,c:7,f:5,unit:30,unitName:"scoop"},
+ rice:{n:"Rice, cooked",p:2.7,c:28,f:0.3},
+ bulgur:{n:"Bulgur, cooked",p:3.1,c:19,f:0.2},
+ oats:{n:"Oats, dry",p:13,c:66,f:7},
+ potato:{n:"Potato, boiled",p:2,c:17,f:0.1},
+ pasta:{n:"Pasta, cooked",p:5.8,c:31,f:0.9},
+ bread:{n:"Flatbread or samoon",p:9,c:55,f:1.5},
+ dates:{n:"Dates",p:2.5,c:75,f:0.4,unit:8,unitName:"date"},
+ banana:{n:"Banana",p:1.1,c:23,f:0.3,unit:120,unitName:"banana"},
+ lentils:{n:"Lentils, cooked",p:9,c:20,f:0.4},
+ chickpea:{n:"Chickpeas or hummus base",p:8.9,c:27,f:2.6},
+ sweetp:{n:"Sweet potato, baked",p:2,c:20,f:0.2},
+ olive:{n:"Olive oil",p:0,c:0,f:100},
+ almond:{n:"Almonds",p:21,c:22,f:50},
+ tahini:{n:"Tahini",p:17,c:21,f:54},
+ pb:{n:"Peanut butter",p:25,c:20,f:50},
+ walnut:{n:"Walnuts",p:15,c:14,f:65},
+ avocado:{n:"Avocado",p:2,c:9,f:15}
+};
+/* Menus: each meal slot gives [protein food, carb food, fat food] */
+const MENUS = {
+ A:{name:"Menu A · Chicken and rice",meals:{
+   bf:["egg","oats","pb"],lunch:["chicken","rice","olive"],snack:["yogurt","banana","almond"],pre:["whey","dates","walnut"],dinner:["beef","pasta","olive"],late:["cottage","bread","tahini"]}},
+ B:{name:"Menu B · Bulgur and fish",meals:{
+   bf:["egg","bread","avocado"],lunch:["beef","bulgur","olive"],snack:["whey","banana","almond"],pre:["yogurt","dates","almond"],dinner:["fish","rice","olive"],late:["yogurt","oats","walnut"]}},
+ C:{name:"Menu C · Lentils and tuna",meals:{
+   bf:["yogurt","oats","walnut"],lunch:["turkey","pasta","olive"],snack:["tuna","bread","avocado"],pre:["whey","banana","pb"],dinner:["chicken","bulgur","olive"],late:["cottage","oats","almond"]}}
+};
+const MEAL_SETS = {
+ 3:[{k:"bf",l:"Breakfast",s:.28},{k:"lunch",l:"Lunch",s:.40},{k:"dinner",l:"Dinner",s:.32}],
+ 4:[{k:"bf",l:"Breakfast",s:.25},{k:"lunch",l:"Lunch",s:.30},{k:"pre",l:"Training snack",s:.15},{k:"dinner",l:"Dinner",s:.30}],
+ 5:[{k:"bf",l:"Breakfast",s:.22},{k:"lunch",l:"Lunch",s:.26},{k:"pre",l:"Training snack",s:.14},{k:"dinner",l:"Dinner",s:.26},{k:"late",l:"Before bed",s:.12}]
+};
+
+/* Coaches and the ideas the plan borrows */
+const COACHES = [
+ {n:"Mike Israetel",tag:"Sport physiologist, Renaissance Periodization",idea:"Volume landmarks: MEV (minimum to grow), MAV (best growth), MRV (the ceiling). Run 4 to 6 week blocks, add a set each week, then deload.",use:"The 5-week cycle: sets rise through weeks 1 to 4, week 5 is the deload.",q:"Renaissance Periodization volume landmarks"},
+ {n:"Brad Schoenfeld",tag:"Hypertrophy researcher",idea:"Train each muscle at least twice a week. Around 10+ hard sets per muscle per week grow muscle, and 12 to 20 is a common sweet spot in trained lifters.",use:"Every muscle is hit two times a week in the 3 to 6 day splits.",q:"Brad Schoenfeld hypertrophy training volume frequency"},
+ {n:"Jeff Nippard",tag:"Science-based bodybuilder",idea:"Push, pull, legs with deliberate tempo, full range of motion and stretched-position exercises.",use:"Slow lowering (about 3 seconds) and full stretch on every set.",q:"Jeff Nippard science based hypertrophy program"},
+ {n:"Arnold Schwarzenegger",tag:"7x Mr. Olympia",idea:"High volume, train the weak points first, strong mind-muscle connection, chest and back together.",use:"Weak-point rule: put your lagging muscle first in the week.",q:"Arnold Schwarzenegger training philosophy"},
+ {n:"Dorian Yates",tag:"6x Mr. Olympia",idea:"High Intensity Training: few warm-up sets then one or two all-out working sets with strict form.",use:"Week 4 'Spartan week' last sets go to the limit.",q:"Dorian Yates HIT training"},
+ {n:"Ronnie Coleman",tag:"8x Mr. Olympia",idea:"Heavy basics: squats, deadlifts, presses, rows, with a lot of consistent effort over many years.",use:"Compounds first in every session, always.",q:"Ronnie Coleman training heavy basics"},
+ {n:"Mark Rippetoe",tag:"Starting Strength",idea:"Novices get strong fastest by adding a small weight to the barbell every session.",use:"Beginner rule: add 2.5 kg to the squat and deadlift, 1 to 2.5 kg to presses, while form stays clean.",q:"Starting Strength linear progression"},
+ {n:"Jim Wendler",tag:"5/3/1",idea:"Slow, planned progression of the main lifts, leaving reps in reserve most weeks, with a deload.",use:"Strength goal: the main lift uses 3 to 5 reps and long rests.",q:"Jim Wendler 5/3/1 explained"},
+ {n:"Reg Park and Bill Starr",tag:"Classic 5x5",idea:"Five sets of five on the big lifts builds size and strength together. Arnold's early mentor was Reg Park.",use:"Strength goal: main lift 5 sets of 3 to 5 reps.",q:"5x5 training Reg Park Bill Starr"},
+ {n:"Eric Helms",tag:"Coach, 3D Muscle and Strength",idea:"Priority order: calories and protein, then training volume, then frequency, then fine details like exercise selection.",use:"The Eat and Fuel tabs come before the exercise details.",q:"Eric Helms muscle and strength pyramid"},
+ {n:"Kuba Cielen",tag:"Kuba Method",idea:"Few quality sets, slow controlled lowering, and exercises that load the muscle in a stretched position.",use:"Three second lowering and pause in the stretch.",q:"Kuba Method hypertrophy"},
+ {n:"Louie Simmons",tag:"Westside Barbell",idea:"Rotate the heaviest exercise often and also train speed with lighter weights.",use:"Advanced users can rotate variations every 4 to 6 weeks.",q:"Westside Barbell max effort method"},
+ {n:"Milo of Croton",tag:"Ancient Greek wrestler (legend)",idea:"Said to have carried a calf every day until it was a full-grown bull. The oldest story of progressive overload: a little more, consistently.",use:"The core rule of this app: beat last week by a rep or a little weight.",q:"Milo of Croton progressive overload story"}
+];
+
+const TIPS = [
+ "Sleep 7 to 9 hours. Muscles grow when you rest, not in the gym.",
+ "Weigh yourself every morning, compare weekly averages, not single days.",
+ "If your weekly average does not move for 2 weeks, change calories by about 5 to 10%.",
+ "Film your heavy sets from the side. Your phone is the best coach.",
+ "Walk 7,000 to 10,000 steps a day. It helps recovery and fat loss without hurting your lifting.",
+ "Warm up properly: 5 minutes easy cardio, joint circles, then two or three lighter ramp-up sets of your first lift."
+];
+
+</script>
+<script>
+/* ===== Kraytous Spartan: movement animator (side-view skeleton) =====
+   Coordinates are [x, up] where up is height above the floor. Figure faces right. */
+const L = {thigh:48, shin:46, torso:62, ua:32, fa:30, neck:8, head:9, foot:20};
+const GROUND = 240;
+const RAD = Math.PI/180;
+const dirA = a => [Math.sin(a*RAD), Math.cos(a*RAD)];           // 0 deg = up, 90 = forward
+const add = (a,b) => [a[0]+b[0], a[1]+b[1]];
+const sub = (a,b) => [a[0]-b[0], a[1]-b[1]];
+const mul = (a,k) => [a[0]*k, a[1]*k];
+const len = a => Math.hypot(a[0], a[1]);
+
+function ik(a, b, l1, l2, pref){
+  let d = sub(b, a), dist = len(d);
+  const maxd = l1 + l2 - 0.01;
+  if (dist > maxd){ d = mul(d, maxd/dist); dist = maxd; b = add(a, d); }
+  if (dist < 1) dist = 1;
+  const u = mul(d, 1/dist);
+  const x = (dist*dist + l1*l1 - l2*l2) / (2*dist);
+  const h = Math.sqrt(Math.max(0, l1*l1 - x*x));
+  const base = add(a, mul(u, x)), perp = [-u[1], u[0]];
+  const j1 = add(base, mul(perp, h)), j2 = sub(base, mul(perp, h));
+  const pv = {front:[1,0], back:[-1,0], up:[0,1], down:[0,-1]}[pref || "front"];
+  const dot = (j) => (j[0]-base[0])*pv[0] + (j[1]-base[1])*pv[1];
+  return {joint: dot(j1) >= dot(j2) ? j1 : j2, end: b};
+}
+
+/* Pattern definitions. Every key: label, d (what to do), pose fields.
+   A ankle, A2 far ankle, H hip or S shoulder (anchor), tor torso angle, Wr hand relative to shoulder, W hand absolute, Wh hand relative to hip. */
+const PAT = {
+ squat:{anchor:"H", kp:"front", ep:"back", gear:"bar", scene:[], keys:[
+  {label:"Setup",d:"Bar on your upper back, big belly breath, brace.",A:[112,8],H:[104,102],tor:0,Wr:[-4,2]},
+  {label:"Descent",d:"Hips go back and down, knees follow the toes.",A:[112,8],H:[88,78],tor:20,Wr:[-4,2]},
+  {label:"Bottom",d:"Thighs parallel or lower, chest up, heels flat.",A:[112,8],H:[76,56],tor:38,Wr:[-4,2]},
+  {label:"Drive",d:"Push the floor away. Chest and hips rise together.",A:[112,8],H:[88,78],tor:20,Wr:[-4,2]}]},
+ deadlift:{anchor:"H", kp:"front", ep:"back", gear:"bar", barR:20, scene:[], keys:[
+  {label:"Setup",d:"Bar over mid-foot, flat back, take the slack out.",A:[112,8],H:[66,54],tor:62,Wr:[1,-61]},
+  {label:"Pull",d:"Push the floor away. Bar slides up the legs.",A:[112,8],H:[84,78],tor:45,Wr:[1,-61]},
+  {label:"Lockout",d:"Hips and knees lock together. Stand tall, do not lean back.",A:[112,8],H:[104,102],tor:0,Wr:[4,-61]},
+  {label:"Lower",d:"Hips back first, then bend the knees. Bar stays close.",A:[112,8],H:[84,78],tor:45,Wr:[1,-61]}]},
+ rdl:{anchor:"H", kp:"front", ep:"back", gear:"bar", barR:15, scene:[], keys:[
+  {label:"Stand tall",d:"Soft knees, bar at the hips, shoulder blades back.",A:[112,8],H:[104,102],tor:0,Wr:[4,-61]},
+  {label:"Hips back",d:"Push the hips straight back, bar slides down the thighs.",A:[112,8],H:[74,92],tor:70,Wr:[0,-61]},
+  {label:"Stretch",d:"Flat back, hamstrings stretched, bar near mid-shin.",A:[112,8],H:[68,89],tor:82,Wr:[0,-61]},
+  {label:"Hips forward",d:"Squeeze the glutes and drive the hips through.",A:[112,8],H:[74,92],tor:70,Wr:[0,-61]}]},
+ bench:{anchor:"S", kp:"up", ep:"down", gear:"bar", barR:13, scene:["bench"], keys:[
+  {label:"Unrack",d:"Blades pinched, feet planted, arms straight over the shoulders.",A:[168,8],S:[62,54],tor:-90,Wr:[4,61]},
+  {label:"Lower",d:"Elbows about 45 to 70 degrees. Bar to the lower chest.",A:[168,8],S:[62,54],tor:-90,Wr:[17,15]},
+  {label:"Touch",d:"Light touch, pause for a beat. No bouncing.",A:[168,8],S:[62,54],tor:-90,Wr:[17,13]},
+  {label:"Press",d:"Drive the feet and press the bar up and slightly back.",A:[168,8],S:[62,54],tor:-90,Wr:[4,61]}]},
+ ohp:{anchor:"H", kp:"front", ep:"down", gear:"bar", barR:13, scene:[], keys:[
+  {label:"Rack",d:"Bar on the front shoulders, glutes and abs tight.",A:[112,8],H:[104,102],tor:0,Wr:[17,3]},
+  {label:"Press",d:"Move the head back, drive the bar straight up.",A:[112,8],H:[104,102],tor:0,Wr:[8,36]},
+  {label:"Lockout",d:"Head through, bar over mid-foot, arms locked.",A:[112,8],H:[104,102],tor:0,Wr:[3,61]},
+  {label:"Lower",d:"Bring the bar back to the collarbone under control.",A:[112,8],H:[104,102],tor:0,Wr:[8,36]}]},
+ row:{anchor:"H", kp:"front", ep:"back", gear:"bar", barR:15, scene:[], keys:[
+  {label:"Hinge",d:"Torso about 45 degrees, flat back, bar hangs below the shoulders.",A:[112,8],H:[76,70],tor:72,Wr:[-1,-61]},
+  {label:"Pull",d:"Elbows go back past the body. Bar to the lower ribs.",A:[112,8],H:[76,70],tor:72,Wr:[-26,-20]},
+  {label:"Squeeze",d:"Shoulder blades together for one second.",A:[112,8],H:[76,70],tor:72,Wr:[-33,-14]},
+  {label:"Lower",d:"Arms straight again, torso stays still.",A:[112,8],H:[76,70],tor:72,Wr:[-1,-61]}]},
+ pullup:{anchor:"S", kp:"back", ep:"down", gear:"none", scene:["pullbar"], keys:[
+  {label:"Hang",d:"Dead hang, shoulder blades set down.",A:[120,52],S:[129,163],tor:-4,W:[130,224]},
+  {label:"Pull",d:"Drive the elbows down toward the ribs.",A:[119,78],S:[128,190],tor:-4,W:[130,224]},
+  {label:"Chin over",d:"Chin clearly over the bar, chest toward the bar.",A:[118,100],S:[127,212],tor:-8,W:[130,224]},
+  {label:"Lower",d:"Three seconds down to a full hang.",A:[119,78],S:[128,190],tor:-4,W:[130,224]}]},
+ lunge:{anchor:"H", kp:"front", kp2:"down", ep:"down", gear:"db", scene:[], keys:[
+  {label:"Split stance",d:"Long step, tall torso, weight evenly on both feet.",A:[132,8],A2:[70,8],H:[101,96],tor:0,Wr:[2,-60]},
+  {label:"Drop",d:"Lower straight down, front shin near vertical.",A:[132,8],A2:[70,12],H:[101,68],tor:0,Wr:[2,-60]},
+  {label:"Bottom",d:"Back knee kisses the floor. Chest tall.",A:[132,8],A2:[70,18],H:[101,48],tor:0,Wr:[2,-60]},
+  {label:"Drive",d:"Push through the front heel and stand.",A:[132,8],A2:[70,12],H:[101,68],tor:0,Wr:[2,-60]}]},
+ curl:{anchor:"H", kp:"front", ep:"down", gear:"db", scene:[], keys:[
+  {label:"Start",d:"Arms straight, elbows pinned to the ribs.",A:[112,8],H:[104,102],tor:0,Wr:[2,-60]},
+  {label:"Curl",d:"Elbows stay still. Forearms swing up.",A:[112,8],H:[104,102],tor:0,Wr:[24,-14]},
+  {label:"Squeeze",d:"Squeeze the biceps at the top.",A:[112,8],H:[104,102],tor:0,Wr:[14,-5]},
+  {label:"Lower",d:"Three seconds down to a full stretch.",A:[112,8],H:[104,102],tor:0,Wr:[24,-14]}]},
+ pushdown:{anchor:"H", kp:"front", ep:"back", gear:"cable", scene:[], keys:[
+  {label:"Top",d:"Elbows glued to the ribs, forearms up.",A:[112,8],H:[104,102],tor:6,Wr:[22,-15]},
+  {label:"Push",d:"Press down with the elbows still.",A:[112,8],H:[104,102],tor:6,Wr:[14,-40]},
+  {label:"Lockout",d:"Straight arms, squeeze the triceps one second.",A:[112,8],H:[104,102],tor:6,Wr:[9,-60]},
+  {label:"Return",d:"Let the hands rise slowly, elbows do not move.",A:[112,8],H:[104,102],tor:6,Wr:[14,-40]}]},
+ hipthrust:{anchor:"S", kp:"up", ep:"down", gear:"none", scene:["thrustbench"], keys:[
+  {label:"Setup",d:"Upper back on the bench, chin tucked, shins near vertical.",A:[136,8],S:[52,54],tor:-62,Wh:[2,6]},
+  {label:"Drive",d:"Push through the heels, hips rise.",A:[136,8],S:[52,54],tor:-80,Wh:[2,6]},
+  {label:"Lockout",d:"Body like a table. Squeeze the glutes, ribs down.",A:[136,8],S:[52,54],tor:-94,Wh:[2,6]},
+  {label:"Lower",d:"Lower the hips slowly.",A:[136,8],S:[52,54],tor:-80,Wh:[2,6]}]},
+ plank:{anchor:"H", kp:"up", ep:"down", gear:"none", scene:[], head:62, keys:[
+  {label:"Hold",d:"One straight line from head to heels. Glutes tight.",A:[40,10],H:[132.5,26.8],tor:79.7,W:[223.5,6]},
+  {label:"Breathe",d:"Ribs down, breathe slowly, do not sag.",A:[40,10],H:[132.5,28.4],tor:78.5,W:[223.5,6]},
+  {label:"Hold",d:"Push the floor away with the forearms.",A:[40,10],H:[132.5,26.8],tor:79.7,W:[223.5,6]},
+  {label:"Breathe",d:"Stop when the hips sag.",A:[40,10],H:[132.5,28.4],tor:78.5,W:[223.5,6]}]},
+ calf:{anchor:"H", kp:"front", ep:"down", gear:"db", scene:[], keys:[
+  {label:"Stretch",d:"Heels low, full stretch, pause one second.",A:[112,8],H:[104,102],tor:0,Wr:[2,-60]},
+  {label:"Rise",d:"Rise as high as you can on the toes.",A:[112,20],H:[104,114],tor:0,Wr:[2,-60]},
+  {label:"Squeeze",d:"Pause and squeeze at the top.",A:[112,20],H:[104,114],tor:0,Wr:[2,-60]},
+  {label:"Lower",d:"Slow lowering back to the stretch.",A:[112,8],H:[104,102],tor:0,Wr:[2,-60]}]}
+};
+
+const lerp = (a,b,t) => a + (b-a)*t;
+const ease = t => t*t*(3-2*t);
+function lerpPt(a,b,t){ return a && b ? [lerp(a[0],b[0],t), lerp(a[1],b[1],t)] : (b||a); }
+function mixKey(k0,k1,t){
+  return {A:lerpPt(k0.A,k1.A,t), A2:lerpPt(k0.A2||k0.A,k1.A2||k1.A,t), H:lerpPt(k0.H,k1.H,t), S:lerpPt(k0.S,k1.S,t),
+    tor:lerp(k0.tor,k1.tor,t), Wr:lerpPt(k0.Wr,k1.Wr,t), W:lerpPt(k0.W,k1.W,t), Wh:lerpPt(k0.Wh,k1.Wh,t)};
+}
+function solve(pat, p){
+  const T = dirA(p.tor);
+  let H = p.H, S = p.S;
+  if (p.S && !p.H) H = sub(S, mul(T, L.torso)); else S = add(H, mul(T, L.torso));
+  let W = p.W || (p.Wr ? add(S, p.Wr) : p.Wh ? add(H, p.Wh) : add(S,[0,-60]));
+  const A = p.A, A2 = p.A2 || [p.A[0]-6, p.A[1]];
+  const legN = ik(H, A, L.thigh, L.shin, pat.kp);
+  const legF = ik(H, A2, L.thigh, L.shin, pat.kp2 || pat.kp);
+  const arm = ik(S, W, L.ua, L.fa, pat.ep);
+  const headAng = pat.head !== undefined ? pat.head : p.tor*0.75;
+  const head = add(S, mul(dirA(headAng), L.neck + L.head));
+  const foot = (a) => {
+    if (a[1] <= 12) return [a[0] + Math.sqrt(Math.max(16, L.foot*L.foot - a[1]*a[1])), Math.max(0, a[1]-8)];
+    if (a[1] > 40) return [a[0] + 14, a[1] - 8];
+    return [a[0] + Math.sqrt(Math.max(16, L.foot*L.foot - a[1]*a[1])), 0];
+  };
+  return {H, S, W:arm.end, head, kneeN:legN.joint, kneeF:legF.joint, elbow:arm.joint, A, A2, footN:foot(A), footF:foot(A2)};
+}
+
+const SVGNS = "http://www.w3.org/2000/svg";
+function mk(tag, attrs, parent){ const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+const P = p => (p[0].toFixed(1) + "," + (GROUND - p[1]).toFixed(1));
+
+function createFigure(host, patId, opts){
+  const pat = PAT[patId];
+  host.innerHTML = "";
+  const svg = mk("svg", {viewBox:"0 0 260 250", class:"fig", role:"img", "aria-label":"Movement animation"}, host);
+  mk("rect", {x:0,y:0,width:260,height:250,fill:"url(#none)",opacity:0}, svg);
+  mk("line", {x1:6,y1:GROUND,x2:254,y2:GROUND,stroke:"#6d5a3c","stroke-width":2}, svg);
+  for (let i=0;i<13;i++) mk("line",{x1:10+i*20,y1:GROUND+3,x2:4+i*20,y2:GROUND+9,stroke:"#3b3226","stroke-width":1.5}, svg);
+  const sc = pat.scene || [];
+  if (sc.includes("bench")){ mk("rect",{x:28,y:GROUND-44,width:160,height:8,rx:3,fill:"#4a3c2a"},svg); mk("rect",{x:50,y:GROUND-36,width:8,height:36,fill:"#352b1e"},svg); mk("rect",{x:150,y:GROUND-36,width:8,height:36,fill:"#352b1e"},svg); }
+  if (sc.includes("thrustbench")){ mk("rect",{x:6,y:GROUND-44,width:60,height:44,rx:4,fill:"#4a3c2a"},svg); }
+  if (sc.includes("pullbar")){ mk("line",{x1:96,y1:GROUND-224,x2:168,y2:GROUND-224,stroke:"#c8923b","stroke-width":5,"stroke-linecap":"round"},svg); mk("line",{x1:100,y1:GROUND-224,x2:100,y2:0,stroke:"#4a3c2a","stroke-width":4},svg); mk("line",{x1:164,y1:GROUND-224,x2:164,y2:0,stroke:"#4a3c2a","stroke-width":4},svg); }
+  const cable = pat.gear === "cable" ? mk("line",{stroke:"#9a8f7a","stroke-width":2},svg) : null;
+  if (pat.gear === "cable"){ mk("rect",{x:104,y:2,width:20,height:8,rx:2,fill:"#4a3c2a"},svg); }
+  const legF = mk("polyline",{fill:"none",stroke:"#7a5a2a","stroke-width":6,"stroke-linecap":"round","stroke-linejoin":"round"},svg);
+  const torso = mk("line",{stroke:"#cdbd98","stroke-width":11,"stroke-linecap":"round"},svg);
+  const legN = mk("polyline",{fill:"none",stroke:"#c8923b","stroke-width":7,"stroke-linecap":"round","stroke-linejoin":"round"},svg);
+  const arm = mk("polyline",{fill:"none",stroke:"#b32b2b","stroke-width":6,"stroke-linecap":"round","stroke-linejoin":"round"},svg);
+  const head = mk("circle",{r:L.head,fill:"#efe6d2",stroke:"#8e1b1b","stroke-width":3},svg);
+  const crest = mk("path",{d:"",fill:"#8e1b1b"},svg);
+  const gear = mk("g",{},svg);
+  let bar = null, plate = null, db = null;
+  if (pat.gear === "bar"){ plate = mk("circle",{r:pat.barR || 15,fill:"#8e1b1b",stroke:"#2a1010","stroke-width":2,opacity:.92},gear); bar = mk("circle",{r:3,fill:"#d9c9a3"},gear); }
+  if (pat.gear === "db"){ db = mk("rect",{width:16,height:7,rx:2,fill:"#8e1b1b",stroke:"#2a1010","stroke-width":1.5},gear); }
+  const grip = pat.gear === "cable" ? mk("rect",{width:16,height:4,rx:2,fill:"#d9c9a3"},gear) : null;
+
+  const keys = pat.keys;
+  const state = {i:0, t:0, playing:!opts.paused, speed:1, hold:0.35, move:1.0};
+  function setPose(p){
+    const s = solve(pat, p);
+    legF.setAttribute("points", [s.H, s.kneeF, s.A2, s.footF].map(P).join(" "));
+    legN.setAttribute("points", [s.H, s.kneeN, s.A, s.footN].map(P).join(" "));
+    const hp = s.H, sp = s.S;
+    const [x1,y1] = P(hp).split(","), [x2,y2] = P(sp).split(",");
+    torso.setAttribute("x1",x1); torso.setAttribute("y1",y1); torso.setAttribute("x2",x2); torso.setAttribute("y2",y2);
+    arm.setAttribute("points", [s.S, s.elbow, s.W].map(P).join(" "));
+    const [hx,hy] = P(s.head).split(",");
+    head.setAttribute("cx",hx); head.setAttribute("cy",hy);
+    // helmet crest on the head
+    const cx = +hx, cy = +hy;
+    crest.setAttribute("d", `M${cx-9},${cy-2} Q${cx-10},${cy-17} ${cx+2},${cy-18} Q${cx+12},${cy-17} ${cx+10},${cy-2} Q${cx+6},${cy-9} ${cx},${cy-9} Q${cx-6},${cy-9} ${cx-9},${cy-2}Z`);
+    const [wx,wy] = P(s.W).split(",");
+    if (plate){ plate.setAttribute("cx",wx); plate.setAttribute("cy",wy); bar.setAttribute("cx",wx); bar.setAttribute("cy",wy); }
+    if (db){ db.setAttribute("x",+wx-8); db.setAttribute("y",+wy-3.5); }
+    if (grip){ grip.setAttribute("x",+wx-8); grip.setAttribute("y",+wy-2); cable.setAttribute("x1",114); cable.setAttribute("y1",10); cable.setAttribute("x2",wx); cable.setAttribute("y2",wy); }
+  }
+  function poseAt(i,t){
+    const k0 = keys[i % keys.length], k1 = keys[(i+1) % keys.length];
+    return mixKey(k0,k1,ease(t));
+  }
+  const api = {
+    state, keys,
+    goto(i){ state.i = i; state.t = 0; state.hold = 0.35; setPose(poseAt(i,0)); opts.onPhase && opts.onPhase(i, keys[i]); },
+    play(){ state.playing = true; }, pause(){ state.playing = false; },
+    setSpeed(v){ state.speed = v; },
+    destroy(){ cancelAnimationFrame(api.raf); }
+  };
+  let last = performance.now();
+  function frame(now){
+    const dt = Math.min(0.05, (now-last)/1000); last = now;
+    if (state.playing){
+      if (state.hold > 0){ state.hold -= dt*state.speed; }
+      else {
+        state.t += dt*state.speed/state.move;
+        if (state.t >= 1){ state.t = 0; state.i = (state.i+1) % keys.length; state.hold = 0.35; opts.onPhase && opts.onPhase(state.i, keys[state.i]); }
+      }
+      setPose(poseAt(state.i, state.hold>0 ? 0 : state.t));
+    }
+    api.raf = requestAnimationFrame(frame);
+  }
+  setPose(poseAt(0,0)); opts.onPhase && opts.onPhase(0, keys[0]);
+  api.raf = requestAnimationFrame(frame);
+  return api;
+}
+
+</script>
+<script>
+/* ===== Arabic content: exercises, animation phases ===== */
+const AR = {};
+AR.muscles = {Chest:"الصدر",Back:"الظهر",Shoulders:"الأكتاف",Biceps:"الباي",Triceps:"الترای",Quads:"الفخذ الأمامي",Hamstrings:"الفخذ الخلفي",Glutes:"الأرداف",Calves:"السمانة",Core:"البطن والجذع",All:"الكل"};
+AR.ex = {
+squat:["سكوات بالبار الخلفي","بار + ستاند","ضع البار على أعلى الظهر (الترابيس)، القدمان بعرض الكتفين وأصابعهما للخارج قليلاً. خذ نفساً عميقاً في البطن وشدّ جسمك ثم تراجع خطوتين.",["شدّ جسمك: هواء في البطن، الأضلاع للأسفل، اضغط البار على ظهرك.","انزل للخلف وللأسفل: الورك والركبتان تنثنيان معاً والركبتان باتجاه أصابع القدم.","انزل إلى أن يصير الفخذ موازياً للأرض على الأقل مع ظهر مستقيم وكعبين ملتصقين بالأرض.","ادفع الأرض بعيداً، الصدر والورك يصعدان معاً، وازفر في الأعلى."],["اغرز قدميك في الأرض","افتح الأرض بقدميك","صدر مرفوع"],["انهيار الركبتين للداخل","رفع الكعبين","صعود الورك أولاً فيستدير الظهر"]],
+goblet:["جوبلت سكوات","دامبل واحد","امسك دامبل واحد عمودياً على صدرك بكلتا اليدين والمرفقان للأسفل. القدمان أوسع قليلاً من الكتفين.",["خذ نفساً وشدّ جسمك.","انزل مستقيماً بين ركبتيك والمرفقان داخل الركبتين.","توقف ثانية في الأسفل والصدر مرفوع.","اصعد بدفع الأرض بعيداً."],["المرفقان داخل الركبتين","صدر مرفوع"],["استدارة أعلى الظهر","ترك الوزن يسحبك للأمام"]],
+deadlift:["ديدلفت تقليدي","بار","البار فوق منتصف القدم والقدمان بعرض الورك. انحنِ وامسك البار خارج الركبتين بقليل، الساقان تلامسان البار والصدر مرفوع، واسحب الارتخاء من البار.",["الوضعية: البار فوق منتصف القدم، الورك فوق الركبتين وتحت الكتفين، ظهر مستقيم.","اسحب الارتخاء: الذراعان مستقيمتان، عضلات الظهر مشدودة، وشدّ جسمك بقوة.","ادفع الأرض بعيداً وابقِ البار ملاصقاً لساقيك طوال الصعود.","اقفل الورك والركبتين معاً ثم انزل بدفع الورك للخلف أولاً."],["اثنِ البار حول ساقيك","ادفع الأرض ولا تسحب بعنف","شدّ الظهر واحمِ إبطيك"],["ابتعاد البار عن الجسم","صعود الورك قبل حركة البار","استدارة أسفل الظهر أو الإفراط في التقوس في الأعلى"]],
+rdl:["ديدلفت روماني","بار","قف مستقيماً وأنت تمسك البار عند الورك، ركبتان مرنتان وقدمان بعرض الورك، ولوحا الكتف مشدودان للخلف.",["ركبتان مرنتان ثم ادفع الورك للخلف مباشرة كأنك تغلق باباً بمؤخرتك.","ينزلق البار على الفخذين والظهر مستقيم.","توقف عند شعورك بتمدد عميق في الفخذ الخلفي، تقريباً عند منتصف الساق.","اعصر الأرداف وادفع الورك للأمام لتقف."],["الورك للخلف وليس للأسفل","ابقِ البار ملتصقاً بالساقين"],["تحويل الحركة إلى سكوات","تقويس الظهر للنزول أكثر"]],
+dbrdl:["ديدلفت روماني بالدامبل","دامبل","قف مستقيماً ودامبل في كل يد أمام الفخذين، ركبتان مرنتان.",["ادفع الورك للخلف والدامبلان ينزلقان على الساقين.","ظهر مستقيم واشعر بتمدد الفخذ الخلفي.","توقف عند منتصف الساق تقريباً.","ادفع الورك للأمام واعصر الأرداف."],["الورك للخلف","صدر مرفوع"],["تقويس الظهر","ثني الركبتين أكثر من اللازم"]],
+bench:["بنش بريس بالبار","بار + بنش","استلقِ وعيناك تحت البار، لوحا الكتف مشدودان ومضغوطان على البنش والقدمان ثابتتان. القبضة أوسع قليلاً من الكتفين. ارفع البار بذراعين مستقيمتين.",["اسحب لوحي الكتف للخلف وللأسفل مع تقوس بسيط والقدمان تدفعان الأرض.","انزل بالبار إلى أسفل الصدر والمرفقان بزاوية 45 إلى 70 درجة عن الجسم.","المس الصدر بخفة وتوقف لحظة في الأوزان الثقيلة.","ادفع للأعلى وللخلف قليلاً باتجاه الستاند حتى تقفل المرفقين."],["اثنِ البار","المرفقان تحت البار","ادفع بالساقين"],["المرفقان مفتوحان بزاوية 90 درجة","ارتداد البار عن الصدر","رفع الورك عن البنش"]],
+dbbench:["بنش بريس بالدامبل","دامبل + بنش","اجلس والدامبلان على فخذيك، استلقِ وارفعهما بالركبتين واحداً تلو الآخر. لوحا الكتف مشدودان والقدمان ثابتتان.",["الدامبلان فوق الصدر وراحتا اليدين للأمام.","انزل حتى يصير المرفقان أسفل البنش قليلاً مع تمدد عميق للصدر.","ادفع للأعلى وللداخل قليلاً.","تحكّم في النزول مدة ثانيتين."],["مدّ الصدر في الأسفل","الرسغان فوق المرفقين"],["النزول بسرعة","فتح المرفقين"]],
+incdb:["بريس مائل بالدامبل","دامبل + بنش مائل","اجعل البنش بزاوية 30 درجة (ميل خفيف). نفس وضعية البنش بالدامبل: لوحا الكتف مشدودان والقدمان ثابتتان.",["الدامبلان فوق أعلى الصدر.","انزل بتحكم حتى تشعر بالتمدد.","ادفع للأعلى بقوس خفيف.","ابقِ الأضلاع للأسفل ولا تبالغ في التقوس."],["الميل الخفيف يستهدف أعلى الصدر أفضل","نزول بطيء"],["بنش شديد الميل فيتحول إلى بريس أكتاف","مدى حركة قصير"]],
+dbfloor:["فلور بريس بالدامبل","دامبل","استلقِ على الأرض والركبتان مثنيتان والدامبلان فوق الصدر.",["انزل حتى يلمس العضدان الأرض.","توقف ثانية.","ادفع للأعلى واعصر الصدر في الأعلى.","تحكّم في النزول."],["المرفقان بزاوية 45 درجة","توقف على الأرض"],["الارتداد عن الأرض","انثناء الرسغين للخلف"]],
+pushup:["ضغط (بوش أب)","وزن الجسم","اليدان تحت الكتفين، جسم مستقيم من الرأس للكعبين، الأرداف والبطن مشدودة.",["انزل بالصدر إلى قرب الأرض والمرفقان بزاوية 45 درجة تقريباً.","ابقِ الجسم خطاً مستقيماً واحداً.","ادفع الأرض حتى تستقيم الذراعان.","لزيادة الصعوبة: ارفع القدمين، انزل ببطء، أو البس سترة أوزان."],["بلانك أولاً ثم الضغط","اغرز يديك في الأرض"],["هبوط الورك","سقوط الرأس للأمام"]],
+ohp:["بريس أكتاف بالبار","بار","البار على مقدمة الكتفين، المرفقان أمام البار قليلاً، القبضة خارج الكتفين بقليل. الأرداف والبطن مشدودة والأضلاع للأسفل.",["شدّ جسمك واعصر الأرداف.","ادفع البار للأعلى وأبعد رأسك للخلف ليمر البار.","اختم والبار فوق منتصف القدم والرأس للأمام.","انزل إلى عظمة الترقوة بتحكم."],["اعصر الأرداف","الرأس للأمام في الأعلى"],["الميل للخلف فيصير بريس مائل واقف","دفع البار للأمام"]],
+dbohp:["بريس أكتاف بالدامبل","دامبل","الدامبلان عند مستوى الكتفين وراحتا اليدين للأمام والبطن مشدود، جالساً أو واقفاً.",["ادفع الدامبلين للأعلى بقوس خفيف.","اختم والذراعان مستقيمتان فوق الكتفين.","انزل ببطء حتى يصير المرفقان أسفل الكتفين قليلاً.","ابقِ الأضلاع للأسفل."],["الرسغان فوق المرفقين","نزول بطيء"],["تقوس أسفل الظهر","تكرارات ناقصة"]],
+latraise:["رفرفة جانبية","دامبل أو كيبل","قف والدامبلان الخفيفان بجانبيك، المرفقان مثنيان قليلاً والجسم مائل للأمام قليلاً.",["ارفع الذراعين للجانبين حتى تصل اليدان لمستوى الكتفين.","قُد الحركة بالمرفقين وليس باليدين.","توقف ثانية في الأعلى.","انزل خلال 3 ثوانٍ."],["كأنك تسكب الماء من إبريق","قُد بالمرفقين"],["هز الجسم","رفع الكتفين نحو الأذنين"]],
+row:["تجديف بالبار","بار","انحنِ حتى يصير الجذع بزاوية 45 درجة تقريباً، ركبتان مرنتان وظهر مستقيم والبار معلق تحت الكتفين.",["شدّ جسمك وثبّت وضعية الانحناء.","اسحب البار إلى أسفل الأضلاع والمرفقان يذهبان للخلف بعد الجسم.","اعصر لوحي الكتف معاً ثانية.","انزل بتحكم حتى تستقيم الذراعان."],["المرفقان نحو الجيب الخلفي","الصدر ثابت"],["استخدام الورك للرفع","السحب نحو الصدر مع رفع الكتفين"]],
+dbrow:["تجديف بدامبل بذراع واحدة","دامبل + بنش","يد وركبة على البنش، ظهر مستقيم والدامبل معلق تحت الكتف.",["اسحب الدامبل نحو الورك والمرفق قريب من الجسم.","اعصر الظهر ثانية.","انزل ببطء حتى التمدد الكامل.","ثبّت الجذع بلا التفاف."],["المرفق نحو الورك","تمدد كامل في الأسفل"],["التفاف الجذع","سحب قصير"]],
+pullup:["عقلة (بول أب)","بار العقلة","تعلّق بالبار بقبضة علوية أوسع قليلاً من الكتفين، لوحا الكتف للأسفل والساقان مثنيتان قليلاً للخلف.",["ابدأ من تعلّق كامل ولوحا الكتف مثبتان.","اسحب المرفقين للأسفل نحو الأضلاع.","الذقن فوق البار بوضوح والصدر نحو البار.","انزل خلال 3 ثوانٍ إلى التعلّق الكامل. استخدم حزام مطاطي أو النزول فقط إن احتجت."],["المرفقان نحو الجيب الخلفي","الصدر نحو البار"],["التأرجح","مدى ناقص في الأسفل"]],
+pulldown:["سحب علوي (لات بول داون)","جهاز كيبل","اجلس وفخذاك مثبتان تحت الوسائد، القبضة أوسع قليلاً من الكتفين، وانحنِ للخلف قليلاً.",["اسحب لوحي الكتف للأسفل أولاً.","اسحب المرفقين للأسفل نحو الجانبين.","البار إلى أعلى الصدر والصدر مرفوع.","دع الذراعين تتمددان بالكامل في الأعلى."],["المرفقان نحو الجيبين","الصدر يلاقي البار"],["الميل الشديد للخلف","السحب خلف الرقبة"]],
+seatedrow:["تجديف كيبل جالساً","جهاز كيبل","اجلس باستقامة والقدمان على المنصة والركبتان مثنيتان قليلاً، عمود فقري محايد والمقبض في اليدين.",["ابدأ ولوحا الكتف للأمام والذراعان مستقيمتان.","اسحب المقبض إلى البطن والمرفقان قريبان.","اعصر لوحي الكتف ثانية.","ارجع ببطء ولا تقوّس ظهرك."],["صدر مرفوع","اسحب بالمرفقين"],["هز الجذع","رفع الكتفين"]],
+facepull:["فيس بول","كيبل + حبل","الحبل بمستوى الجبهة، تراجع للخلف والذراعان مستقيمتان والقدمان بعرض الورك.",["اسحب الحبل نحو الوجه واليدان متباعدتان.","المرفقان عاليان وعريضان، أدر اليدين للأعلى والخلف.","اعصر الكتف الخلفي ثانية.","ارجع ببطء."],["اسحب للخارج","المرفقان عاليان"],["وزن ثقيل فيميل الجذع للخلف","السحب نحو الذقن"]],
+lunge:["لانج بالمشي","دامبل (اختياري)","قف باستقامة والدامبلان بجانبيك إن استخدمتهما، وخذ خطوة طويلة للأمام.",["اخطُ بما يكفي ليبقى ساق الرجل الأمامية شبه عمودية.","اخفض الركبة الخلفية نحو الأرض والجذع مستقيم.","ادفع بالكعب الأمامي واصعد.","اخطُ للّانج التالي بالرجل الأخرى."],["جذع مستقيم","الركبة الخلفية تقبّل الأرض"],["خطوات قصيرة تحمّل الركبة","انهيار الركبة الأمامية للداخل"]],
+bss:["سكوات بلغاري","بنش + دامبل","القدم الخلفية على بنش خلفك والقدم الأمامية بعيدة خطوة طويلة، الجذع مائل للأمام قليلاً.",["انزل مستقيماً والركبة الخلفية نحو الأرض.","ساق الرجل الأمامية شبه عمودية والكعب للأسفل.","انزل بأعمق ما تستطيع بتحكم.","ادفع بكامل القدم الأمامية لتقف."],["انزل مستقيماً","ثقل على الكعب الأمامي"],["الوقوف قريباً جداً من البنش","الميل لجانب واحد"]],
+legpress:["ليج بريس","جهاز","القدمان بعرض الكتفين في منتصف المنصة والظهر والورك ملتصقان بالوسادة.",["أنزل المنصة حتى تصل الركبتان إلى 90 درجة أو أعمق.","ابقِ الورك ملتصقاً بالوسادة ولا تلف الحوض.","ادفع بكامل القدم.","توقف قبل قفل الركبتين."],["الورك يبقى للأسفل","تحكّم في النزول"],["رفع المؤخرة عن الوسادة","قفل الركبتين بقوة"]],
+legcurl:["ليج كيرل (نائماً)","جهاز","استلقِ على بطنك والوسادة فوق الكعبين مباشرة والورك مضغوط للأسفل.",["اثنِ الكعبين نحو الأرداف.","اعصر الفخذ الخلفي ثانية.","انزل خلال 3 ثوانٍ.","لا تدع الورك يرتفع."],["الورك ملتصق بالوسادة","نزول بطيء"],["التأرجح","مدى قصير"]],
+legext:["ليج إكستنشن","جهاز","الظهر على الوسادة والركبتان بمحاذاة محور الجهاز والوسادة على أسفل الساق.",["مدّ الركبتين حتى تستقيم الساقان.","اعصر الفخذ الأمامي ثانية.","انزل خلال 3 ثوانٍ.","لا تُسقط الأوزان بقوة."],["اعصر في الأعلى","نزول بطيء"],["رمي الوزن بالركل","رفع الورك"]],
+hipthrust:["هيب ثرست بالبار","بار + بنش","أعلى الظهر على حافة البنش والبار على الورك مع وسادة، القدمان مسطحتان والساقان عموديتان في الأعلى.",["اثنِ الذقن للصدر والأضلاع للأسفل.","ادفع بالكعبين وارفع الورك.","في الأعلى تكون الساقان عموديتين والجسم كالطاولة.","اعصر الأرداف ثانية وانزل ببطء."],["الذقن مثنية","الأضلاع للأسفل واعصر في الأعلى"],["المبالغة في تقوس أسفل الظهر","القدمان بعيدتان جداً أو قريبتان جداً"]],
+glutebridge:["جسر الأرداف","وزن الجسم أو دامبل","استلقِ على ظهرك والركبتان مثنيتان والقدمان مسطحتان قرب الورك.",["اضغط الكعبين في الأرض وارفع الورك.","اعصر الأرداف بقوة في الأعلى.","ثبّت ثانية.","انزل ببطء. أضف دامبل على الورك للتقدم."],["الأضلاع للأسفل","اعصر ولا تقوّس"],["الدفع بأسفل الظهر","القدمان بعيدتان جداً"]],
+calf:["رفع السمانة واقفاً","درجة أو جهاز","مقدمة القدمين على درجة والكعبان معلقان، وامسك دامبل أو حاجزاً للتوازن.",["انزل بالكعبين إلى تمدد كامل وتوقف ثانية.","ارتفع على أطراف الأصابع بأعلى ما تستطيع.","توقف ثانية في الأعلى.","نزول بطيء، فالسمانة تستجيب للمدى الكامل."],["تمدد، توقف، اعصر","ركبتان مستقيمتان"],["الارتداد","مدى ناقص"]],
+curl:["كيرل باي بالدامبل","دامبل","قف باستقامة والدامبلان بجانبيك وراحتا اليدين للأمام والمرفقان ثابتان على الأضلاع.",["اثنِ الدامبلين للأعلى والمرفقان ثابتان.","اعصر الباي في الأعلى.","انزل خلال 3 ثوانٍ إلى تمدد كامل.","بلا تأرجح."],["المرفقان ملتصقان بالجانبين","نزول بطيء"],["هز الجذع","انجراف المرفقين للأمام"]],
+hammer:["هامر كيرل","دامبل","قف باستقامة والراحتان متقابلتان والمرفقان بجانبيك.",["اثنِ الذراعين والإبهامان للأعلى.","المرفقان ثابتان.","اعصر في الأعلى.","انزل ببطء."],["الإبهام للأعلى","المرفقان ثابتان"],["التأرجح","مدى ناقص"]],
+pushdown:["ترای بوش داون","كيبل","واجه الكيبل مع ميل خفيف للأمام والمرفقان ثابتان على الجانبين، وامسك البار أو الحبل.",["ادفع للأسفل حتى تستقيم الذراعان تماماً.","اعصر الترای ثانية.","دع اليدين ترتفعان إلى مستوى الصدر والمرفقان ثابتان.","لا تدع الكتفين تنحنيان للأمام."],["المرفقان مسمّران بالأضلاع","استقامة كاملة"],["فتح المرفقين","الاتكاء على البار بالجسم"]],
+ohext:["ترای فوق الرأس","دامبل أو كيبل","امسك دامبل واحداً فوق رأسك بكلتا اليدين والمرفقان للأمام والأضلاع للأسفل.",["انزل بالوزن خلف الرأس حتى يتمدد الترای.","ابقِ المرفقين قريبين من الرأس.","مدّ الذراعين حتى تستقيما.","نزول بطيء."],["المرفقان للداخل","تمدد عميق"],["فتح المرفقين","تقوس الظهر"]],
+skull:["سكل كراشر","بار EZ أو دامبل","استلقِ على بنش والبار فوق الجبهة والذراعان مستقيمتان.",["اثنِ المرفقين فقط وانزل بالبار نحو الجبهة.","ثبّت العضدين مائلين للخلف قليلاً.","تمدد ثم مدّ الذراعين.","استعن بمساعد أو بوزن خفيف في البداية."],["الساعدان فقط يتحركان","المرفقان للداخل"],["فتح المرفقين","وزن ثقيل جداً"]],
+dips:["ديبس (متوازي)","بار ديبس","ارتكز على القضيبين والذراعان مستقيمتان والكتفان للأسفل، مع ميل خفيف للأمام للصدر أو استقامة للترای.",["انزل حتى يصير العضدان موازيين للأرض تقريباً.","ابقِ الكتفين للأسفل ولا ترفعهما.","ادفع للأعلى حتى القفل الكامل.","توقف إذا آلمك الكتف."],["الكتفان للأسفل","تحكّم في الأسفل"],["النزول عميقاً فيتعب الكتف","التأرجح"]],
+plank:["بلانك","وزن الجسم","الساعدان على الأرض والمرفقان تحت الكتفين، الجسم خط مستقيم من الرأس للكعبين.",["اعصر الأرداف والفخذين واسحب الأضلاع للأسفل.","ادفع الأرض بالساعدين.","تنفّس ببطء ولا تحبس النفس.","توقف عندما يهبط الورك."],["أرداف مشدودة","الأضلاع للأسفل"],["هبوط الورك أو رفعه","النظر للأعلى وإجهاد الرقبة"]],
+hlr:["رفع الساقين من التعلّق","بار العقلة","تعلّق بالبار والكتفان فعّالان والساقان معاً.",["اقلب الحوض للأعلى وارفع الركبتين أو الساقين مستقيمتين.","ارفع بأعلى ما تستطيع بلا تأرجح.","انزل ببطء.","اثنِ الركبتين لتسهيل التمرين."],["لف الحوض","بلا تأرجح"],["التأرجح","الاعتماد على عضلات الورك فقط"]],
+cardioz2:["كارديو المنطقة 2","دراجة، مشي، جهاز تجديف","وتيرة ثابتة تستطيع معها التحدث بجمل كاملة. من 30 إلى 45 دقيقة.",["سخّن 5 دقائق.","حافظ على وتيرة تستطيع الاستمرار بها ساعة.","تنفّس من الأنف أو تكلّم بجمل قصيرة.","هدّئ وتمدّد."],["سهل وثابت"],["الإجهاد الزائد فلا تتعافى لرفع الأثقال"]],
+hiit:["سبرنت متقطع","دراجة، مضمار، جهاز تجديف","بعد إحماء كامل: 8 جولات، 20 ثانية بأقصى جهد و100 ثانية راحة خفيفة.",["سخّن 8 دقائق.","20 ثانية بأقصى جهد.","100 ثانية استشفاء خفيف.","كرّر من 6 إلى 10 جولات ثم هدّئ."],["جهد عالٍ بأداء نظيف"],["أدائه في يوم أرجل ثقيل","ترك الإحماء"]]
+};
+AR.pat = {
+squat:[["التجهيز","البار على أعلى الظهر، نفس عميق في البطن وشدّ الجسم."],["النزول","الورك للخلف وللأسفل والركبتان باتجاه أصابع القدم."],["القاع","الفخذان موازيان أو أدنى، الصدر مرفوع والكعبان على الأرض."],["الدفع","ادفع الأرض بعيداً. الصدر والورك يصعدان معاً."]],
+deadlift:[["التجهيز","البار فوق منتصف القدم وظهر مستقيم واسحب الارتخاء."],["السحب","ادفع الأرض بعيداً. البار ينزلق على الساقين."],["القفل","الورك والركبتان تقفلان معاً. قف باستقامة ولا تتراجع للخلف."],["النزول","الورك للخلف أولاً ثم اثنِ الركبتين. ابقِ البار قريباً."]],
+rdl:[["وقوف","ركبتان مرنتان والبار عند الورك ولوحا الكتف للخلف."],["الورك للخلف","ادفع الورك للخلف مباشرة والبار ينزلق على الفخذين."],["التمدد","ظهر مستقيم والفخذ الخلفي ممدود والبار قرب منتصف الساق."],["الورك للأمام","اعصر الأرداف وادفع الورك للأمام."]],
+bench:[["فك البار","لوحا الكتف مشدودان والقدمان ثابتتان والذراعان مستقيمتان فوق الكتفين."],["النزول","المرفقان بزاوية 45 إلى 70 درجة. البار إلى أسفل الصدر."],["اللمس","لمسة خفيفة وتوقف لحظة. بلا ارتداد."],["الدفع","ادفع بالقدمين وارفع البار للأعلى وللخلف قليلاً."]],
+ohp:[["الستاند","البار على مقدمة الكتفين والأرداف والبطن مشدودة."],["الدفع","أبعد الرأس للخلف وادفع البار مستقيماً للأعلى."],["القفل","الرأس للأمام والبار فوق منتصف القدم والذراعان مقفولتان."],["النزول","أعد البار إلى الترقوة بتحكم."]],
+row:[["الانحناء","الجذع بزاوية 45 درجة تقريباً وظهر مستقيم والبار تحت الكتفين."],["السحب","المرفقان للخلف بعد الجسم. البار إلى أسفل الأضلاع."],["العصر","لوحا الكتف معاً لمدة ثانية."],["النزول","استقامة الذراعين مجدداً والجذع ثابت."]],
+pullup:[["التعلّق","تعلّق كامل ولوحا الكتف للأسفل."],["السحب","اسحب المرفقين للأسفل نحو الأضلاع."],["الذقن فوق البار","الذقن فوق البار بوضوح والصدر نحو البار."],["النزول","3 ثوانٍ نزولاً إلى التعلّق الكامل."]],
+lunge:[["الوقفة المنفرجة","خطوة طويلة وجذع مستقيم والوزن موزع على القدمين."],["الهبوط","انزل مستقيماً وساق الرجل الأمامية شبه عمودية."],["القاع","الركبة الخلفية تقبّل الأرض. الصدر مرفوع."],["الدفع","ادفع بالكعب الأمامي واصعد."]],
+curl:[["البداية","الذراعان مستقيمتان والمرفقان على الأضلاع."],["الكيرل","المرفقان ثابتان. الساعدان يرتفعان."],["العصر","اعصر الباي في الأعلى."],["النزول","3 ثوانٍ نزولاً إلى تمدد كامل."]],
+pushdown:[["الأعلى","المرفقان ملتصقان بالأضلاع والساعدان للأعلى."],["الدفع","اضغط للأسفل والمرفقان ثابتان."],["القفل","ذراعان مستقيمتان، اعصر الترای ثانية."],["العودة","دع اليدين ترتفعان ببطء والمرفقان لا يتحركان."]],
+hipthrust:[["التجهيز","أعلى الظهر على البنش والذقن مثنية والساقان شبه عموديتين."],["الدفع","ادفع بالكعبين فيرتفع الورك."],["القفل","الجسم كالطاولة. اعصر الأرداف والأضلاع للأسفل."],["النزول","أنزل الورك ببطء."]],
+plank:[["الثبات","خط مستقيم من الرأس للكعبين. أرداف مشدودة."],["التنفس","الأضلاع للأسفل، تنفّس ببطء ولا تهبط."],["الثبات","ادفع الأرض بالساعدين."],["التنفس","توقف عندما يهبط الورك."]],
+calf:[["التمدد","الكعبان للأسفل وتمدد كامل وتوقف ثانية."],["الارتفاع","ارتفع بأعلى ما تستطيع على أطراف الأصابع."],["العصر","توقف واعصر في الأعلى."],["النزول","نزول بطيء إلى التمدد."]]
+};
+/* ===== Arabic content: plan names, supplements, food, coaches ===== */
+AR.dayTitle = {"The Phalanx":"الكتيبة","The Spear":"الرمح","The March":"الزحف","The Shield":"الدرع","The Foundation":"الأساس","The Hoplite":"المقاتل","Shield Wall":"جدار الدروع","Javelin":"الرمح القصير","Thermopylae":"الثرموبيل","The Warrior":"المحارب"};
+AR.dayName = {"Full body A":"جسم كامل أ","Full body B":"جسم كامل ب","Upper power":"علوي قوة","Lower power":"سفلي قوة","Upper volume":"علوي حجم","Lower volume":"سفلي حجم","Push":"دفع","Pull":"سحب","Legs":"أرجل","Upper":"علوي","Lower":"سفلي","Push A":"دفع أ","Pull A":"سحب أ","Legs A":"أرجل أ","Push B":"دفع ب","Pull B":"سحب ب","Legs B":"أرجل ب"};
+AR.week = [["الأساس","تعلّم الحركات. توقف وفي رصيدك 3 تكرارات نظيفة."],["البناء","زد الوزن أو تكراراً واحداً عن الأسبوع الماضي."],["الدفع","مجموعة إضافية في كل تمرين. آخر تكرار صعب لكنه نظيف."],["أسبوع سبارتا","أقصى جهد. آخر مجموعة في كل تمرين إلى الحد الأقصى بأداء مثالي. التمارين المركبة تتوقف قبل انهيار الأداء بتكرار واحد."],["التخفيف","نصف المجموعات وأوزان أخف. نم وكُل وعد أقوى."]];
+AR.supp = {
+protein:["واي بروتين أو بروتين نباتي","طريقة مريحة لبلوغ هدف البروتين اليومي. الطعام الكامل يؤدي الغرض نفسه.","موقف ISSN عن البروتين"],
+creatine:["كرياتين مونوهيدرات","أكثر مكمل رياضي دراسةً: قوة وقدرة وحجم تمرين أكبر.","موقف ISSN عن الكرياتين"],
+caffeine:["كافيين (قهوة أو حبوب)","يحسّن الأداء في دراسات كثيرة عند تناوله قبل التمرين بـ 60 دقيقة.","موقف ISSN عن الكافيين (3 إلى 6 ملغم/كغم)"],
+d3:["فيتامين D3","كثيرون ناقصون فيه، خصوصاً مع قلة الشمس. افحص مستواك أولاً إن أمكن.","إرشاد عام، افحص الدم"],
+omega3:["أوميغا 3 (زيت السمك)","يفيد إذا كنت تأكل القليل من السمك الدهني. يدعم التعافي والصحة العامة.","إرشاد عام"],
+mag:["المغنيسيوم","قد يحسّن جودة النوم إذا كان غذاؤك فقيراً به.","إرشاد عام"],
+lyte:["الأملاح والماء","التعرق الشديد في الطقس الحار. يحافظ على جودة التمرين.","إرشاد عام"],
+cit:["سيترولين مالات","أدلة متفاوتة على الضخ والتحمل في المجموعات عالية التكرار. اختياري.","أدلة متفاوتة"],
+beta:["بيتا ألانين","يفيد في الجهود من دقيقة إلى 4 دقائق. يسبب وخزاً غير ضار. اختياري.","أدلة متفاوتة"]
+};
+AR.dose = {
+protein:p=>"من 20 إلى 40 غم لكل وجبة، وجبة أو وجبتان يومياً فقط إذا لم يصل الطعام إلى هدفك.",
+creatine:p=>`${Math.min(5,Math.max(3,Math.round(p.w*0.1*2)/2))} غم يومياً (نحو 0.1 غم/كغم) في أي وقت مع الماء. لا حاجة للتحميل.`,
+caffeine:p=>`ابدأ بـ ${Math.round(p.w*2)} ملغم، حتى ${Math.round(p.w*3)} إلى ${Math.round(Math.min(p.w*6,400))} ملغم، قبل التمرين بـ 60 دقيقة. لا تتجاوز 400 ملغم يومياً. لا كافيين بعد الساعة 14:00 إذا كان نومك سيئاً.`,
+d3:p=>"من 1,000 إلى 2,000 وحدة دولية يومياً مع وجبة فيها دهون، إلا إذا قال طبيبك غير ذلك.",
+omega3:p=>"من 1 إلى 2 غم من EPA+DHA مجتمعين يومياً مع وجبة.",
+mag:p=>"من 200 إلى 400 ملغم مساءً (غلايسينات أو سيترات).",
+lyte:p=>`اشرب نحو ${(p.w*0.035).toFixed(1)} لتر يومياً، وأكثر في أيام التمرين. أضف رشة ملح في الطقس الحار.`,
+cit:p=>"من 6 إلى 8 غم قبل التمرين بنحو 45 دقيقة.",
+beta:p=>"من 3.2 إلى 6.4 غم يومياً مقسمة على جرعتين."
+};
+AR.avoid = ["الستيرويدات البنائية ومقدمات الهرمونات وSARMs: مخاطر جدية على القلب والهرمونات والخصوبة. ليست جزءاً من هذا التطبيق.","منشطات التستوستيرون ومعظم حارقات الدهون: أدلة ضعيفة وبعضها يحوي مكونات خفية أو محظورة.","البري ورك أوت بجرعات عالية: تراكم المنبهات قد يدفعك فوق 400 ملغم كافيين بكثير.","أي منتج لا تستطيع التحقق منه: اشترِ منتجات مفحوصة من جهة مستقلة."];
+AR.food = {chicken:["صدر دجاج مطبوخ"],beef:["لحم بقري قليل الدهن أو كباب مطبوخ"],fish:["سمك أبيض أو مسكوف مشوي"],tuna:["تونة بالماء"],turkey:["صدر ديك رومي مطبوخ"],egg:["بيض كامل","بيضة","بيضات"],yogurt:["زبادي يوناني أو لبنة قليلة الدسم"],cottage:["جبن قريش"],whey:["واي أو بودرة بروتين","مغرفة","مغرفات"],rice:["رز مطبوخ"],bulgur:["برغل مطبوخ"],oats:["شوفان جاف"],potato:["بطاطا مسلوقة"],pasta:["معكرونة مطبوخة"],bread:["خبز تنور أو صمون"],dates:["تمر","تمرة","تمرات"],banana:["موز","موزة","موزات"],lentils:["عدس مطبوخ"],chickpea:["حمص أو أساس الحمص"],sweetp:["بطاطا حلوة مخبوزة"],olive:["زيت زيتون"],almond:["لوز"],tahini:["طحينة"],pb:["زبدة الفول السوداني"],walnut:["جوز"],avocado:["أفوكادو"]};
+AR.menu = {A:"القائمة أ · دجاج ورز",B:"القائمة ب · برغل وسمك",C:"القائمة ج · عدس وتونة"};
+AR.meal = {"Breakfast":"الفطور","Lunch":"الغداء","Training snack":"وجبة التمرين","Dinner":"العشاء","Before bed":"قبل النوم"};
+AR.coachName = ["مايك إسرائيتل","براد شونفيلد","جيف نيبارد","أرنولد شوارزنيغر","دوريان ييتس","روني كولمان","مارك ريبيتو","جيم وندلر","ريغ بارك وبيل ستار","إريك هيلمز","كوبا سيلين","لوي سيمونز","ميلو الكروتوني"];
+AR.coach = [
+["فيزيولوجي رياضي، رينيسانس بيريودايزيشن","معالم الحجم: MEV (الحد الأدنى للنمو) وMAV (أفضل نمو) وMRV (السقف). اعمل بكتل من 4 إلى 6 أسابيع وأضف مجموعة كل أسبوع ثم خفّف.","الدورة ذات الأسابيع الخمسة: المجموعات ترتفع في الأسابيع 1 إلى 4 والأسبوع 5 للتخفيف."],
+["باحث في تضخيم العضلات","درّب كل عضلة مرتين أسبوعياً على الأقل. نحو 10 مجموعات صعبة أو أكثر لكل عضلة أسبوعياً تبني العضلة، و12 إلى 20 مدى شائع عند المتدربين المتقدمين.","كل عضلة تُدرَّب مرتين أسبوعياً في برامج التقسيم من 3 إلى 6 أيام."],
+["لاعب بناء أجسام علمي","دفع وسحب وأرجل بإيقاع مقصود ومدى حركة كامل وتمارين تحمّل العضلة وهي ممدودة.","نزول بطيء (نحو 3 ثوانٍ) وتمدد كامل في كل مجموعة."],
+["مستر أولمبيا 7 مرات","حجم تمرين عالٍ، ابدأ بالنقاط الضعيفة، ارتباط عقلي قوي بالعضلة، وتدريب الصدر والظهر معاً.","قاعدة النقطة الضعيفة: ضع عضلتك المتأخرة أولاً في الأسبوع."],
+["مستر أولمبيا 6 مرات","التدريب عالي الشدة (HIT): مجموعات إحماء قليلة ثم مجموعة أو اثنتان للجهد الأقصى بأداء صارم.","آخر مجموعات أسبوع سبارتا (الرابع) إلى الحد الأقصى."],
+["مستر أولمبيا 8 مرات","الأساسيات الثقيلة: سكوات وديدلفت وبريس وتجديف، مع جهد كبير ثابت على مدى سنوات.","التمارين المركبة أولاً في كل حصة دائماً."],
+["ستارتينغ ستارت","المبتدئ يقوى أسرع ما يمكن بإضافة وزن صغير للبار في كل حصة.","قاعدة المبتدئ: أضف 2.5 كغم للسكوات والديدلفت و1 إلى 2.5 كغم للبريس، ما دام الأداء نظيفاً."],
+["5/3/1","تقدّم بطيء مخطط للرفعات الرئيسية مع ترك تكرارات في الرصيد معظم الأسابيع، مع أسبوع تخفيف.","هدف القوة: الرفعة الرئيسية من 3 إلى 5 تكرارات وراحة طويلة."],
+["الكلاسيكي 5×5","خمس مجموعات من خمس تكرارات في الرفعات الكبيرة تبني الحجم والقوة معاً. ريغ بارك كان مرشد أرنولد الأول.","هدف القوة: الرفعة الرئيسية 5 مجموعات من 3 إلى 5 تكرارات."],
+["مدرب ومؤلف في التدريب والتغذية","ترتيب الأولويات: السعرات والبروتين أولاً، ثم حجم التمرين، ثم التكرار الأسبوعي، ثم التفاصيل الدقيقة كاختيار التمارين.","تبويبا التغذية والمكملات يسبقان تفاصيل التمارين."],
+["طريقة كوبا","مجموعات قليلة عالية الجودة، ونزول بطيء متحكَّم به، وتمارين تحمّل العضلة في وضع التمدد.","نزول 3 ثوانٍ وتوقف في وضع التمدد."],
+["ويستسايد بار بيل","بدّل التمرين الأثقل باستمرار ودرّب السرعة بأوزان أخف.","المتقدمون يستطيعون تبديل الحركات كل 4 إلى 6 أسابيع."],
+["مصارع إغريقي قديم (أسطورة)","يُقال إنه كان يحمل عجلاً كل يوم حتى صار ثوراً ناضجاً. أقدم قصة للحمل التدريجي: أكثر قليلاً، باستمرار.","قاعدة التطبيق الأساسية: تفوّق على الأسبوع الماضي بتكرار أو وزن قليل."]
+];
+AR.tips = ["نم من 7 إلى 9 ساعات. العضلات تنمو وأنت ترتاح لا في النادي.","زن نفسك كل صباح وقارن متوسطات الأسبوع لا الأيام المفردة.","إذا لم يتحرك متوسطك الأسبوعي لأسبوعين فغيّر السعرات بنحو 5 إلى 10%.","صوّر مجموعاتك الثقيلة من الجانب. هاتفك أفضل مدرب.","امشِ من 7,000 إلى 10,000 خطوة يومياً. تساعد على التعافي وحرق الدهون دون الإضرار بالرفع.","سخّن جيداً: 5 دقائق كارديو خفيف ودوائر المفاصل ثم مجموعتان أو ثلاث تصاعدية أخف من أول رفعة."];
+AR.src = ["شونفيلد: تكرار التدريب وتضخم العضلات (تحليل تلوي)","مراجعة منهجية للحجم الأسبوعي وتضخم العضلات","موقف ISSN: البروتين والرياضة","موقف ISSN: الكرياتين","موقف ISSN: الكافيين وأداء التمرين","رينيسانس بيريودايزيشن: معالم الحجم"];
+
+</script>
+<script>
+/* ===== Kraytous Spartan: app logic ===== */
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const store = {
+  get(k, d){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(e){ return d; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+};
+let LANG = store.get("ks_lang", "en");
+const isAr = () => LANG === "ar";
+const A = (en, ar) => isAr() ? ar : en;
+const M = m => isAr() ? (AR.muscles[m] || m) : m;
+const DN = n => isAr() ? (AR.dayName[n] || n) : n;
+const DT = n => isAr() ? (AR.dayTitle[n] || n) : n;
+const NT = s => !isAr() ? s : String(s).replace(/ to /g," إلى ").replace(/(\d) s\b/g,"$1 ث").replace(/ min\b/g," دقيقة").replace(/ rounds/g," جولات");
+const PH = (id,i,k) => isAr() && AR.pat[id] ? {label:AR.pat[id][i][0], d:AR.pat[id][i][1]} : k;
+const ORIG = {};
+function applyLang(){
+  if (!ORIG.ex){
+    ORIG.ex = {}; Object.keys(EX).forEach(k => { const e = EX[k]; ORIG.ex[k] = {n:e.n,eq:e.eq,start:e.start,steps:e.steps,cues:e.cues,err:e.err}; });
+    ORIG.supp = SUPPS.map(s => ({n:s.n,why:s.why,src:s.src,dose:s.dose}));
+    ORIG.avoid = AVOID.slice(); ORIG.food = {}; Object.keys(FOOD).forEach(k => ORIG.food[k] = {n:FOOD[k].n, unitName:FOOD[k].unitName});
+    ORIG.coach = COACHES.map(c => ({n:c.n,tag:c.tag,idea:c.idea,use:c.use})); ORIG.tips = TIPS.slice(); ORIG.week = WEEK_PLAN.map(w => ({tag:w.tag,note:w.note}));
+  }
+  const ar = isAr();
+  Object.keys(EX).forEach(k => { const e = EX[k], o = ORIG.ex[k], t = AR.ex[k]; if (ar && t){ e.n=t[0]; e.eq=t[1]; e.start=t[2]; e.steps=t[3]; e.cues=t[4]; e.err=t[5]; } else Object.assign(e, o); });
+  SUPPS.forEach((s,i) => { const o = ORIG.supp[i], t = AR.supp[s.id]; if (ar && t){ s.n=t[0]; s.why=t[1]; s.src=t[2]; s.dose=AR.dose[s.id]; } else { s.n=o.n; s.why=o.why; s.src=o.src; s.dose=o.dose; } });
+  AVOID.splice(0, AVOID.length, ...(ar ? AR.avoid : ORIG.avoid));
+  Object.keys(FOOD).forEach(k => { const f = FOOD[k], t = AR.food[k]; f.n = ar && t ? t[0] : ORIG.food[k].n; if (f.unit) f.unitName = ar && t ? t[1] : ORIG.food[k].unitName; });
+  COACHES.forEach((c,i) => { const o = ORIG.coach[i]; if (ar){ c.n=AR.coachName[i]; c.tag=AR.coach[i][0]; c.idea=AR.coach[i][1]; c.use=AR.coach[i][2]; } else Object.assign(c, o); });
+  TIPS.splice(0, TIPS.length, ...(ar ? AR.tips : ORIG.tips));
+  WEEK_PLAN.forEach((w,i) => { if (ar){ w.tag = AR.week[i][0]; w.note = AR.week[i][1]; } else Object.assign(w, ORIG.week[i]); });
+  document.documentElement.lang = LANG; document.documentElement.dir = ar ? "rtl" : "ltr";
+  const b = $("#langBtn"); if (b) b.textContent = ar ? "English" : "العربية";
+}
+let PROFILE = store.get("ks_profile", null);
+let PLAN = null, NUT = null;
+const state = {tab:"camp", week:1, day:0, filter:"All", q:"", menu:"A", meals:4, modal:null, fig:null};
+
+/* ---------- calculations ---------- */
+function calcNutrition(p){
+  const bmr = 10*p.w + 6.25*p.h - 5*p.age + (p.sex === "m" ? 5 : -161);
+  const pal = {3:1.35,4:1.45,5:1.55,6:1.65}[p.days] + ({low:0,mid:0.05,high:0.15}[p.act] || 0);
+  const tdee = bmr * pal;
+  const mult = {muscle:1.10, strength:1.05, fatloss:0.80, recomp:1.0}[p.goal];
+  let kcal = Math.max(tdee*mult, bmr*1.05);
+  if (p.age < 18 && p.goal === "fatloss") kcal = Math.max(tdee*0.92, bmr*1.1);
+  const pg = {muscle:1.9, strength:1.8, fatloss:2.2, recomp:2.0}[p.goal];
+  const protein = Math.round(p.w*pg);
+  let fat = Math.round(p.w*0.9);
+  let carbs = Math.round((kcal - protein*4 - fat*9)/4);
+  if (carbs < p.w*2){ fat = Math.round(p.w*0.7); carbs = Math.round((kcal - protein*4 - fat*9)/4); }
+  const bmi = p.w / Math.pow(p.h/100, 2);
+  const rate = isAr() ? {muscle: p.level==="b" ? "+0.25 إلى 0.5 كغم أسبوعياً" : "+0.1 إلى 0.25 كغم أسبوعياً", strength:"+0.1 إلى 0.25 كغم أسبوعياً", fatloss:`-${(p.w*0.005).toFixed(1)} إلى -${(p.w*0.01).toFixed(1)} كغم أسبوعياً`, recomp:"الوزن ثابت تقريباً والخصر يصغر"}[p.goal] : {muscle: p.level==="b" ? "+0.25 to 0.5 kg per week" : "+0.1 to 0.25 kg per week", strength:"+0.1 to 0.25 kg per week", fatloss:`-${(p.w*0.005).toFixed(1)} to -${(p.w*0.01).toFixed(1)} kg per week`, recomp:"weight about stable, waist shrinking"}[p.goal];
+  return {bmr:Math.round(bmr), tdee:Math.round(tdee), kcal:Math.round(kcal/10)*10, protein, fat, carbs, bmi, water:+(p.w*0.035).toFixed(1), rate};
+}
+
+function setsFor(p, tp, week, main){
+  const base = {b:{c:3,i:2}, i:{c:3,i:3}, a:{c:4,i:3}}[p.level][tp];
+  let n = base + (week >= 3 && week <= 4 ? 1 : 0);
+  if (week === 5) n = Math.max(2, Math.ceil(base/2));
+  if (p.goal === "strength" && main && tp === "c") n = week === 5 ? 3 : (p.level === "b" ? 4 : 5);
+  return Math.min(n, tp === "c" ? 5 : 4);
+}
+function repsFor(p, ex, main){
+  if (ex.id === "plank") return "40 to 60 s";
+  if (ex.cardio) return ex.id === "hiit" ? "6 to 10 rounds" : "30 to 45 min";
+  if (p.goal === "strength") return main && ex.tp === "c" ? "3 to 5" : ex.tp === "c" ? "5 to 8" : "8 to 12";
+  if (p.goal === "fatloss") return ex.tp === "c" ? "8 to 12" : "12 to 15";
+  return ex.tp === "c" ? "6 to 10" : "10 to 15";
+}
+function restFor(p, ex, main){
+  if (ex.id === "plank") return "60 s";
+  if (ex.tp === "i") return p.goal === "fatloss" ? "45 s" : "75 s";
+  if (p.goal === "strength") return main ? "4 min" : "2 min";
+  return p.goal === "fatloss" ? "90 s" : "2 to 3 min";
+}
+function resolveEx(id, equip, used){
+  let e = equip === "home" && HOME[id] ? HOME[id] : id;
+  if (used.has(e)){ const alt = {goblet:"bss",dbrdl:"glutebridge",dbfloor:"pushup",dbrow:"pullup",ohext:"latraise",latraise:"curl"}[e]; e = alt && !used.has(alt) ? alt : e; }
+  used.add(e); return e;
+}
+function buildPlan(p){
+  const split = SPLITS[p.days];
+  const days = split.days.map((list, i) => {
+    const used = new Set();
+    const ids = list.map(id => resolveEx(id, p.equip, used));
+    const nm = split.names[i];
+    const key = Object.keys(DAY_TITLES).find(k => nm === k) || Object.keys(DAY_TITLES).find(k => nm.startsWith(k.split(" ")[0]) );
+    const title = DAY_TITLES[nm] || (nm.startsWith("Full") ? DAY_TITLES.Full : nm.startsWith("Upper") ? DAY_TITLES.Upper : nm.startsWith("Lower") ? DAY_TITLES.Lower : "The Warrior");
+    return {name:nm, title, ids};
+  });
+  return {days, split, weekdays: {3:[1,3,5],4:[1,2,4,5],5:[1,2,3,4,5],6:[1,2,3,4,5,6]}[p.days]};
+}
+function dayList(week){ // returns array of day objects in weekly order
+  const s = PLAN.split;
+  if (s.alt && week % 2 === 0) return [PLAN.days[1], PLAN.days[0], PLAN.days[1]];
+  return PLAN.days;
+}
+function dayExercises(day, week){
+  const p = PROFILE;
+  const out = day.ids.map((id, i) => {
+    const ex = EX[id], main = i === 0;
+    return {ex, main, sets:setsFor(p, ex.tp, week, main), reps:repsFor(p, ex, main), rest:restFor(p, ex, main)};
+  });
+  if (p.goal === "fatloss") out.push({ex:EX.cardioz2, main:false, sets:1, reps:"30 to 40 min", rest:"-", cardioNote:"After lifting, or on a separate day"});
+  return out;
+}
+function weeklyVolume(week){
+  const v = {}; MUSCLES.forEach(m => v[m] = 0);
+  dayList(week).forEach(d => dayExercises(d, week).forEach(r => { if (r.ex.cardio) return; v[r.ex.m] += r.sets; if (r.ex.m2) v[r.ex.m2] += r.sets*0.5; }));
+  return v;
+}
+function currentWeek(){
+  const start = store.get("ks_start", Date.now());
+  const wk = Math.floor((Date.now() - start) / (7*864e5));
+  return (wk % 5) + 1;
+}
+function youth(){ return PROFILE && PROFILE.age < 18; }
+function rirFor(week){
+  const r = WEEK_PLAN[week-1].rir;
+  if (youth() && (r === "0" || r === "1")) return "2";
+  return r;
+}
+
+/* ---------- meal solver ---------- */
+function solveMeal(kcalT, pT, cT, fT, foods){
+  const [P, C, F] = foods.map(k => FOOD[k]);
+  const gP = pT * 0.8 / P.p * 100;                       // carb foods supply the rest of the protein
+  const cRem = cT - gP*P.c/100;
+  const gC = Math.min(450, Math.max(0, cRem) / C.c * 100);
+  const fHave = gP*P.f/100 + gC*C.f/100;
+  const gF = Math.max(0, fT - fHave) / F.f * 100;
+  let parts = [[foods[0], gP], [foods[1], gC], [foods[2], gF]];
+  const kc = parts.reduce((s,[id,g]) => s + g*(FOOD[id].p*4+FOOD[id].c*4+FOOD[id].f*9)/100, 0);
+  if (Math.abs(kc - kcalT) > kcalT*0.03){            // nudge carbs so the meal lands on its calories
+    const cK = gC*C.c*4/100 + gC*C.p*4/100 + gC*C.f*9/100;
+    if (cK > 0){ const sc = Math.max(0.3, (cK + kcalT - kc)/cK); parts = [[foods[0], gP], [foods[1], gC*sc], [foods[2], gF]]; }
+  }
+  let pp = 0, cc = 0, ff = 0;
+  parts.forEach(([id, g]) => { const f = FOOD[id]; pp += g*f.p/100; cc += g*f.c/100; ff += g*f.f/100; });
+  return {parts, p:pp, c:cc, f:ff, k:pp*4+cc*4+ff*9};
+}
+function fmtQty(id, g){
+  const f = FOOD[id];
+  if (f.unit){ const n = g / f.unit; const r = n < 3 ? Math.round(n*2)/2 : Math.round(n);
+    const nm = isAr() ? (r === 1 ? AR.food[id][1] : AR.food[id][2]) : f.unitName + (r === 1 ? "" : "s");
+    return `${r} ${nm} (${Math.round(g/5)*5} ${A("g","غم")})`; }
+  if (id === "olive") return `${Math.max(1, Math.round(g/5))} ${A("tsp","ملعقة صغيرة")} (${Math.round(g)} ${A("g","غم")})`;
+  return `${Math.round(g/5)*5} ${A("g","غم")}`;
+}
+
+/* ---------- time helpers ---------- */
+function hm(mins){ mins = ((mins % 1440) + 1440) % 1440; const h = Math.floor(mins/60), m = mins%60; return String(h).padStart(2,"0")+":"+String(m).padStart(2,"0"); }
+function trainMins(){ const t = (PROFILE.time || "18:00").split(":"); return (+t[0])*60 + (+t[1]); }
+
+/* ---------- rendering ---------- */
+const ICON = {
+ camp:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M12 8v8M8.5 12h7"/>',
+ train:'<path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12"/>',
+ moves:'<circle cx="12" cy="5" r="2"/><path d="M12 8v6M12 14l-4 6M12 14l4 6M7 11l5-3 5 3"/>',
+ fuel:'<path d="M9 3h6M10 3v5l-5 10a2 2 0 002 3h10a2 2 0 002-3l-5-10V3"/><path d="M8 15h8"/>',
+ eat:'<circle cx="12" cy="13" r="7"/><circle cx="12" cy="13" r="3"/><path d="M3 4v5M5 4v5M7 4v5"/>',
+ council:'<path d="M5 20c0-8 3-13 7-17 4 4 7 9 7 17"/><path d="M8 16c1-1 3-1 4 0M9 11c1-1 2-1 3 0"/>'
+};
+const TABS_EN = ["Camp","Train","Moves","Fuel","Eat","Council"], TABS_AR = ["المعسكر","التمرين","الحركات","المكملات","الأكل","المجلس"], TKEYS = ["camp","train","moves","fuel","eat","council"];
+function buildNav(){
+  $("#nav").innerHTML = TKEYS.map((k,i) => { const l = isAr() ? TABS_AR[i] : TABS_EN[i]; return `<button data-tab="${k}" aria-label="${l}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>${l}</button>`; }).join("");
+}
+function go(tab){
+  if (!PROFILE && tab !== "enlist") tab = "enlist";
+  state.tab = tab;
+  $$("section.tab").forEach(s => s.classList.toggle("on", s.id === "t-"+tab));
+  $$("#nav button").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
+  $("#nav").style.display = tab === "enlist" ? "none" : "";
+  try { if (tab !== "enlist") history.replaceState(null, "", "#"+tab); } catch(e){}
+  window.scrollTo(0,0);
+  ({camp:renderCamp, train:renderTrain, moves:renderMoves, fuel:renderFuel, eat:renderEat, council:renderCouncil, enlist:renderEnlist})[tab]();
+}
+
+function renderEnlist(){
+  const p = PROFILE || {name:"",age:25,sex:"m",h:178,w:75,goal:"muscle",level:"b",days:4,equip:"gym",time:"18:00",act:"mid"};
+  $("#t-enlist").innerHTML = `
+  <h2>${A("Enlist","التجنيد")}</h2>
+  <p class="sub">${A("Tell us who you are. The plan, supplements and meals are built from these numbers.","عرّفنا بنفسك. الخطة والمكملات والوجبات تُبنى من هذه الأرقام.")}</p>
+  <form id="pf" class="card" autocomplete="off">
+    <div class="field"><label for="pf-name">${A("Name","الاسم")}</label><input id="pf-name" value="${esc(p.name)}" placeholder="${A("Your name","اسمك")}" maxlength="30"></div>
+    <div class="grid g2">
+      <div class="field"><label for="pf-age">${A("Age (years)","العمر (سنة)")}</label><input id="pf-age" type="number" inputmode="numeric" min="12" max="80" value="${p.age}"></div>
+      <div class="field"><label for="pf-sex">${A("Sex","الجنس")}</label><select id="pf-sex"><option value="m"${p.sex==="m"?" selected":""}>${A("Male","ذكر")}</option><option value="f"${p.sex==="f"?" selected":""}>${A("Female","أنثى")}</option></select></div>
+      <div class="field"><label for="pf-h">${A("Height (cm)","الطول (سم)")}</label><input id="pf-h" type="number" inputmode="decimal" min="120" max="220" value="${p.h}"></div>
+      <div class="field"><label for="pf-w">${A("Weight (kg)","الوزن (كغم)")}</label><input id="pf-w" type="number" inputmode="decimal" min="35" max="200" step="0.1" value="${p.w}"></div>
+    </div>
+    <div class="field"><label for="pf-goal">${A("Target","الهدف")}</label><select id="pf-goal">
+      <option value="muscle"${p.goal==="muscle"?" selected":""}>${A("Build muscle (bodybuilding)","بناء العضلات (كمال أجسام)")}</option>
+      <option value="strength"${p.goal==="strength"?" selected":""}>${A("Get stronger","زيادة القوة")}</option>
+      <option value="fatloss"${p.goal==="fatloss"?" selected":""}>${A("Lose fat, keep muscle","حرق الدهون مع الحفاظ على العضل")}</option>
+      <option value="recomp"${p.goal==="recomp"?" selected":""}>${A("Recomposition (slow and clean)","إعادة تشكيل الجسم (بطيء ونظيف)")}</option></select></div>
+    <div class="grid g2">
+      <div class="field"><label for="pf-level">${A("Experience","الخبرة")}</label><select id="pf-level">
+        <option value="b"${p.level==="b"?" selected":""}>${A("Beginner (&lt;1 yr)","مبتدئ (< سنة)")}</option>
+        <option value="i"${p.level==="i"?" selected":""}>${A("Intermediate (1-3 yrs)","متوسط (1-3 سنة)")}</option>
+        <option value="a"${p.level==="a"?" selected":""}>${A("Advanced (3+ yrs)","متقدم (3+ سنة)")}</option></select></div>
+      <div class="field"><label for="pf-days">${A("Days per week","أيام التمرين أسبوعياً")}</label><select id="pf-days">${[3,4,5,6].map(d=>`<option value="${d}"${p.days===d?" selected":""}>${d} ${A("days","أيام")}</option>`).join("")}</select></div>
+      <div class="field"><label for="pf-equip">${A("Where you train","مكان التمرين")}</label><select id="pf-equip"><option value="gym"${p.equip==="gym"?" selected":""}>${A("Gym","النادي")}</option><option value="home"${p.equip==="home"?" selected":""}>${A("Home (dumbbells, pull-up bar)","البيت (دامبل، بار عقلة)")}</option></select></div>
+      <div class="field"><label for="pf-time">${A("Training time","وقت التمرين")}</label><input id="pf-time" type="time" value="${p.time}"></div>
+    </div>
+    <div class="field"><label for="pf-act">${A("Activity outside the gym","النشاط خارج النادي")}</label><select id="pf-act">
+      <option value="low"${p.act==="low"?" selected":""}>${A("Low (desk job, little walking)","منخفض (عمل مكتبي، مشي قليل)")}</option>
+      <option value="mid"${p.act==="mid"?" selected":""}>${A("Medium (on your feet part of the day)","متوسط (واقف جزءاً من اليوم)")}</option>
+      <option value="high"${p.act==="high"?" selected":""}>${A("High (physical job)","عالٍ (عمل بدني)")}</option></select></div>
+    <p id="pf-err" class="note" style="display:none"></p>
+    <button class="primary" type="submit" style="width:100%">${A("Forge my plan","اصنع خطتي")}</button>
+  </form>
+  <p class="mini">${A("General fitness information, not medical advice. If you have a heart, kidney or joint condition, are pregnant, or take medicine, check with a doctor before you start.","معلومات لياقة عامة وليست نصيحة طبية. إذا كنت تعاني من مشكلة في القلب أو الكلى أو المفاصل، أو كنتِ حاملاً، أو تتناول دواء، فاستشر طبيباً قبل البدء.")}</p>`;
+  $("#pf").onsubmit = e => {
+    e.preventDefault();
+    const v = id => $("#"+id).value;
+    const q = {name:v("pf-name").trim() || A("Warrior","محارب"), age:+v("pf-age"), sex:v("pf-sex"), h:+v("pf-h"), w:+v("pf-w"), goal:v("pf-goal"), level:v("pf-level"), days:+v("pf-days"), equip:v("pf-equip"), time:v("pf-time") || "18:00", act:v("pf-act")};
+    const err = [];
+    if (!(q.age >= 12 && q.age <= 80)) err.push(A("Age must be between 12 and 80.","العمر يجب أن يكون بين 12 و80."));
+    if (!(q.h >= 120 && q.h <= 220)) err.push(A("Height must be between 120 and 220 cm.","الطول يجب أن يكون بين 120 و220 سم."));
+    if (!(q.w >= 35 && q.w <= 200)) err.push(A("Weight must be between 35 and 200 kg.","الوزن يجب أن يكون بين 35 و200 كغم."));
+    const box = $("#pf-err");
+    if (err.length){ box.style.display = "block"; box.textContent = err.join(" "); return; }
+    const first = !PROFILE;
+    PROFILE = q; store.set("ks_profile", q);
+    if (first || !store.get("ks_start", 0)) store.set("ks_start", Date.now());
+    boot(); go("camp");
+  };
+}
+
+function bmiLabel(b){ return b < 18.5 ? A("under","نحيف") : b < 25 ? A("normal","طبيعي") : b < 30 ? A("over (muscle can inflate this)","زائد (العضل قد يرفعه)") : A("high","مرتفع"); }
+function todaySession(){
+  const wd = new Date().getDay(), wk = currentWeek(), list = dayList(wk), idx = PLAN.weekdays.indexOf(wd);
+  return {wk, idx, day: idx >= 0 ? list[idx] : null};
+}
+function renderCamp(){
+  const p = PROFILE, n = NUT, ts = todaySession();
+  const w = store.get("ks_weights", []);
+  const avg = w.length ? (w.slice(-7).reduce((a,b)=>a+b.kg,0)/Math.min(7,w.length)) : null;
+  const first = w.length ? w[0].kg : null;
+  const wnote = w.length >= 2 ? (()=>{ const d = w[w.length-1].kg - w[0].kg; return `${d>=0?"+":""}${d.toFixed(1)} ${A("kg since the first weigh-in.","كغم منذ أول وزن.")}`; })() : A("Log your weight each morning. Compare weekly averages, not single days.","سجّل وزنك كل صباح. قارن متوسطات الأسبوع لا الأيام المفردة.");
+  $("#t-camp").innerHTML = `
+  <div class="card hero">
+    <p class="mini" style="letter-spacing:.2em;text-transform:uppercase;color:var(--bronze)">${esc(WEEK_PLAN[ts.wk-1].tag)} · ${A("Week "+ts.wk+" of 5","الأسبوع "+ts.wk+" من 5")}</p>
+    <h2 style="margin:4px 0">${A("Hail, ","مرحباً أيها المحارب ")}${esc(p.name)}</h2>
+    ${ts.day ? `<p>${A("Today: ","اليوم: ")}<b>${esc(DN(ts.day.name))}</b>، ${esc(DT(ts.day.title))}.</p><p class="mini" style="margin:4px 0 12px">${dayExercises(ts.day, ts.wk).length} ${A("exercises. Effort target: ","تمارين. هدف الجهد: يبقى ")}${rirFor(ts.wk)} ${A("reps left in the tank.","تكرارات في الرصيد.")}</p><button class="primary" id="goSession">${A("Open today's session","افتح حصة اليوم")}</button>`
+    : `<p>${A("Today is a rest day. Eat, hydrate, sleep. Walk 7,000+ steps.","اليوم يوم راحة. كُل واشرب الماء ونم. امشِ أكثر من 7,000 خطوة.")}</p><div style="margin-top:12px"><button id="goTrain">${A("See the week","شاهد الأسبوع")}</button></div>`}
+  </div>
+  <div class="grid g3" style="margin-bottom:12px">
+    <div class="stat"><b>${n.kcal}</b><span>${A("kcal / day","سعرة / يوم")}</span></div>
+    <div class="stat"><b>${n.protein} ${A("g","غم")}</b><span>${A("protein","بروتين")}</span></div>
+    <div class="stat"><b>${n.bmi.toFixed(1)}</b><span>${A("BMI","كتلة الجسم")} · ${bmiLabel(n.bmi)}</span></div>
+  </div>
+  ${safetyNotes()}
+  <div class="card"><h3>${A("The week","الأسبوع")}</h3><div class="scroll">${[1,2,3,4,5,6,0].map(wd => {
+      const i = PLAN.weekdays.indexOf(wd), d = i >= 0 ? dayList(ts.wk)[i] : null, names = isAr() ? ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"] : ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+      const today = wd === new Date().getDay();
+      return `<div class="stat" style="min-width:92px;${today?"border-color:var(--crimson2);border-top-color:var(--crimson2)":""}"><span>${names[wd]}${today?A(" · today"," · اليوم"):""}</span><b style="font-size:.95rem;line-height:1.2;margin-top:4px">${d ? esc(DN(d.name)) : A("Rest","راحة")}</b></div>`; }).join("")}</div></div>
+  <div class="card"><h3>${A("Weigh-in","الوزن")}</h3>
+    <p class="mini" style="margin-bottom:8px">${esc(wnote)}${avg ? ` ${A("7-day average:","متوسط 7 أيام:")} <b>${avg.toFixed(1)} ${A("kg","كغم")}</b>.` : ""}</p>
+    <div class="row"><input id="wIn" type="number" inputmode="decimal" step="0.1" min="30" max="250" placeholder="${A("kg today","كغم اليوم")}" style="max-width:150px"><button id="wAdd">${A("Save","حفظ")}</button></div>
+    ${w.length>=14 ? `<p class="note gold">${weightAdvice(w)}</p>` : ""}
+  </div>
+  <div class="card"><h3>${A("Spartan tip","نصيحة سبارتية")}</h3><p>${TIPS[new Date().getDate() % TIPS.length]}</p></div>
+  <div class="row" style="margin-top:6px"><button id="editProfile">${A("Edit profile","تعديل الملف")}</button></div>`;
+  const gs = $("#goSession"); if (gs) gs.onclick = () => { state.week = ts.wk; state.day = ts.idx; go("train"); };
+  const gt = $("#goTrain"); if (gt) gt.onclick = () => { state.week = ts.wk; state.day = 0; go("train"); };
+  $("#editProfile").onclick = () => go("enlist");
+  $("#wAdd").onclick = () => { const v = parseFloat($("#wIn").value); if (!(v >= 30 && v <= 250)) return; const arr = store.get("ks_weights", []); arr.push({kg:v, t:Date.now()}); store.set("ks_weights", arr.slice(-120)); renderCamp(); };
+}
+function weightAdvice(w){
+  const a = w.slice(-7).reduce((s,x)=>s+x.kg,0)/7, b = w.slice(-14,-7).reduce((s,x)=>s+x.kg,0)/7, d = a - b;
+  const g = PROFILE.goal;
+  if (g === "muscle" || g === "strength") return d < 0.05 ? A("Weight is flat or falling. Add about 150 to 200 kcal a day (rice, oats, olive oil).","الوزن ثابت أو ينزل. أضف نحو 150 إلى 200 سعرة يومياً (رز، شوفان، زيت زيتون).") : d > 0.5*(PROFILE.w/100) ? A("Gaining fast. Trim about 150 kcal a day to stay lean.","الزيادة سريعة. اخفض نحو 150 سعرة يومياً لتبقى نحيفاً.") : A("On track. Keep going.","أنت على المسار. واصل.");
+  if (g === "fatloss") return d > -0.1 ? A("Fat loss has stalled. Cut about 150 kcal a day or add 2,000 steps.","حرق الدهون توقف. اخفض نحو 150 سعرة يومياً أو أضف 2,000 خطوة.") : d < -1 ? A("Losing very fast. Add 200 kcal a day to protect muscle.","النزول سريع جداً. أضف 200 سعرة يومياً لحماية العضل.") : A("On track. Keep protein high.","أنت على المسار. أبقِ البروتين عالياً.");
+  return A("Weight is stable. That is the goal.","الوزن ثابت. وهذا هو الهدف.");
+}
+function safetyNotes(){
+  const p = PROFILE, out = [];
+  if (p.age < 16) out.push(A("You are under 16. Train with a coach or an adult, use light loads, and skip supplements. Technique first, no max-effort sets.","عمرك أقل من 16. تدرّب مع مدرب أو شخص بالغ واستخدم أوزاناً خفيفة وتجنب المكملات. الأداء أولاً وبلا مجموعات بأقصى جهد."));
+  else if (p.age < 18) out.push(A("Under 18: the plan keeps 2 or more reps in reserve, and the Fuel tab hides caffeine and pre-workouts. Get food first, supplements later, and ask a doctor about creatine.","أقل من 18: الخطة تُبقي تكرارين أو أكثر في الرصيد، وتبويب المكملات يخفي الكافيين والبري ورك أوت. الطعام أولاً والمكملات لاحقاً، واسأل طبيباً عن الكرياتين."));
+  if (p.age >= 45) out.push(A("Over 45: warm up longer, and get a medical check if you have not trained for a while.","فوق 45: أطل الإحماء وافحص عند الطبيب إذا لم تتدرب منذ مدة."));
+  if (NUT.bmi >= 30) out.push(A("BMI is high. Start with the first 2 weeks at 3 or more reps in reserve and add walking. A doctor's check is a good idea.","كتلة الجسم مرتفعة. ابدأ أول أسبوعين بـ 3 تكرارات أو أكثر في الرصيد وأضف المشي. فحص الطبيب فكرة جيدة."));
+  if (NUT.bmi < 18.5) out.push(A("BMI is low. Eat first: the calorie target is your most important workout.","كتلة الجسم منخفضة. كُل أولاً: هدف السعرات أهم تمرين لك."));
+  if (!out.length) out.push(A("Max effort here means hard, clean sets, not ugly ones. Stop a set when form breaks. Never train through sharp pain.","أقصى جهد هنا يعني مجموعات صعبة ونظيفة لا مشوهة. أوقف المجموعة عند انهيار الأداء. لا تتدرب أبداً مع ألم حاد."));
+  return out.map(t => `<p class="note">${t}</p>`).join("");
+}
+
+function renderTrain(){
+  const wk = state.week, list = dayList(wk), day = list[Math.min(state.day, list.length-1)];
+  state.day = Math.min(state.day, list.length-1);
+  const rows = dayExercises(day, wk), ts = todaySession();
+  const vol = weeklyVolume(wk);
+  const warm = `<ul class="clean"><li>${A("5 minutes easy cardio until you are warm.","5 دقائق كارديو خفيف حتى تسخن.")}</li><li>${A("Joint circles: neck, shoulders, hips, ankles. 10 slow reps each.","دوائر المفاصل: الرقبة والكتفان والورك والكاحلان. 10 تكرارات بطيئة لكل منها.")}</li><li>${A("Ramp up the first lift: 8 reps at 50%, 5 reps at 70%, 2 reps at 85% of your working weight.","تصاعد في أول رفعة: 8 تكرارات بـ 50%، 5 بـ 70%، 2 بـ 85% من وزن عملك.")}</li></ul>`;
+  $("#t-train").innerHTML = `
+  <h2>${A("Train","التمرين")}</h2>
+  <div class="scroll" id="wkChips">${WEEK_PLAN.map(w => `<button class="chip ${w.w===wk?"on":""}" data-w="${w.w}">${A("W","أ")}${w.w} <small>${w.tag}</small></button>`).join("")}</div>
+  <div class="card"><p><b>${esc(WEEK_PLAN[wk-1].tag)}.</b> ${esc(WEEK_PLAN[wk-1].note)}</p>
+    <p class="mini" style="margin-top:6px">${A("Effort: stop with ","الجهد: توقف وفي رصيدك ")}<b>${rirFor(wk)}</b> ${isAr() ? "تكرارات." : "rep"+(rirFor(wk)==="1"?"":"s")+" in reserve."} ${youth() ? A("Youth setting: never to failure.","إعداد الشباب: لا تصل إلى الفشل أبداً.") : ""}${wk===ts.wk?A(" This is your current week."," هذا أسبوعك الحالي."):""}</p></div>
+  <div class="scroll" id="dayChips">${list.map((d,i)=>`<button class="chip ${i===state.day?"on":""}" data-d="${i}">${A("D","ي")}${i+1} <small>${esc(DN(d.name))}</small></button>`).join("")}</div>
+  <div class="card hero"><h3 style="color:var(--bronze)">${A("Day ","اليوم ")}${state.day+1} · ${esc(DT(day.title))}</h3><p>${esc(DN(day.name))}. ${A("Compounds first, then the rest.","التمارين المركبة أولاً ثم الباقي.")}</p></div>
+  <details class="card"><summary style="cursor:pointer"><b>${A("Warm-up (5 to 8 min)","الإحماء (5 إلى 8 دقائق)")}</b></summary><div style="margin-top:8px">${warm}</div></details>
+  ${rows.map((r,i) => exCard(r,i,wk)).join("")}
+  <div class="card"><h3>${A("Weekly sets this week (direct and half for helper muscles)","مجموعات هذا الأسبوع (مباشرة ونصف للعضلات المساعدة)")}</h3>
+    <div class="chips" style="margin:0">${MUSCLES.map(m => { const v = Math.round(vol[m]); const z = v >= 12 ? "t1" : v >= 8 ? "t2" : ""; return `<span class="pill ${z}">${M(m)} ${v}</span>`; }).join("")}</div>
+    <p class="mini" style="margin-top:8px">${A("Research suggests about 10 or more hard sets per muscle per week, with 12 to 20 a common range in trained lifters. Beginners grow on less.","تشير الأبحاث إلى نحو 10 مجموعات صعبة أو أكثر لكل عضلة أسبوعياً، و12 إلى 20 مدى شائع عند المتدربين المتقدمين. المبتدئون ينمون بأقل.")}</p></div>
+  <p class="mini">${A("Progress rule: when you hit the top of the rep range on every set with clean form, add the smallest weight jump next time. If you cannot do the first rep of the range, drop the weight a little.","قاعدة التقدم: عندما تبلغ أعلى مدى التكرارات في كل مجموعة بأداء نظيف، أضف أصغر قفزة وزن في المرة القادمة. وإذا لم تستطع أول تكرار في المدى فاخفض الوزن قليلاً.")}</p>`;
+  $("#wkChips").onclick = e => { const b = e.target.closest("button"); if (b){ state.week = +b.dataset.w; renderTrain(); } };
+  $("#dayChips").onclick = e => { const b = e.target.closest("button"); if (b){ state.day = +b.dataset.d; renderTrain(); } };
+  $$(".exCard").forEach(c => {
+    $(".mv", c).onclick = () => openMove(c.dataset.id);
+    const lg = $(".lg", c); if (lg) lg.onclick = () => $(".sets", c).classList.toggle("open");
+    $$("input", c).forEach(inp => inp.onchange = () => saveSet(c.dataset.k, inp));
+  });
+}
+function logKey(wk, d, id){ return `ks_log_${wk}_${d}_${id}`; }
+function exCard(r, i, wk){
+  const ex = r.ex, k = logKey(wk, state.day, ex.id), saved = store.get(k, {});
+  const sets = Array.from({length:r.sets}, (_,s) => {
+    const v = saved[s] || {};
+    return `<div class="setrow"><span>#${s+1}</span><input id="${k}_w${s}" data-s="${s}" data-f="w" type="number" inputmode="decimal" placeholder="${A("kg","كغم")}" value="${v.w ?? ""}" aria-label="Set ${s+1} weight"><input id="${k}_r${s}" data-s="${s}" data-f="r" type="number" inputmode="numeric" placeholder="${A("reps","تكرار")}" value="${v.r ?? ""}" aria-label="Set ${s+1} reps"><input id="${k}_d${s}" data-s="${s}" data-f="d" type="checkbox" ${v.d?"checked":""} aria-label="Set ${s+1} done"></div>`;
+  }).join("");
+  return `<div class="card exCard" data-id="${ex.id}" data-k="${k}">
+    <div class="ex"><div><div class="row" style="flex-wrap:nowrap"><span class="num">${i+1}</span><h3>${esc(ex.n)}</h3></div>
+      <div class="meta">${esc(M(ex.m))}${ex.m2 ? " + "+esc(M(ex.m2)) : ""} · ${esc(ex.eq)} ${PAT_OK(ex) ? `<span class="pill t2">${A("animated","متحرك")}</span>` : ""}</div></div>
+      <div class="big" dir="ltr">${ex.cardio ? "" : r.sets+" x "}${NT(r.reps)}</div></div>
+    <p class="mini" style="margin-top:6px">${ex.cardio ? esc(r.cardioNote ? A(r.cardioNote,"بعد الرفع أو في يوم منفصل") : "") : `${A("Rest ","راحة ")}${NT(r.rest)} · ${A("lower in 3 seconds","النزول خلال 3 ثوانٍ")} · ${r.main && ex.tp==="c" ? A("main lift","الرفعة الرئيسية") : ex.tp==="c" ? A("compound","مركب") : A("isolation","عزل")}`}</p>
+    <div class="row" style="margin-top:10px"><button class="mv">${A("Movement guide","دليل الحركة")}</button>${ex.cardio ? "" : `<button class="lg">${A("Log sets","سجّل المجموعات")}</button>`}</div>
+    <div class="sets">${sets}</div></div>`;
+}
+const PAT_OK = ex => !!(ex.pat && PAT[ex.pat]);
+function saveSet(k, inp){
+  const cur = store.get(k, {}), s = inp.dataset.s;
+  cur[s] = cur[s] || {};
+  cur[s][inp.dataset.f] = inp.type === "checkbox" ? inp.checked : inp.value;
+  store.set(k, cur);
+}
+
+function renderMoves(){
+  const q = state.q.toLowerCase();
+  const groups = ["All", ...MUSCLES];
+  const list = Object.values(EX).filter(e => (state.filter === "All" || e.m === state.filter || e.m2 === state.filter) && (!q || (e.n+" "+M(e.m)+" "+e.eq).toLowerCase().includes(q)));
+  $("#t-moves").innerHTML = `<h2>${A("Movements","الحركات")}</h2><p class="sub">${A("Tap any exercise for the animated guide, the start position and the plan for each phase of the lift.","اضغط أي تمرين لتشاهد الدليل المتحرك ووضعية البداية وخطة كل مرحلة من الرفعة.")}</p>
+  <div class="field"><label for="mq">${A("Search","بحث")}</label><input id="mq" value="${esc(state.q)}" placeholder="${A("squat, chest, dumbbell","سكوات، صدر، دامبل")}"></div>
+  <div class="scroll" id="mf">${groups.map(g => `<button class="chip ${g===state.filter?"on":""}" data-g="${g}">${M(g)}</button>`).join("")}</div>
+  ${list.map(e => `<div class="card"><div class="ex"><div><h3 style="margin:0;color:var(--bone)">${esc(e.n)}</h3><div class="meta">${esc(M(e.m))}${e.m2?" + "+esc(M(e.m2)):""} · ${esc(e.eq)}</div></div><button data-id="${e.id}" class="mvb">${PAT_OK(e)?A("Watch","شاهد"):A("Guide","دليل")}</button></div></div>`).join("") || `<p class="note">${A("Nothing found.","لا نتائج.")}</p>`}`;
+  $("#mq").oninput = e => { state.q = e.target.value; const pos = e.target.selectionStart; renderMoves(); const i = $("#mq"); i.focus(); i.setSelectionRange(pos,pos); };
+  $("#mf").onclick = e => { const b = e.target.closest("button"); if (b){ state.filter = b.dataset.g; renderMoves(); } };
+  $$(".mvb").forEach(b => b.onclick = () => openMove(b.dataset.id));
+}
+
+function openMove(id){
+  const ex = EX[id], m = $("#modal");
+  state.modal = id;
+  const anim = PAT_OK(ex);
+  const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  m.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(ex.n)}">
+    <div class="top"><div><h2 style="margin:0">${esc(ex.n)}</h2><div class="mini">${esc(M(ex.m))}${ex.m2?" + "+esc(M(ex.m2)):""} · ${esc(ex.eq)}</div></div><button id="mclose" aria-label="Close">${A("Close","إغلاق")}</button></div>
+    ${anim ? `<div class="stage" id="stage"></div><div class="phase" id="phase" aria-live="polite"></div>
+      <div class="scroll" id="phaseChips"></div>
+      <div class="row" style="margin-bottom:12px"><button id="pp">${reduce?A("Play","تشغيل"):A("Pause","إيقاف")}</button><label class="sr" for="spd">${A("Speed","السرعة")}</label><select id="spd" style="max-width:150px"><option value="0.5">${A("Slow","بطيء")}</option><option value="1" selected>${A("Normal","عادي")}</option><option value="1.6">${A("Fast","سريع")}</option></select></div>`
+      : `<div class="note gold">${A("No animation for this one yet. Use the written plan and the video search below. We will add more movements in the next update.","لا يوجد رسم متحرك لهذا التمرين بعد. استخدم الخطة المكتوبة والبحث عن الفيديو أدناه. سنضيف حركات أكثر في التحديث القادم.")}</div>`}
+    <div class="card"><h3>${A("Plan the start","خطّط للبداية")}</h3><p>${esc(ex.start)}</p></div>
+    <div class="card"><h3>${A("Movement plan","خطة الحركة")}</h3><ol class="plan">${ex.steps.map(s => `<li><span>${esc(s)}</span></li>`).join("")}</ol></div>
+    <div class="grid g2"><div class="card"><h3>${A("Cues","تلميحات")}</h3><ul class="clean">${ex.cues.map(c => `<li>${esc(c)}</li>`).join("")}</ul></div>
+    <div class="card"><h3>${A("Avoid","تجنّب")}</h3><ul class="clean err">${ex.err.map(c => `<li>${esc(c)}</li>`).join("")}</ul></div></div>
+    <a class="btn" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(ex.yt)}">${A("Search real videos","ابحث عن فيديوهات حقيقية")}</a>
+  </div>`;
+  m.classList.add("open"); m.scrollTop = 0; document.body.style.overflow = "hidden";
+  $("#mclose").onclick = closeMove;
+  if (anim){
+    const phase = $("#phase"), chips = $("#phaseChips");
+    state.fig = createFigure($("#stage"), ex.pat, {paused:reduce, onPhase:(i,k0) => {
+      const k = PH(ex.pat, i, k0);
+      phase.innerHTML = `<b>${i+1}. ${esc(k.label)}</b>${esc(k.d)}`;
+      $$("#phaseChips button").forEach((b,j) => b.classList.toggle("on", j === i));
+    }});
+    chips.innerHTML = state.fig.keys.map((k,i) => `<button class="chip" data-i="${i}">${i+1}. ${esc(PH(ex.pat,i,k).label)}</button>`).join("");
+    chips.onclick = e => { const b = e.target.closest("button"); if (b){ state.fig.pause(); $("#pp").textContent = A("Play","تشغيل"); state.fig.goto(+b.dataset.i); } };
+    $("#pp").onclick = () => { const f = state.fig; if (f.state.playing){ f.pause(); $("#pp").textContent = A("Play","تشغيل"); } else { f.play(); $("#pp").textContent = A("Pause","إيقاف"); } };
+    $("#spd").onchange = e => state.fig.setSpeed(+e.target.value);
+    $$("#phaseChips button")[0].classList.add("on");
+  }
+}
+function closeMove(){
+  $("#modal").classList.remove("open"); document.body.style.overflow = "";
+  if (state.fig){ state.fig.destroy(); state.fig = null; }
+}
+
+function renderFuel(){
+  const p = PROFILE, t = trainMins(), kid = youth();
+  const list = SUPPS.filter(s => !(kid && s.adult));
+  const tiers = isAr() ? {1:"مثبتة علمياً",2:"أساسيات مفيدة",3:"اختيارية، أدلة متفاوتة"} : {1:"Proven",2:"Helpful basics",3:"Optional, mixed evidence"};
+  const cp = Math.min(5, Math.max(3, Math.round(p.w*0.1*2)/2));
+  const line = (time, what) => `<li><b>${time}</b>${what}</li>`;
+  const dinnerMin = Math.min(t+180, 21*60+30);
+  const dinnerLine = (t+60 >= 21*60) ? "" : line(hm(dinnerMin), A("Dinner. Include a fat source (olive oil, fish, nuts). Vitamin D3 and omega-3 with it.","العشاء. أضف مصدر دهون (زيت زيتون، سمك، مكسرات). فيتامين D3 وأوميغا 3 معه."));
+  $("#t-fuel").innerHTML = `<h2>${A("Fuel","المكملات")}</h2>
+  <p class="sub">${A("Food first. Supplements are the last 5%. Doses below are computed for "+p.w+" kg.","الطعام أولاً. المكملات هي آخر 5%. الجرعات أدناه محسوبة لوزن "+p.w+" كغم.")}</p>
+  ${kid ? `<p class="note">${A("You are under 18, so caffeine, pre-workouts and similar products are hidden. Build the base with food, sleep and training. Talk to a doctor before any creatine.","عمرك أقل من 18، لذلك أُخفيت منتجات الكافيين والبري ورك أوت وما شابهها. ابنِ الأساس بالطعام والنوم والتمرين. استشر طبيباً قبل أي كرياتين.")}</p>` : ""}
+  <div class="card hero"><h3>${A("Training day timeline (training at ","جدول يوم التمرين (التمرين الساعة ")}${hm(t)})</h3><ul class="tl">
+    ${line(hm(t-120), A("Pre-workout meal: protein + carbs, low fat (see Eat tab).","وجبة قبل التمرين: بروتين + كاربوهيدرات وقليلة الدهن (انظر تبويب الأكل)."))}
+    ${line(hm(t-60), kid ? A("Water and a banana or dates.","ماء وموزة أو تمر.") : A(`Caffeine, if you use it: about ${Math.round(p.w*2)} to ${Math.round(p.w*3)} mg.`,`الكافيين إن كنت تستخدمه: نحو ${Math.round(p.w*2)} إلى ${Math.round(p.w*3)} ملغم.`))}
+    ${line(hm(t), A("Train. Sip water, add a pinch of salt if you sweat a lot.","تمرّن. اشرب الماء على رشفات وأضف رشة ملح إن كنت تتعرق كثيراً."))}
+    ${line(hm(t+60), A(`Post-workout meal with ${Math.round(p.w*0.3)} to ${Math.round(p.w*0.4)} g protein. Take creatine here: ${cp} g.`,`وجبة بعد التمرين فيها ${Math.round(p.w*0.3)} إلى ${Math.round(p.w*0.4)} غم بروتين. خذ الكرياتين هنا: ${cp} غم.`))}
+    ${dinnerLine}
+    ${line("22:30", A("Before bed: a protein snack (30 to 40 g, casein or cottage cheese works). Magnesium if you take it.","قبل النوم: وجبة خفيفة بروتينية (30 إلى 40 غم، الكازين أو الجبن القريش مناسب). المغنيسيوم إن كنت تتناوله."))}
+  </ul><p class="mini">${A("Rest days: same, skip the caffeine and the post-workout timing. Creatine stays daily.","أيام الراحة: نفس الشيء بدون الكافيين وتوقيت ما بعد التمرين. الكرياتين يبقى يومياً.")}</p></div>
+  ${[1,2,3].map(tr => { const items = list.filter(s => s.tier === tr); if (!items.length) return ""; return `<h3 style="margin-top:14px">${tiers[tr]}</h3>` + items.map(s => `<div class="card"><div class="row sp"><b>${esc(s.n)}</b><span class="pill ${tr===1?"t1":tr===2?"t2":""}">${A("Tier ","المستوى ")}${tr}</span></div><p class="mini" style="margin:4px 0">${esc(s.why)}</p><p><b>${A("Dose:","الجرعة:")}</b> ${esc(s.dose(p))}</p><p class="mini">${A("Basis:","المصدر:")} ${esc(s.src)}</p></div>`).join(""); }).join("")}
+  <div class="card"><h3>${A("Skip these","تجنّب هذه")}</h3><ul class="clean">${AVOID.map(a => `<li>${esc(a)}</li>`).join("")}</ul></div>
+  <p class="mini">${A("Not medical advice. If you have a medical condition or take medicine, ask a doctor or pharmacist before adding any supplement. Supplements are not regulated like drugs. Choose products with third-party testing.","ليست نصيحة طبية. إذا كنت تعاني من حالة طبية أو تتناول دواء فاسأل طبيباً أو صيدلانياً قبل إضافة أي مكمل. المكملات ليست مراقبة كالأدوية. اختر منتجات مفحوصة من جهة مستقلة.")}</p>`;
+}
+
+function renderEat(){
+  const p = PROFILE, n = NUT, set = MEAL_SETS[state.meals], menu = MENUS[state.menu];
+  const bar = (v, mx, c) => `<div class="bar"><i style="width:${Math.min(100,v/mx*100)}%;background:${c}"></i></div>`;
+  const tot = {k:0,p:0,c:0,f:0};
+  const meals = set.map(m => {
+    const r = solveMeal(n.kcal*m.s, n.protein*m.s, n.carbs*m.s, n.fat*m.s, menu.meals[m.k]);
+    tot.k += r.k; tot.p += r.p; tot.c += r.c; tot.f += r.f;
+    const tt = trainMins();
+    return `<div class="card meal"><div class="row sp"><h3 style="margin:0">${isAr() ? AR.meal[m.l] : m.l}</h3><span class="pill">${Math.round(r.k)} ${A("kcal","سعرة")} · ${Math.round(r.p)}${A("P","ب")} ${Math.round(r.c)}${A("C","ك")} ${Math.round(r.f)}${A("F","د")}</span></div>
+      <ul class="items">${r.parts.filter(([id,g]) => g > 2).map(([id,g]) => `<li><span>${esc(FOOD[id].n)}</span><b>${fmtQty(id,g)}</b></li>`).join("")}<li><span>${A("Vegetables or salad","خضار أو سلطة")}</span><b>${A("big handful","حفنة كبيرة")}</b></li></ul></div>`;
+  }).join("");
+  $("#t-eat").innerHTML = `<h2>${A("Eat","الأكل")}</h2><p class="sub">${A("Your daily numbers, then three menus you can rotate. Weigh food cooked unless it says dry.","أرقامك اليومية ثم ثلاث قوائم تتناوب عليها. زن الطعام مطبوخاً إلا إذا كُتب جاف.")}</p>
+  <div class="card hero"><div class="grid g2"><div class="stat"><b>${n.kcal}</b><span>${A("kcal target","هدف السعرات")}</span></div><div class="stat"><b>${n.water} ${A("L","لتر")}</b><span>${A("water + training days more","ماء، وأكثر في أيام التمرين")}</span></div></div>
+    <div style="margin-top:10px">
+      <div class="macro"><span>${A("Protein","بروتين")}</span>${bar(n.protein*4,n.kcal,"var(--crimson2)")}<b>${n.protein} ${A("g","غم")}</b></div>
+      <div class="macro"><span>${A("Carbs","كاربوهيدرات")}</span>${bar(n.carbs*4,n.kcal,"var(--bronze)")}<b>${n.carbs} ${A("g","غم")}</b></div>
+      <div class="macro"><span>${A("Fat","دهون")}</span>${bar(n.fat*9,n.kcal,"var(--gold)")}<b>${n.fat} ${A("g","غم")}</b></div></div>
+    <p class="mini">${A("Maintenance about "+n.tdee+" kcal. Expected change: "+n.rate+". Protein is set at "+(n.protein/p.w).toFixed(1)+" g/kg, inside the 1.4 to 2.0 g/kg range sports nutrition bodies call enough for most lifters, and higher while cutting.","سعرات المحافظة نحو "+n.tdee+". التغير المتوقع: "+n.rate+". البروتين محدد عند "+(n.protein/p.w).toFixed(1)+" غم/كغم، ضمن مدى 1.4 إلى 2.0 غم/كغم الذي تعدّه هيئات التغذية الرياضية كافياً لمعظم المتدربين، وأعلى أثناء التنشيف.")}</p></div>
+  <h3>${A("Meals per day","عدد الوجبات يومياً")}</h3><div class="chips" id="mc">${[3,4,5].map(x => `<button class="chip ${x===state.meals?"on":""}" data-m="${x}">${x} ${A("meals","وجبات")}</button>`).join("")}</div>
+  <h3>${A("Menu","القائمة")}</h3><div class="chips" id="mm">${Object.keys(MENUS).map(k => `<button class="chip ${k===state.menu?"on":""}" data-k="${k}">${isAr() ? AR.menu[k] : MENUS[k].name}</button>`).join("")}</div>
+  ${meals}
+  <p class="mini">${A("Day total: "+Math.round(tot.k)+" kcal · "+Math.round(tot.p)+" g protein · "+Math.round(tot.c)+" g carbs · "+Math.round(tot.f)+" g fat. Quantities are rounded, aim to land within 5%.","مجموع اليوم: "+Math.round(tot.k)+" سعرة · "+Math.round(tot.p)+" غم بروتين · "+Math.round(tot.c)+" غم كاربوهيدرات · "+Math.round(tot.f)+" غم دهون. الكميات مقرّبة، اقترب منها بهامش 5%.")}</p>
+  <div class="card"><h3>${A("Check-in rules","قواعد المتابعة")}</h3><ul class="clean"><li>${A("Weigh every morning, compare weekly averages.","زن نفسك كل صباح وقارن متوسطات الأسبوع.")}</li><li>${A("Not moving for 2 weeks? Change calories by 5 to 10% (about 150 to 250 kcal).","لا تغيّر لأسبوعين؟ غيّر السعرات بنسبة 5 إلى 10% (نحو 150 إلى 250 سعرة).")}</li><li>${A("Leave 80% of your food whole and simple. The other 20% can be what you enjoy.","اجعل 80% من طعامك كاملاً وبسيطاً. والـ 20% الباقية لما تستمتع به.")}</li><li>${A("Sleep 7 to 9 hours.","نم من 7 إلى 9 ساعات.")}</li></ul></div>`;
+  $("#mc").onclick = e => { const b = e.target.closest("button"); if (b){ state.meals = +b.dataset.m; renderEat(); } };
+  $("#mm").onclick = e => { const b = e.target.closest("button"); if (b){ state.menu = b.dataset.k; renderEat(); } };
+}
+
+const SRC = [
+ ["Schoenfeld: training frequency and hypertrophy (meta-analysis)","https://pubmed.ncbi.nlm.nih.gov/27102172/"],
+ ["Systematic review of weekly volume and hypertrophy","https://pubmed.ncbi.nlm.nih.gov/35291645/"],
+ ["ISSN position stand: protein and exercise","https://pubmed.ncbi.nlm.nih.gov/28642676/"],
+ ["ISSN position stand: creatine","https://pubmed.ncbi.nlm.nih.gov/28615996/"],
+ ["ISSN position stand: caffeine and exercise performance","https://pmc.ncbi.nlm.nih.gov/articles/7777221/"],
+ ["Renaissance Periodization: volume landmarks","https://renaissanceperiodization.com/training-volume-landmarks-muscle-growth/"]
+];
+function renderCouncil(){
+  $("#t-council").innerHTML = `<h2>${A("Council of coaches","مجلس المدربين")}</h2>
+  <p class="sub">${A("Twelve minds behind the method, and the one idea of theirs the plan borrows. This is a starting library, not every coach in the world. We will keep adding.","اثنا عشر عقلاً وراء المنهج، وفكرة واحدة من كل منهم تقتبسها الخطة. هذه مكتبة بداية وليست كل مدربي العالم. سنواصل الإضافة.")}</p>
+  <div class="card hero"><h3>${A("The seven Spartan rules","القواعد السبع السبارتية")}</h3><ol class="clean">
+    ${(isAr() ? ["كُل بروتيناً كافياً كل يوم. كل شيء آخر يقوم فوقه.","درّب كل عضلة مرتين أسبوعياً على الأقل.","التمارين المركبة أولاً ثم العزل.","تفوّق على الأسبوع الماضي: تكرار إضافي أو قفزة وزن صغيرة.","تحكّم في النزول. ثلاث ثوانٍ للأسفل.","ادفع بقوة وأبقِ الأداء نظيفاً. أوقف المجموعة عند انهيار الأداء.","خفّف كل أسبوع خامس ونم كالملوك."] : ["Eat enough protein every day. Everything else sits on top of it.","Train every muscle at least twice a week.","Compounds first, isolation after.","Beat last week: one more rep or a small weight jump.","Control the lowering. Three seconds down.","Push hard, keep form clean. Stop a set when form breaks.","Deload every fifth week and sleep like a king."]).map(x => `<li>${x}</li>`).join("")}</ol></div>
+  ${COACHES.map(c => `<div class="card coach"><div class="tagline">${esc(c.tag)}</div><h3>${esc(c.n)}</h3><p>${esc(c.idea)}</p><p class="mini" style="margin:6px 0 8px"><b style="color:var(--gold)">${A("In your plan:","في خطتك:")}</b> ${esc(c.use)}</p><a class="btn" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(c.q)}">${A("Watch and read more","شاهد واقرأ المزيد")}</a></div>`).join("")}
+  <div class="card"><h3>${A("Research behind the numbers","الأبحاث وراء الأرقام")}</h3><ul class="clean">${SRC.map(([t,u],i) => `<li><a target="_blank" rel="noopener" href="${u}">${esc(isAr() ? AR.src[i] : t)}</a></li>`).join("")}</ul>
+  <p class="mini" style="margin-top:8px">${A("Coach summaries are short paraphrases of their public methods. Check the originals for full detail.","ملخصات المدربين صياغات مختصرة لطرقهم المنشورة. ارجع إلى الأصل للتفاصيل الكاملة.")}</p></div>`;
+}
+
+function boot(){
+  if (!PROFILE) return;
+  NUT = calcNutrition(PROFILE);
+  PLAN = buildPlan(PROFILE);
+  state.week = currentWeek();
+  const ts = todaySession(); state.day = ts.idx >= 0 ? ts.idx : 0;
+  state.meals = PROFILE.days >= 5 ? 5 : 4;
+}
+function setLang(l){
+  LANG = l; store.set("ks_lang", l); applyLang(); buildNav(); closeMove();
+  if (PROFILE) boot();
+  go(state.tab);
+}
+function start(){
+  applyLang(); buildNav();
+  $("#langBtn").onclick = () => setLang(isAr() ? "en" : "ar");
+  $("#nav").onclick = e => { const b = e.target.closest("button"); if (b) go(b.dataset.tab); };
+  $("#modal").addEventListener("click", e => { if (e.target.id === "modal") closeMove(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#modal").classList.contains("open")) closeMove(); });
+  boot();
+  const h = (location.hash || "").slice(1);
+  go(PROFILE ? (["camp","train","moves","fuel","eat","council"].includes(h) ? h : "camp") : "enlist");
+  addEventListener("hashchange", () => { const x = (location.hash || "").slice(1); if (PROFILE && ["camp","train","moves","fuel","eat","council"].includes(x) && x !== state.tab) go(x); });
+}
+
+start();
+</script>
+</body>
+</html>
