@@ -1544,10 +1544,27 @@ function renderCamp(){
     ${w.length>=14 ? `<p class="note gold">${weightAdvice(w)}</p>` : ""}
   </div>
   <div class="card"><h3>${A("Spartan tip","نصيحة سبارتية")}</h3><p>${TIPS[new Date().getDate() % TIPS.length]}</p></div>
-  <div class="row" style="margin-top:6px"><button id="editProfile">${A("Edit profile","تعديل الملف")}</button></div>`;
+  <div class="row" style="margin-top:6px"><button id="editProfile">${A("Edit profile","تعديل الملف")}</button></div>
+  <div class="card"><h3>${A("Backup & restore","نسخ احتياطي واستعادة")}</h3>
+    <p class="mini" style="margin-bottom:8px">${A("Save all your data (profile, weights, logged sets) so you never lose it. Copy the code somewhere safe, like WhatsApp Saved Messages.","احفظ كل بياناتك (الملف، الأوزان، المجموعات المسجلة) كي لا تضيع. انسخ الكود في مكان آمن مثل رسائل واتساب المحفوظة.")}</p>
+    <div class="row"><button id="bkMake">${A("Backup","نسخ احتياطي")}</button><button id="bkLoad">${A("Restore","استعادة")}</button></div>
+    <textarea id="bkBox" rows="4" style="display:none;width:100%;margin-top:8px" spellcheck="false"></textarea>
+    <div class="row" id="bkRow" style="display:none;margin-top:8px"><button id="bkCopy">${A("Copy","نسخ")}</button><button id="bkApply">${A("Restore from this code","استعادة من هذا الكود")}</button></div>
+    <p class="mini" id="bkMsg" style="margin-top:6px"></p></div>`;
   const gs = $("#goSession"); if (gs) gs.onclick = () => { state.week = ts.wk; state.day = ts.idx; go("train"); };
   const gt = $("#goTrain"); if (gt) gt.onclick = () => { state.week = ts.wk; state.day = 0; go("train"); };
   $("#editProfile").onclick = () => go("enlist");
+  { const box = $("#bkBox"), row = $("#bkRow"), msg = $("#bkMsg");
+    const show = (t, apply) => { box.style.display = "block"; row.style.display = "flex"; $("#bkApply").style.display = apply ? "" : "none"; $("#bkCopy").style.display = apply ? "none" : ""; box.value = t; };
+    $("#bkMake").onclick = () => { const o = {}; for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (k.indexOf("ks_") === 0) o[k] = localStorage.getItem(k); }
+      const code = "KSBACKUP:" + btoa(unescape(encodeURIComponent(JSON.stringify(o)))); show(code, false); box.select();
+      try { navigator.clipboard.writeText(code).then(() => msg.textContent = A("Copied. Paste it somewhere safe.","تم النسخ. الصقه في مكان آمن."), () => {}); } catch(e){} msg.textContent = msg.textContent || A("Tap Copy, then paste it somewhere safe.","اضغط نسخ ثم الصقه في مكان آمن."); };
+    $("#bkCopy").onclick = () => { box.select(); try { document.execCommand("copy"); msg.textContent = A("Copied. Paste it somewhere safe.","تم النسخ. الصقه في مكان آمن."); } catch(e){} };
+    $("#bkLoad").onclick = () => { show("", true); box.placeholder = A("Paste your backup code here","الصق كود النسخة الاحتياطية هنا"); box.focus(); msg.textContent = ""; };
+    $("#bkApply").onclick = () => { try { const t = box.value.trim(); if (t.indexOf("KSBACKUP:") !== 0) throw 0; const o = JSON.parse(decodeURIComponent(escape(atob(t.slice(9)))));
+        Object.keys(o).forEach(k => { if (k.indexOf("ks_") === 0 && typeof o[k] === "string") localStorage.setItem(k, o[k]); });
+        msg.textContent = A("Restored. Reloading…","تمت الاستعادة. جارٍ إعادة التحميل…"); setTimeout(() => location.reload(), 700);
+      } catch(e){ msg.textContent = A("That code is not valid.","هذا الكود غير صالح."); } }; }
   $("#wAdd").onclick = () => { const v = parseFloat($("#wIn").value); if (!(v >= 30 && v <= 250)) return; const arr = store.get("ks_weights", []); arr.push({kg:v, t:Date.now()}); store.set("ks_weights", arr.slice(-120)); renderCamp(); };
 }
 function weightAdvice(w){
