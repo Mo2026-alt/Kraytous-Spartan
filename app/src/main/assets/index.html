@@ -1,9 +1,12 @@
 <!DOCTYPE html>
+<!-- Kraytous Spartan © 2026 Moustafa Khattar. All rights reserved. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kraytous Spartan</title>
+<meta name="author" content="Moustafa Khattar">
+<meta name="copyright" content="© 2026 Moustafa Khattar">
 <meta name="claude:search" content="Kraytous Spartan is a fitness and bodybuilding training app with a Spartan helmet theme. You enter age, height, weight and goal, and it builds a five-week training plan, supplement timing, meal plans and animated movement guides. Dark bronze and crimson design. Similar to a workout planner or gym tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Cinzel:wght@600;800&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
@@ -180,6 +183,7 @@ body.war #bgHelm{opacity:.75}
 #musicPanel .ctl button{text-align:center;padding:4px;font-size:1.1rem}
 #musicPanel i{font-style:normal;color:var(--mute);font-size:.78rem;margin-top:4px}
 #musicPanel .lnk{border-color:var(--bronze)}
+#copy{text-align:center;color:var(--mute);font-size:.78rem;letter-spacing:.06em;padding:6px 16px 18px;position:relative;z-index:1;opacity:.85}
 
 </style>
 </head>
@@ -262,6 +266,7 @@ body.war #bgHelm{opacity:.75}
   <section class="tab" id="t-eat"></section>
   <section class="tab" id="t-council"></section>
 </main>
+<footer id="copy"><span id="copyTxt">© 2026 Moustafa Khattar · All rights reserved</span></footer>
 <nav><div class="in" id="nav"></div></nav>
 <div id="modal"></div>
 <script>
@@ -1311,6 +1316,7 @@ function applyLang(){
   WEEK_PLAN.forEach((w,i) => { if (ar){ w.tag = AR.week[i][0]; w.note = AR.week[i][1]; } else Object.assign(w, ORIG.week[i]); });
   document.documentElement.lang = LANG; document.documentElement.dir = ar ? "rtl" : "ltr";
   const b = $("#langBtn"); if (b) b.textContent = ar ? "English" : "العربية";
+  const ct = $("#copyTxt"); if (ct) ct.textContent = ar ? "© 2026 مصطفى خطار · جميع الحقوق محفوظة" : "© 2026 Moustafa Khattar · All rights reserved";
   const wt = $("#warTxt"); if (wt) wt.textContent = ar ? "حرب" : "WAR";
 }
 let PROFILE = store.get("ks_profile", null);
