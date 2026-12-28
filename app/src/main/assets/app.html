@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kraytous Spartan</title>
-<meta name="ks-build" content="1798448282">
+<meta name="ks-build" content="1798475231">
 <script>
 /* Live update check (only inside the installed app shell): newest version is fetched from GitHub and used at the next open. */
 window.addEventListener('load', function(){ if (!window.__ksShell) return; setTimeout(function(){
@@ -1859,6 +1859,7 @@ function smartLoad(r, wk, saved){
     if (PROFILE.sex === "f") f *= .65; if (PROFILE.age < 18) f *= .8; if (PROFILE.age > 50) f *= .85;
     W0 = slRound(k * PROFILE.w * f * 0.85, st); kind = "start"; if (W0 <= 0) return {hint:true};
   }
+  if ((r.occ || 0) > 0) W0 = slRound(W0 * Math.pow(.88, r.occ), st);
   const base = [];
   for (let s = 0; s < n; s++){
     let w = W0;
@@ -1874,7 +1875,7 @@ function smartLoad(r, wk, saved){
     if (!pw || !pr) continue;
     if (tag === "T" || tag === "W"){ if (s === 1) for (let j = 1; j < n; j++) ws[j] = slRound(pw * (tag === "T" ? .92 : .9), st); continue; }
     if (tag === "M" || tag === "P5" || tag === "L") continue;
-    ws[s] = pr < lo ? slRound(pw * .95, st) : pr >= hi + 2 ? slRound(pw + st, st) : pw;
+    ws[s] = pr < lo ? slRound(pw * (pr < lo - 3 ? .88 : .95), st) : pr >= hi + 3 ? slRound(pw * 1.1, st) : pr >= hi + 2 ? slRound(pw + st, st) : pw;
   }
   return {ws, kind, lastW, last, lo, hi, rir, tgt:r.reps, tag, st, lastTxt: last ? last.sets.map(e => slFmt(e.w) + "x" + e.r).join(", ") : ""};
 }
@@ -1884,7 +1885,7 @@ function slLine(o, r){
   const first = o.ws[0], top = Math.max.apply(null, o.ws), same = o.ws.every(x => x === first);
   const wtxt = same ? `<b dir="ltr">${slFmt(first)} ${A("kg","كغم")}</b>` : `<b dir="ltr">${o.ws.map(slFmt).join(" / ")} ${A("kg","كغم")}</b>`;
   const why = {
-    start: A("Starter estimate from your body weight and level. Start light and log it.","تقدير بدائي من وزنك ومستواك. ابدأ خفيفاً وسجّل."),
+    start: A("Starter estimate from your body weight and level, same for each set. Set 1 is your test: log the weight and reps and the next sets adjust to what you really lifted.","تقدير بدائي من وزنك ومستواك وهو نفسه لكل المجموعات. المجموعة الأولى اختبار: سجّل الوزن والتكرارات وستتعدل المجموعات التالية حسب ما رفعته فعلاً."),
     up: A("Last time you handled it well ("+o.lastTxt+"). Go up.","كان أداؤك جيداً في المرة السابقة ("+o.lastTxt+"). ارفع الوزن."),
     hold: A("Same load as last time ("+o.lastTxt+"). Chase more reps before adding weight.","نفس الحمل السابق ("+o.lastTxt+"). حاول زيادة التكرارات قبل رفع الوزن."),
     down: A("Last time was too hard ("+o.lastTxt+"). A little lighter to hit your reps clean.","كانت المرة السابقة شاقة ("+o.lastTxt+"). أخف قليلاً لتنجز تكراراتك بنظافة."),
@@ -2355,7 +2356,7 @@ function progRowSets(r, week){
 function dayExercises(day, week){
   const p = PROFILE;
   if (day.prog){
-    const out = day.rows.map((r, i) => ({ex:EX[r.id], main:i === 0 && EX[r.id].tp === "c", sets:progRowSets(r, week), reps:Array.isArray(r.reps) ? r.reps[week-1] : r.reps, rest:r.rest, tag:r.tag, tech:techFor(r.tag, week)}));
+    const out = day.rows.map((r, i) => ({ex:EX[r.id], main:i === 0 && EX[r.id].tp === "c", sets:progRowSets(r, week), reps:Array.isArray(r.reps) ? r.reps[week-1] : r.reps, rest:r.rest, tag:r.tag, occ:day.rows.slice(0, i).filter(q => q.id === r.id).length, tech:techFor(r.tag, week)}));
     if (p.goal === "fatloss") out.push({ex:EX.cardioz2, main:false, sets:1, reps:"30 to 40 min", rest:"-", cardioNote:"After lifting, or on a separate day"});
     return out;
   }
@@ -2660,9 +2661,9 @@ function startRest(card, s){
   tick(); REST.int = setInterval(tick, 250);
   slot.onclick = () => { if (REST && REST.phase === "rest"){ REST.phase = "go"; goAt = Date.now(); slot.className = "rt"; slot.textContent = ""; next.classList.add("go"); } };
 }
-function logKey(wk, d, id){ const pid = progId(); return `ks_log_${pid ? pid+"_" : ""}${wk}_${d}_${id}`; }
+function logKey(wk, d, id, occ){ const pid = progId(); return `ks_log_${pid ? pid+"_" : ""}${wk}_${d}_${id}${occ ? "_o"+occ : ""}`; }
 function exCard(r, i, wk){
-  const ex = r.ex, k = logKey(wk, state.day, ex.id), saved = store.get(k, {});
+  const ex = r.ex, k = logKey(wk, state.day, ex.id, r.occ || 0), saved = store.get(k, {});
   SL[k] = {r, wk}; let slo = null; try { slo = smartLoad(r, wk, saved); } catch(e){}
   const sets = Array.from({length:r.sets}, (_,s) => {
     const v = saved[s] || {}; const sph = slo && slo.ws && slo.ws[s] != null ? slFmt(slo.ws[s]) : A("kg","كغم");
@@ -2688,11 +2689,11 @@ function saveSet(k, inp){
 }
 function histRecord(k, inp, s){
   try {
-    const card = inp.closest(".exCard"), h = store.get("ks_hist", []), p = progId() || "own", id = card.dataset.id;
-    if (!inp.checked){ for (let i = h.length - 1; i >= 0; i--){ const e = h[i]; if (e.p === p && e.wk === state.week && e.d === state.day && e.id === id && e.s === s){ h.splice(i, 1); break; } } store.set("ks_hist", h); return; }
+    const card = inp.closest(".exCard"), h = store.get("ks_hist", []), p = progId() || "own", id = card.dataset.id, occ = (SL[k] && SL[k].r.occ) || 0;
+    if (!inp.checked){ for (let i = h.length - 1; i >= 0; i--){ const e = h[i]; if (e.p === p && e.wk === state.week && e.d === state.day && e.id === id && e.s === s && (e.o || 0) === occ){ h.splice(i, 1); break; } } store.set("ks_hist", h); return; }
     const w = parseFloat((document.getElementById(`${k}_w${s}`) || {}).value) || 0, r = parseFloat((document.getElementById(`${k}_r${s}`) || {}).value) || 0;
     const sg = parseFloat((document.getElementById(`${k}_w${s}`) || {}).placeholder) || 0, m = SL[k], rg = m ? slRange(m.r.reps) : [0,0];
-    h.push({t:Date.now(), p, wk:state.week, d:state.day, id, s, w, r, pw:PLAN.weekdays.length, sg, lo:rg[0], hi:rg[1]});
+    h.push({t:Date.now(), p, wk:state.week, d:state.day, id, o:occ, s, w, r, pw:PLAN.weekdays.length, sg, lo:rg[0], hi:rg[1]});
     store.set("ks_hist", h.slice(-4000));
   } catch(e){}
 }
