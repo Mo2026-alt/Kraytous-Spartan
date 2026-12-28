@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kraytous Spartan</title>
-<meta name="ks-build" content="1798438723">
+<meta name="ks-build" content="1798439103">
 <script>
 /* Live update check (only inside the installed app shell): newest version is fetched from GitHub and used at the next open. */
 window.addEventListener('load', function(){ if (!window.__ksShell) return; setTimeout(function(){
@@ -1398,10 +1398,11 @@ Object.assign(TECH, {
  K:T3("Kuba method: lower in 3 s, pause 1 to 2 s in the stretch, then lift hard. Few sets, all of them hard.","طريقة كوبا: انزل خلال 3 ثوانٍ، توقف ثانية إلى ثانيتين في وضعية التمدد ثم ارفع بقوة. مجموعات قليلة وكلها صعبة."),
  P5:T3("5 x 5: same weight on all 5 sets. When all 25 reps are clean, add 2.5 kg next session.","5×5: نفس الوزن في المجموعات الخمس. عندما تكتمل 25 تكراراً نظيفاً أضف 2.5 كغم في الحصة القادمة."),
  P:T3("Add the smallest jump every week, even 1 kg. Milo carried the calf daily: a little more, always.","أضف أصغر قفزة كل أسبوع حتى لو 1 كغم. ميلو حمل العجل يومياً: القليل الإضافي دائماً."),
+ T:T3("Levrone style: work up to one heavy top set of 4 to 6 reps, then back-off sets of 6 to 8. Train by feel: if the day is not there, do not force a max.","أسلوب ليفرون: تدرج حتى مجموعة علوية ثقيلة من 4 إلى 6 تكرارات ثم مجموعات تخفيف من 6 إلى 8. تدرّب حسب إحساسك: إن لم يكن اليوم مناسباً فلا تُجبر نفسك على الحد الأقصى."),
  W:T3("Max effort: work up to a hard set of 1 to 3 reps with perfect form, then back off with lighter sets. Never miss reps ugly.","أقصى جهد: تدرج حتى مجموعة صعبة من 1 إلى 3 تكرارات بأداء مثالي ثم خفف الأحمال. لا تُسقط التكرارات بشكل سيئ."),
  WD:T3("Dynamic effort: light bar (about 50 to 60%), move it as fast as you can, 60 s rest, perfect form.","جهد ديناميكي: وزن خفيف (نحو 50 إلى 60%) وحركه بأسرع ما تستطيع، راحة 60 ثانية، أداء مثالي.")
 });
-Object.assign(TAGLAB, {K:["Kuba method","طريقة كوبا"], P5:["5 x 5","5×5"], P:["Progressive","تدرّج"], W:["Max effort","أقصى جهد"], WD:["Speed","سرعة"]});
+Object.assign(TAGLAB, {T:["Heavy top set","مجموعة علوية ثقيلة"], K:["Kuba method","طريقة كوبا"], P5:["5 x 5","5×5"], P:["Progressive","تدرّج"], W:["Max effort","أقصى جهد"], WD:["Speed","سرعة"]});
 const mkProg = o => PROGRAMS.push(o);
 (function(){
  const F=(id,s,r,rest,t)=>X(id,s,r,rest,t);
@@ -1482,9 +1483,21 @@ const mkProg = o => PROGRAMS.push(o);
   lv:{b:{desc:"3 full-body days, 5 lifts, a little more each week.",descAr:"3 أيام لكامل الجسم، 5 رفعات، زيادة بسيطة كل أسبوع.",wd:[1,3,5],days:[MIL,MIL,MIL]},
       i:{desc:"3 full-body days, 5 lifts, a little more each week.",descAr:"3 أيام لكامل الجسم، 5 رفعات، زيادة بسيطة كل أسبوع.",wd:[1,3,5],days:[MIL,MIL,MIL]},
       a:{desc:"3 full-body days, 5 lifts, a little more each week.",descAr:"3 أيام لكامل الجسم، 5 رفعات، زيادة بسيطة كل أسبوع.",wd:[1,3,5],days:[MIL,MIL,MIL]}}});
+
+ /* Kevin Levrone */
+ const LPU=D("Push","دفع",[X("bench",[2,3,4],"4 to 6","3 min","T"),X("incdb",[2,3,4],"6 to 8","2 to 3 min"),X("dbohp",[2,3,4],"6 to 8","2 min"),X("latraise",[2,3,4],"12 to 15","75 s"),X("dips",[0,3,4],"6 to 8","2 min"),X("skull",[2,3,4],"6 to 8","90 s")]);
+ const LLG=D("Legs","أرجل",[X("squat",[2,3,4],"4 to 6","3 to 4 min","T"),X("legpress",[2,3,4],"12 to 15","2 min"),X("legcurl",[2,3,4],"6 to 8","90 s"),X("calf",[2,3,4],"12 to 15","60 s"),X("hlr",[0,3,4],"15","60 s")]);
+ const LPL=D("Pull","سحب",[X("row",[2,3,4],"4 to 6","3 min","T"),X("dbrow",[2,3,4],"6 to 8","2 min"),X("seatedrow",[2,3,4],"12 to 15","2 min"),X("curl",[2,3,4],"6 to 8","90 s"),X("hammer",[0,3,4],"12 to 15","75 s")]);
+ mkProg({id:"levrone", n:"Kevin Levrone", ar:"كيفن ليفرون", rec:"a", heavy:true, tag:"Maryland Muscle Machine · heavy top sets", tagAr:"آلة ماريلاند العضلية · مجموعات علوية ثقيلة",
+  bio:"Powerlifter-style bodybuilding: push, legs and pull days with heavy top sets of low reps, lots of sets, and training by feel.", bioAr:"كمال أجسام بأسلوب رافعي القوة: أيام دفع وأرجل وسحب بمجموعات علوية ثقيلة وتكرارات قليلة وعدد كبير من المجموعات والتدريب بحسب الإحساس.",
+  how:["Push, legs, pull, then rest (three on, one off).","Heavy top set of 4 to 6 reps, then 6 to 8 reps. Some lighter 12 to 15 rep work.","High set volume: 4 sets on most exercises at advanced level.","Listen to the body: skip the max on a bad day."], howAr:["دفع ثم أرجل ثم سحب ثم راحة (ثلاثة أيام تدريب ويوم راحة).","مجموعة علوية ثقيلة من 4 إلى 6 تكرارات ثم 6 إلى 8. وبعض العمل الأخف من 12 إلى 15.","حجم مجموعات عالٍ: 4 مجموعات في معظم التمارين للمتقدم.","اسمع جسدك: تجاوز الحد الأقصى في اليوم السيئ."],
+  q:"Kevin Levrone training split heavy top sets", effort:"Heavy and clean. Top sets 1 rep from your limit, never ugly.", effortAr:"ثقيل ونظيف. المجموعات العلوية على بعد تكرار من حدك وبلا تشوه.",
+  lv:{b:{desc:"Push / legs / pull, 3 days, 2 sets per exercise to start.",descAr:"دفع / أرجل / سحب، 3 أيام، مجموعتان لكل تمرين للبداية.",wd:[1,3,5],days:[LPU,LLG,LPL]},
+      i:{desc:"Push, legs, pull, push B: 4 days, 3 sets.",descAr:"دفع وأرجل وسحب ودفع ب: 4 أيام، 3 مجموعات.",wd:[1,2,3,5],days:[LPU,LLG,LPL,LPU]},
+      a:{desc:"Push, legs, pull twice: 6 days, 4 sets, three on and one off.",descAr:"دفع وأرجل وسحب مرتين: 6 أيام، 4 مجموعات.",wd:[1,2,3,4,5,6],days:[LPU,LLG,LPL,LPU,LLG,LPL]}}});
 })();
 /* order: Hany Rambod stays first, rest in a friendly order */
-(function(){ const o=["rambod","yates","mentzer","arnold","coleman","nippard","israetel","schoenfeld","helms","kuba","rippetoe","regpark","wendler","westside","milo"]; PROGRAMS.sort((a,b)=>o.indexOf(a.id)-o.indexOf(b.id)); })();
+(function(){ const o=["rambod","yates","mentzer","arnold","coleman","levrone","nippard","israetel","schoenfeld","helms","kuba","rippetoe","regpark","wendler","westside","milo"]; PROGRAMS.sort((a,b)=>o.indexOf(a.id)-o.indexOf(b.id)); })();
 /* Coach Lab metadata: phase, recommended block weeks, goal fit */
 const LABMETA = {
  rambod:{ph:"intensity",wk:[4,8],fit:{muscle:3,strength:1,fatloss:2,recomp:2}, why:"FST-7 is a shock method used in blocks, not all year.", whyAr:"FST-7 أسلوب صدمة يُستخدم في كتل وليس طوال العام."},
@@ -1501,13 +1514,14 @@ const LABMETA = {
  regpark:{ph:"base",wk:[8,12],fit:{muscle:3,strength:3,fatloss:1,recomp:2}, why:"Simple size and strength base.", whyAr:"قاعدة بسيطة للحجم والقوة."},
  wendler:{ph:"strength",wk:[10,20],fit:{muscle:2,strength:3,fatloss:1,recomp:2}, why:"Run in 5-week cycles for months.", whyAr:"طبّقه في دورات من 5 أسابيع لعدة أشهر."},
  westside:{ph:"strength",wk:[8,16],fit:{muscle:2,strength:3,fatloss:0,recomp:1}, why:"Advanced powerlifting style.", whyAr:"أسلوب رفع قوة متقدم."},
+ levrone:{ph:"intensity",wk:[6,10],fit:{muscle:3,strength:3,fatloss:1,recomp:2}, why:"Heavy and high volume: needs good recovery.", whyAr:"ثقيل وبحجم عالٍ: يحتاج تعافياً جيداً."},
  milo:{ph:"base",wk:[4,12],fit:{muscle:2,strength:2,fatloss:2,recomp:2}, why:"The simplest base: add a little every week.", whyAr:"أبسط قاعدة: زد قليلاً كل أسبوع."}
 };
 PROGRAMS.forEach(p => { p.meta = LABMETA[p.id]; });
 const PHASE_NEXT = { base:"volume", volume:"intensity", intensity:"volume", strength:"volume" };
 const PHASE_NAME = {base:["Base","القاعدة"], volume:["Volume","الحجم"], intensity:["Intensity","الشدة"], strength:["Strength","القوة"]};
 const ROADMAP = {
- muscle:{b:[["rippetoe",10],["schoenfeld",12],["nippard",12],["israetel",8]], i:[["schoenfeld",10],["rambod",6],["israetel",8],["arnold",10],["yates",6],["nippard",10]], a:[["israetel",8],["rambod",6],["arnold",10],["yates",8],["coleman",8],["kuba",8],["nippard",8]]},
+ muscle:{b:[["rippetoe",10],["schoenfeld",12],["nippard",12],["israetel",8]], i:[["schoenfeld",10],["rambod",6],["israetel",8],["arnold",10],["yates",6],["nippard",10]], a:[["israetel",8],["rambod",6],["arnold",10],["yates",8],["coleman",8],["levrone",6],["kuba",8],["nippard",8]]},
  strength:{b:[["rippetoe",12],["regpark",10],["wendler",15]], i:[["helms",10],["wendler",15],["regpark",8],["westside",10]], a:[["wendler",15],["westside",12],["helms",10],["coleman",8]]},
  fatloss:{b:[["schoenfeld",10],["nippard",10],["helms",10],["israetel",8]], i:[["schoenfeld",10],["nippard",10],["helms",10],["israetel",8]], a:[["schoenfeld",10],["nippard",10],["helms",10],["israetel",8]]}
 };
