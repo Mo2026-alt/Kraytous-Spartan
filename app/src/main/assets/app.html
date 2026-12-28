@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kraytous Spartan</title>
-<meta name="ks-build" content="1798475231">
+<meta name="ks-build" content="1798476698">
 <script>
 /* Live update check (only inside the installed app shell): newest version is fetched from GitHub and used at the next open. */
 window.addEventListener('load', function(){ if (!window.__ksShell) return; setTimeout(function(){
@@ -1534,7 +1534,7 @@ const mkProg = o => PROGRAMS.push(o);
       a:{desc:"Quads, back, chest, hamstrings, shoulders and arms: 5 days.",descAr:"رباعية وظهر وصدر وفخذ خلفي وأكتاف وذراعان: 5 أيام.",wd:[1,2,3,5,6],days:[CQ,CB,CC,CH,CS]}}});
 
  /* Jay Cutler */
- const JCH=D("Chest","صدر",[X("incdb",[2,3,5],"10 to 12","2 min"),X("bench",[2,3,4],"8 to 10","2 min"),X("dbbench",[0,3,3],"10","90 s"),X("incdb",[0,2,3],"10","90 s"),X("dips",[0,0,3],"8 to 12","90 s")]);
+ const JCH=D("Chest","صدر",[X("incdb",[2,3,5],"10 to 12","2 min"),X("bench",[2,3,4],"8 to 10","2 min"),X("dbbench",[0,3,3],"10","90 s"),X("pushup",[0,2,3],"15 to 20","75 s"),X("dips",[0,0,3],"8 to 12","90 s")]);
  const JBK=D("Back","ظهر",[X("row",[2,4,4],"10","2 min"),X("dbrow",[2,3,3],"10","90 s"),X("pulldown",[2,3,3],"10","90 s"),X("seatedrow",[2,3,3],"10 to 12","90 s"),X("deadlift",[0,2,3],"8 to 12","2 min")]);
  const JAR=D("Arms","ذراعان",[X("curl",[2,3,4],"8 to 12","75 s"),X("hammer",[2,3,3],"10 to 12","75 s"),X("pushdown",[2,3,4],"8 to 12","75 s"),X("skull",[0,3,3],"8 to 12","75 s"),X("ohext",[0,2,3],"10 to 12","60 s")]);
  const JSH=D("Shoulders","أكتاف",[X("ohp",[2,4,4],"8 to 12","90 s"),X("latraise",[2,4,4],"10 to 15","75 s"),X("dbohp",[0,2,3],"12","75 s"),X("facepull",[2,3,3],"15 to 20","60 s")]);
@@ -2040,6 +2040,19 @@ document.addEventListener("click", e => {
     state.acNote = A("Copied. Send me this line in the chat and I will cut his access: STOP "+x.i,"تم النسخ. أرسل لي هذا السطر في المحادثة وسأقطع وصوله: STOP "+x.i); renderCamp();
   }
 });
+/* ===== Keep the screen awake while the app is open (can be turned off in Camp) ===== */
+const WAKE = (() => {
+  let lock = null;
+  const on = () => store.get("ks_wake", true) !== false;
+  const nat = () => { try { if (window.KSNative) window.KSNative.keepAwake(on()); } catch(e){} };
+  async function acquire(){ nat(); try { if (!on() || lock || document.visibilityState !== "visible" || !navigator.wakeLock) return; lock = await navigator.wakeLock.request("screen"); lock.addEventListener("release", () => { lock = null; }); } catch(e){ lock = null; } }
+  function release(){ try { if (lock) lock.release(); } catch(e){} lock = null; }
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") acquire(); });
+  ["click","touchstart","keydown"].forEach(ev => document.addEventListener(ev, () => acquire(), {passive:true}));
+  setInterval(acquire, 30000); setTimeout(acquire, 1500);
+  document.addEventListener("click", e => { const b = e.target.closest("#wakeTog"); if (!b) return; store.set("ks_wake", !on()); nat(); on() ? acquire() : release(); try { renderCamp(); } catch(x){} });
+  return {on, card: () => `<div class="card"><h3>${A("Screen","الشاشة")}</h3><p class="mini">${A("Keep the screen on while the app is open, so it does not lock during your workout.","أبقِ الشاشة مضيئة أثناء فتح التطبيق كي لا تنقفل في التمرين.")}</p><div class="row"><button id="wakeTog">${on() ? A("Keep screen on: ON","إبقاء الشاشة: مفعّل") : A("Keep screen on: OFF","إبقاء الشاشة: متوقف")}</button></div></div>`};
+})();
 
 </script>
 <script>
@@ -2373,9 +2386,11 @@ function weeklyVolume(week){
   return v;
 }
 function currentWeek(){
-  const start = store.get("ks_start", Date.now());
-  const wk = Math.floor((Date.now() - start) / (7*864e5));
-  return (wk % 5) + 1;
+  let t0 = store.get("ks_start", Date.now());
+  try { const pid = progId(); if (pid){ const h = progHist(), l = h[h.length-1]; if (l && l.id === pid && l.t0) t0 = l.t0; } } catch(e){}
+  const d0 = new Date(t0), d1 = new Date(); d0.setHours(0,0,0,0); d1.setHours(0,0,0,0);
+  const days = Math.max(0, Math.round((d1 - d0) / 864e5));
+  return (Math.floor(days / 7) % 5) + 1;
 }
 function youth(){ return PROFILE && PROFILE.age < 18; }
 function wkInfo(w){ // w is 1..5 -> {tag, note}
@@ -2512,6 +2527,7 @@ function todaySession(){
   const wd = new Date().getDay(), wk = currentWeek(), list = dayList(wk), idx = PLAN.weekdays.indexOf(wd);
   return {wk, idx, day: idx >= 0 ? list[idx] : null};
 }
+const BK_SKIP = /^ks_(rh|rb|rl|owner|lic|seen|rev)$/;
 function renderCamp(){
   const p = PROFILE, n = NUT, ts = todaySession();
   const w = store.get("ks_weights", []);
@@ -2519,7 +2535,6 @@ function renderCamp(){
   const first = w.length ? w[0].kg : null;
   const wnote = w.length >= 2 ? (()=>{ const d = w[w.length-1].kg - w[0].kg; return `${d>=0?"+":""}${d.toFixed(1)} ${A("kg since the first weigh-in.","كغم منذ أول وزن.")}`; })() : A("Log your weight each morning. Compare weekly averages, not single days.","سجّل وزنك كل صباح. قارن متوسطات الأسبوع لا الأيام المفردة.");
   $("#t-camp").innerHTML = `
-  ${typeof accessCard === "function" ? accessCard() : ""}
   <div class="card hero">
     <p class="mini" style="letter-spacing:.2em;text-transform:uppercase;color:var(--bronze)">${esc(wkInfo(ts.wk).tag)} · ${A("Week "+ts.wk+" of 5","الأسبوع "+ts.wk+" من 5")}</p>${progBanner(true)}
     <h2 style="margin:4px 0">${A("Hail, ","مرحباً أيها المحارب ")}${esc(p.name)}</h2>
@@ -2549,19 +2564,21 @@ function renderCamp(){
     <div class="row"><button id="bkMake">${A("Backup","نسخ احتياطي")}</button><button id="bkLoad">${A("Restore","استعادة")}</button></div>
     <textarea id="bkBox" rows="4" style="display:none;width:100%;margin-top:8px" spellcheck="false"></textarea>
     <div class="row" id="bkRow" style="display:none;margin-top:8px"><button id="bkCopy">${A("Copy","نسخ")}</button><button id="bkApply">${A("Restore from this code","استعادة من هذا الكود")}</button></div>
-    <p class="mini" id="bkMsg" style="margin-top:6px"></p></div>`;
+    <p class="mini" id="bkMsg" style="margin-top:6px"></p></div>
+  ${typeof WAKE !== "undefined" ? WAKE.card() : ""}
+  ${typeof accessCard === "function" ? accessCard() : ""}`;
   const gs = $("#goSession"); if (gs) gs.onclick = () => { state.week = ts.wk; state.day = ts.idx; go("train"); };
   const gt = $("#goTrain"); if (gt) gt.onclick = () => { state.week = ts.wk; state.day = 0; go("train"); };
   $("#editProfile").onclick = () => go("enlist");
   { const box = $("#bkBox"), row = $("#bkRow"), msg = $("#bkMsg");
     const show = (t, apply) => { box.style.display = "block"; row.style.display = "flex"; $("#bkApply").style.display = apply ? "" : "none"; $("#bkCopy").style.display = apply ? "none" : ""; box.value = t; };
-    $("#bkMake").onclick = () => { const o = {}; for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (k.indexOf("ks_") === 0) o[k] = localStorage.getItem(k); }
+    $("#bkMake").onclick = () => { const o = {}; for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (k.indexOf("ks_") === 0 && !BK_SKIP.test(k)) o[k] = localStorage.getItem(k); }
       const code = "KSBACKUP:" + btoa(unescape(encodeURIComponent(JSON.stringify(o)))); show(code, false); box.select();
       try { navigator.clipboard.writeText(code).then(() => msg.textContent = A("Copied. Paste it somewhere safe.","تم النسخ. الصقه في مكان آمن."), () => {}); } catch(e){} msg.textContent = msg.textContent || A("Tap Copy, then paste it somewhere safe.","اضغط نسخ ثم الصقه في مكان آمن."); };
     $("#bkCopy").onclick = () => { box.select(); try { document.execCommand("copy"); msg.textContent = A("Copied. Paste it somewhere safe.","تم النسخ. الصقه في مكان آمن."); } catch(e){} };
     $("#bkLoad").onclick = () => { show("", true); box.placeholder = A("Paste your backup code here","الصق كود النسخة الاحتياطية هنا"); box.focus(); msg.textContent = ""; };
     $("#bkApply").onclick = () => { try { const t = box.value.trim(); if (t.indexOf("KSBACKUP:") !== 0) throw 0; const o = JSON.parse(decodeURIComponent(escape(atob(t.slice(9)))));
-        Object.keys(o).forEach(k => { if (k.indexOf("ks_") === 0 && typeof o[k] === "string") localStorage.setItem(k, o[k]); });
+        Object.keys(o).forEach(k => { if (k.indexOf("ks_") === 0 && !BK_SKIP.test(k) && typeof o[k] === "string") localStorage.setItem(k, o[k]); });
         msg.textContent = A("Restored. Reloading…","تمت الاستعادة. جارٍ إعادة التحميل…"); setTimeout(() => location.reload(), 700);
       } catch(e){ msg.textContent = A("That code is not valid.","هذا الكود غير صالح."); } }; }
   $("#wAdd").onclick = () => { const v = parseFloat($("#wIn").value); if (!(v >= 30 && v <= 250)) return; const arr = store.get("ks_weights", []); arr.push({kg:v, t:Date.now()}); store.set("ks_weights", arr.slice(-120)); renderCamp(); };
@@ -2839,7 +2856,7 @@ function councilTabs(){ return `<div class="seg" role="tablist"><button class="c
 function renderCouncil(){
   if (state.csub === "lab"){ renderLab(); return; }
   $("#t-council").innerHTML = `<h2>${A("Council of coaches","مجلس المدربين")}</h2>${councilTabs()}
-  <p class="sub">${A("Twelve minds behind the method, and the one idea of theirs the plan borrows. This is a starting library, not every coach in the world. We will keep adding.","اثنا عشر عقلاً وراء المنهج، وفكرة واحدة من كل منهم تقتبسها الخطة. هذه مكتبة بداية وليست كل مدربي العالم. سنواصل الإضافة.")}</p>
+  <p class="sub">${A(PROGRAMS.length + " coach programs, plus the minds behind the method and the one idea of theirs the plan borrows. This is a starting library, not every coach in the world. We keep adding.",PROGRAMS.length + " برنامج مدرب، إضافة إلى العقول وراء المنهج وفكرة واحدة من كل منهم تقتبسها الخطة. هذه مكتبة بداية وليست كل مدربي العالم. سنواصل الإضافة.")}</p>
   <div class="card hero"><h3>${A("The seven Spartan rules","القواعد السبع السبارتية")}</h3><ol class="clean">
     ${(isAr() ? ["كُل بروتيناً كافياً كل يوم. كل شيء آخر يقوم فوقه.","درّب كل عضلة مرتين أسبوعياً على الأقل.","التمارين المركبة أولاً ثم العزل.","تفوّق على الأسبوع الماضي: تكرار إضافي أو قفزة وزن صغيرة.","تحكّم في النزول. ثلاث ثوانٍ للأسفل.","ادفع بقوة وأبقِ الأداء نظيفاً. أوقف المجموعة عند انهيار الأداء.","خفّف كل أسبوع خامس ونم كالملوك."] : ["Eat enough protein every day. Everything else sits on top of it.","Train every muscle at least twice a week.","Compounds first, isolation after.","Beat last week: one more rep or a small weight jump.","Control the lowering. Three seconds down.","Push hard, keep form clean. Stop a set when form breaks.","Deload every fifth week and sleep like a king."]).map(x => `<li>${x}</li>`).join("")}</ol></div>
   ${progCards()}
