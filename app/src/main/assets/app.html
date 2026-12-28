@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kraytous Spartan</title>
-<meta name="ks-build" content="1798440356">
+<meta name="ks-build" content="1798441308">
 <script>
 /* Live update check (only inside the installed app shell): newest version is fetched from GitHub and used at the next open. */
 window.addEventListener('load', function(){ if (!window.__ksShell) return; setTimeout(function(){
@@ -244,6 +244,12 @@ body.war .bar i{background:linear-gradient(90deg,#ffb347,#e0361b)}
 html.locked body>*:not(#lock){visibility:hidden}
 .acrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line);flex-wrap:wrap}
 .btnlike{display:inline-block;padding:10px 14px;border:1px solid var(--gold);border-radius:10px;color:var(--gold);text-decoration:none}
+#musicPanel{max-height:70vh;overflow:auto;width:250px}
+#musicPanel .songs{max-height:130px;overflow:auto;display:flex;flex-direction:column;gap:2px}
+#musicPanel .song{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:.8rem;color:var(--mute);padding:2px 0}
+#musicPanel .song span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;cursor:pointer}
+#musicPanel .song.cur span{color:var(--gold)}
+#musicPanel .song button{min-height:28px;padding:0 8px;text-align:center}
 
 </style>
 </head>
@@ -2032,44 +2038,71 @@ document.addEventListener("visibilitychange", () => { if (document.hidden && WAR
 
 /* ===== Music: your own songs (playlist) + links to gym playlists ===== */
 const MUSIC = (() => {
-  const au = new Audio(); au.preload = "auto"; let list = [], idx = 0, vol = .8, shuffle = true;
+  const au = new Audio(); au.preload = "auto"; let list = [], idx = 0, vol = .8, shuffle = true, bucket = "own", usedFallback = false, mem = {};
   const ar = () => typeof isAr === "function" && isAr(), L = (e, a) => ar() ? a : e;
-  const esc = s => s.replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const btn = document.createElement("button"); btn.id = "musicBtn"; btn.setAttribute("aria-label", "Music");
   btn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 3v11.3A3.5 3.5 0 1 0 11 17.5V8l8-2v6.3A3.5 3.5 0 1 0 21 15.5V3z" transform="translate(-1 1) scale(.95)"/></svg>';
   const panel = document.createElement("div"); panel.id = "musicPanel"; panel.hidden = true;
   const file = document.createElement("input"); file.type = "file"; file.accept = "audio/*"; file.multiple = true; file.hidden = true;
   document.body.append(btn, panel, file);
   const go = url => { if (/wv\)|; wv/i.test(navigator.userAgent)) location.href = url; else window.open(url, "_blank", "noopener"); };
-  const LINKS = [
-    ["YouTube — "+"gym 2026", "https://www.youtube.com/results?search_query=gym+workout+motivation+music+2026"],
-    ["Spotify — gym 2026", "https://open.spotify.com/search/gym%20workout%202026"],
-    ["YouTube Music", "https://music.youtube.com/search?q=gym+workout+2026"]
-  ];
+  const cid = () => { try { return (typeof progId === "function" && progId()) || "own"; } catch(e){ return "own"; } };
+  const cname = () => { try { return bucket === "own" ? L("General","عام") : (typeof pName === "function" ? pName(bucket) : bucket); } catch(e){ return bucket; } };
+  const cnameEn = () => { try { const p = PROGRAMS.find(x => x.id === bucket); return p ? p.n : "gym"; } catch(e){ return "gym"; } };
+  /* offline storage: IndexedDB keeps the audio files on the phone */
+  let dbp = null;
+  const db = () => dbp || (dbp = new Promise((ok, no) => { try { const r = indexedDB.open("ks_music", 1); r.onupgradeneeded = () => r.result.createObjectStore("songs", {keyPath:"id", autoIncrement:true}); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); } catch(e){ no(e); } }));
+  const tx = (mode, fn) => db().then(d => new Promise((ok, no) => { const t = d.transaction("songs", mode), s = t.objectStore("songs"), r = fn(s); t.oncomplete = () => ok(r && r.result); t.onerror = () => no(t.error); }));
+  const all = () => tx("readonly", s => s.getAll()).then(x => x || []).catch(() => []);
+  async function load(){
+    const rows = await all(); let mine = rows.filter(r => r.b === bucket); usedFallback = false;
+    if (!mine.length && bucket !== "own"){ mine = rows.filter(r => r.b === "own"); usedFallback = mine.length > 0; }
+    mem = rows.reduce((o, r) => (o[r.b] = (o[r.b] || 0) + 1, o), {});
+    list.forEach(x => { try { URL.revokeObjectURL(x.url); } catch(e){} });
+    list = mine.map(r => ({id:r.id, name:r.n, url:URL.createObjectURL(r.blob), size:r.blob.size})); idx = Math.min(idx, Math.max(0, list.length - 1));
+    render();
+  }
   function play(i){ if (!list.length) return; idx = (i + list.length) % list.length; au.src = list[idx].url; au.volume = vol; au.play().catch(()=>{}); render(); }
   function nextI(){ if (list.length < 2) return idx; if (!shuffle) return idx + 1; let n; do n = Math.floor(Math.random()*list.length); while (n === idx); return n; }
   au.onended = () => play(nextI());
-  file.onchange = () => { const fs = [...file.files]; if (!fs.length) return; list = fs.map(f => ({name: f.name.replace(/\.[^.]+$/, ""), url: URL.createObjectURL(f)})); play(0); file.value = ""; };
+  file.onchange = async () => {
+    const fs = [...file.files]; if (!fs.length) return; file.value = "";
+    try { for (const f of fs) await tx("readwrite", s => s.add({b:bucket, n:f.name.replace(/\.[^.]+$/, ""), blob:f})); }
+    catch(e){ list = list.concat(fs.map(f => ({name:f.name.replace(/\.[^.]+$/, ""), url:URL.createObjectURL(f), size:f.size}))); render(); return; }
+    const wasEmpty = !list.length || usedFallback; await load(); if (wasEmpty || au.paused) play(0);
+  };
+  const mb = b => (b / 1048576).toFixed(1);
   function render(){
-    btn.classList.toggle("on", !au.paused && !!au.src);
-    const playing = !au.paused && !!au.src;
-    panel.innerHTML = '<b>'+L("Gym music","موسيقى النادي")+'</b>'
-      + '<button data-a="pick">'+L("Play my songs…","شغّل أغنياتي…")+'</button>'
-      + (list.length ? '<div class="np">'+esc(list[idx].name)+'</div><div class="ctl"><button data-a="prev">⏮</button><button data-a="pp">'+(playing?"⏸":"▶")+'</button><button data-a="next">⏭</button><button data-a="sh" class="'+(shuffle?"on":"")+'">🔀</button></div>' : '')
-      + '<i>'+L("Find 2026 gym playlists:","قوائم تشغيل النادي 2026:")+'</i>'
-      + LINKS.map((l,k) => '<button data-l="'+k+'" class="lnk">'+l[0]+'</button>').join("")
-      + '<label>'+L("Volume","الصوت")+'<input type="range" min="0" max="1" step="0.05" value="'+vol+'"></label>';
+    const playing = !au.paused && !!au.src; btn.classList.toggle("on", playing);
+    const total = list.reduce((a, x) => a + (x.size || 0), 0), cn = esc(cname());
+    const links = [["YouTube — " + cnameEn(), "https://www.youtube.com/results?search_query=" + encodeURIComponent(cnameEn() + " workout music")], ["Spotify — " + cnameEn(), "https://open.spotify.com/search/" + encodeURIComponent(cnameEn() + " workout")], ["YouTube Music — gym 2026", "https://music.youtube.com/search?q=gym+workout+2026"]];
+    render.links = links;
+    panel.innerHTML = '<b>' + L("Music: ","موسيقى: ") + cn + '</b>'
+      + (usedFallback ? '<i>' + L("No songs for this coach yet. Playing your general list.","لا أغنيات لهذا المدرب بعد. تعمل قائمتك العامة.") + '</i>' : "")
+      + '<button data-a="pick">' + L("Add songs for ","أضف أغنيات لـ ") + cn + '</button>'
+      + (list.length ? '<div class="np">' + esc(list[idx].name) + '</div><div class="ctl"><button data-a="prev">⏮</button><button data-a="pp">' + (playing ? "⏸" : "▶") + '</button><button data-a="next">⏭</button><button data-a="sh" class="' + (shuffle ? "on" : "") + '">🔀</button></div>'
+        + '<div class="songs">' + list.map((x, k) => '<div class="song' + (k === idx ? " cur" : "") + '"><span data-p="' + k + '">' + esc(x.name) + '</span>' + (x.id && !usedFallback ? '<button data-d="' + x.id + '" aria-label="Delete">✕</button>' : "") + '</div>').join("") + '</div>'
+        + '<i>' + L("Saved on this phone, works offline. ","محفوظة على هذا الهاتف وتعمل بدون إنترنت. ") + mb(total) + ' MB</i>' : '<i>' + L("Pick songs you own from your phone. They are saved here and play offline.","اختر أغنيات تملكها من هاتفك. تُحفظ هنا وتعمل بدون إنترنت.") + '</i>')
+      + '<i>' + L("Find music for this coach:","ابحث عن موسيقى لهذا المدرب:") + '</i>'
+      + links.map((l, k) => '<button data-l="' + k + '" class="lnk">' + esc(l[0]) + '</button>').join("")
+      + '<label>' + L("Volume","الصوت") + '<input type="range" min="0" max="1" step="0.05" value="' + vol + '"></label>';
     panel.querySelectorAll("button[data-a]").forEach(b => b.onclick = () => { const a = b.dataset.a;
-      if (a==="pick") file.click(); else if (a==="prev") play(idx-1); else if (a==="next") play(nextI());
-      else if (a==="pp"){ au.paused ? au.play() : au.pause(); render(); } else if (a==="sh"){ shuffle = !shuffle; render(); } });
-    panel.querySelectorAll("button[data-l]").forEach(b => b.onclick = () => go(LINKS[+b.dataset.l][1]));
+      if (a === "pick") file.click(); else if (a === "prev") play(idx - 1); else if (a === "next") play(nextI());
+      else if (a === "pp"){ au.paused ? au.play() : au.pause(); render(); } else if (a === "sh"){ shuffle = !shuffle; render(); } });
+    panel.querySelectorAll("[data-p]").forEach(b => b.onclick = () => play(+b.dataset.p));
+    panel.querySelectorAll("button[data-d]").forEach(b => b.onclick = async () => { const cur = list[idx] && list[idx].id; await tx("readwrite", s => s.delete(+b.dataset.d)).catch(() => {}); if (cur === +b.dataset.d){ au.pause(); au.removeAttribute("src"); } await load(); });
+    panel.querySelectorAll("button[data-l]").forEach(b => b.onclick = () => go(links[+b.dataset.l][1]));
     panel.querySelector("input").oninput = e => { vol = +e.target.value; au.volume = vol; };
   }
+  /* called when the coach program changes: load that coach's songs, keep playing if music was on */
+  async function coach(){ const was = !au.paused && !!au.src, nb = cid(); if (nb === bucket && list.length) return; bucket = nb; await load(); if (was && list.length) play(0); else if (list.length || au.src){ au.pause(); au.removeAttribute("src"); render(); } }
   btn.onclick = () => { render(); panel.hidden = !panel.hidden; };
   document.addEventListener("click", e => { if (!panel.hidden && !panel.contains(e.target) && !btn.contains(e.target)) panel.hidden = true; });
   au.onplay = au.onpause = render;
+  setTimeout(() => { bucket = cid(); load(); }, 800);
   render();
-  return { render };
+  return { render, coach };
 })();
 
 </script>
@@ -2682,7 +2715,7 @@ function progCards(){
     <div class="row" style="margin-top:10px">${blocked ? `<span class="mini">${A("Not for under 16: heavy and max-effort training.","غير مناسب لتحت 16: تدريب ثقيل وبأقصى جهد.")}</span>` : act ? `<button class="primary" disabled>${A("Active ✓","مفعّل ✓")}</button><button class="progOff">${A("Back to my plan","العودة لخطتي")}</button>` : `<button class="primary progOn" data-p="${p.id}">${A("Activate this program","فعّل هذا البرنامج")}</button>`}
     <a class="btn" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(p.q)}">${A("Watch and read more","شاهد واقرأ المزيد")}</a></div></div>`; }).join("")}`;
 }
-function setProg(id){ const ph = progHist(), nid = id || "own"; if (ph[ph.length-1].id !== nid){ ph.push({id:nid, t0:Date.now()}); store.set("ks_proghist", ph); } store.set("ks_prog", id); boot(); state.day = Math.max(0, todaySession().idx); closeMove(); go(id ? "train" : "camp"); }
+function setProg(id){ const ph = progHist(), nid = id || "own"; if (ph[ph.length-1].id !== nid){ ph.push({id:nid, t0:Date.now()}); store.set("ks_proghist", ph); } store.set("ks_prog", id); boot(); try { MUSIC.coach(); } catch(e){} state.day = Math.max(0, todaySession().idx); closeMove(); go(id ? "train" : "camp"); }
 function councilTabs(){ return `<div class="seg" role="tablist"><button class="csub ${state.csub!=="lab"?"on":""}" data-s="coaches">${A("Coaches","المدربون")}</button><button class="csub ${state.csub==="lab"?"on":""}" data-s="lab">${A("Coach Lab","مختبر المدربين")}</button></div>`; }
 function renderCouncil(){
   if (state.csub === "lab"){ renderLab(); return; }
