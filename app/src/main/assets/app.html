@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kraytous Spartan</title>
-<meta name="ks-build" content="1798447553">
+<meta name="ks-build" content="1798448282">
 <script>
 /* Live update check (only inside the installed app shell): newest version is fetched from GitHub and used at the next open. */
 window.addEventListener('load', function(){ if (!window.__ksShell) return; setTimeout(function(){
@@ -1782,6 +1782,28 @@ function cxCard(){
   return `<details class="card"><summary style="cursor:pointer"><b>${A("Cardio, food and recovery for ","الكارديو والأكل والتعافي مع ")}${esc(isAr() ? pr.ar : pr.n)}</b></summary><div style="margin-top:8px">${cxBody(pr)}</div></details>`;
 }
 function cxDetails(p){ return `<details><summary class="mini" style="cursor:pointer">${A("Cardio, food and recovery","الكارديو والأكل والتعافي")}</summary><div style="margin-top:6px">${cxBody(p)}</div></details>`; }
+/* per-coach legal supplement line, and the safety page about enhanced use (no doses, no drug protocols) */
+const CX_SUPP = {
+ hit:["Creatine monohydrate 3 to 5 g a day, protein to reach your daily target, vitamin D only if a blood test is low. Caffeine before the hardest sessions only.","كرياتين مونوهيدرات 3 إلى 5 غرام يومياً وبروتين لبلوغ هدفك اليومي وفيتامين د فقط إن كان التحليل منخفضاً. الكافيين قبل أشد الجلسات فقط."],
+ volume:["Creatine monohydrate 3 to 5 g a day, protein across the day, carbs and electrolytes around long sessions, omega-3 if you rarely eat fish.","كرياتين مونوهيدرات 3 إلى 5 غرام يومياً وبروتين على مدار اليوم وكربوهيدرات وأملاح حول الجلسات الطويلة وأوميغا 3 إن كنت نادراً ما تأكل السمك."],
+ science:["Creatine monohydrate 3 to 5 g a day, protein 1.6 to 2.2 g per kg from food first, omega-3 and vitamin D only when diet or tests call for them.","كرياتين مونوهيدرات 3 إلى 5 غرام يومياً وبروتين 1.6 إلى 2.2 غرام لكل كغم من الطعام أولاً وأوميغا 3 وفيتامين د عند الحاجة فقط."],
+ strength:["Creatine monohydrate 3 to 5 g a day, protein and enough carbs for heavy days, caffeine before max-effort sessions if you tolerate it.","كرياتين مونوهيدرات 3 إلى 5 غرام يومياً وبروتين وكربوهيدرات كافية للأيام الثقيلة وكافيين قبل جلسات الجهد الأقصى إن كنت تتحمله."]
+};
+(function(){ const old = cxBody; cxBody = function(p){ const x = CX[p.id]; let h = old(p); if (!x) return h; const s = CX_SUPP[x.c], ai = isAr() ? 1 : 0, kid = PROFILE && PROFILE.age < 18;
+  const li = `<li><b>${A("Legal supplements","مكملات مسموحة")}:</b> ${esc(kid ? A("Under 18: build on food, sleep and training. Ask a doctor before any creatine, and skip caffeine and pre-workouts.","تحت 18: ابنِ على الطعام والنوم والتدريب. اسأل الطبيب قبل أي كرياتين وتجنّب الكافيين والمنشطات.") : s[ai])} ${A("Full doses for your weight are in the Fuel tab.","الجرعات الكاملة لوزنك في تبويب المكملات.")}</li>`;
+  return h.replace("</ul>", li + "</ul>"); }; })();
+function safetyCard(){
+  const L = [
+   [A("Doctor first","الطبيب أولاً"), A("Anyone thinking about hormones or performance drugs should talk to a doctor and get blood tests first. Heart, liver, blood pressure and hormone problems often show no symptoms until they are serious.","على كل من يفكر في هرمونات أو أدوية أداء أن يستشير طبيباً ويجري تحاليل أولاً. مشاكل القلب والكبد والضغط والهرمونات كثيراً ما لا تُظهر أعراضاً حتى تصبح خطيرة.")],
+   [A("Real risks","مخاطر حقيقية"), A("Heart attack and stroke, high blood pressure, liver damage, shut-down of the body's own hormones, lower fertility, acne and hair loss, breast tissue growth in men, and mood swings, anxiety or depression. Some effects do not fully reverse.","نوبة قلبية وجلطة وضغط مرتفع وتضرر الكبد وتوقف الهرمونات الطبيعية وانخفاض الخصوبة وحب الشباب وتساقط الشعر ونمو أنسجة الثدي عند الرجال وتقلبات المزاج والقلق والاكتئاب. بعض الآثار لا تزول بالكامل.")],
+   [A("Fake and unsafe products","منتجات مزيفة وغير آمنة"), A("Black-market products are often fake, wrongly dosed or contaminated. Shared or unclean needles can spread serious infections.","منتجات السوق السوداء كثيراً ما تكون مزيفة أو بجرعات خاطئة أو ملوثة. الإبر المشتركة أو غير النظيفة تنقل عدوى خطيرة.")],
+   [A("Who should never","من لا يجوز له أبداً"), A("Anyone under 18, and anyone with heart, liver, kidney or blood pressure problems or a family history of early heart disease. Growing bodies can be harmed permanently.","كل من هو تحت 18 وكل من لديه مشاكل في القلب أو الكبد أو الكلى أو الضغط أو تاريخ عائلي لأمراض قلب مبكرة. الأجسام النامية قد تتضرر بشكل دائم.")],
+   [A("Get urgent help if","اطلب مساعدة عاجلة إذا"), A("chest pain, trouble breathing, a severe headache, weakness on one side, yellow skin or eyes, swelling of the legs, or thoughts of hurting yourself.","ألم في الصدر أو صعوبة تنفس أو صداع شديد أو ضعف في جهة واحدة أو اصفرار الجلد أو العينين أو تورم الساقين أو أفكار بإيذاء النفس.")],
+   [A("Law","القانون"), A("These drugs are controlled or need a prescription in many places, and using or sharing them can have legal consequences. This app gives no doses or cycles.","هذه الأدوية خاضعة للرقابة أو تحتاج وصفة في أماكن كثيرة، وتعاطيها أو تقاسمها قد تترتب عليه عواقب قانونية. هذا التطبيق لا يقدم جرعات أو دورات.")],
+   [A("What actually works","ما ينفع فعلاً"), A("Eat enough protein and calories, train each muscle about twice a week with hard sets, sleep 7 to 9 hours, and give a program 8 to 12 weeks. Natural progress is slower in year two and three, which is normal.","كُل بروتيناً وسعرات كافية ودرّب كل عضلة نحو مرتين أسبوعياً بمجموعات شاقة وانم 7 إلى 9 ساعات وامنح البرنامج 8 إلى 12 أسبوعاً. التقدم الطبيعي أبطأ في السنة الثانية والثالثة وهذا طبيعي.")]
+  ];
+  return `<details class="card"><summary style="cursor:pointer"><b>${A("Staying safe: performance drugs","السلامة: عقاقير الأداء")}</b></summary><ul class="clean" style="margin-top:8px">${L.map(x => `<li><b>${x[0]}:</b> ${esc(x[1])}</li>`).join("")}</ul><p class="mini">${A("General health information only. It is not medical advice and not a guide to use. Talk to a doctor.","معلومات صحية عامة فقط. ليست نصيحة طبية ولا دليل استخدام. استشر طبيباً.")}</p></details>`;
+}
 /* ===== Smart Load: predicts the next weight for every set from the logged weights and reps ===== */
 const SL = {};
 const slNums = s => (String(s).match(/\d+(?:\.\d+)?/g) || []).map(Number);
@@ -2755,6 +2777,7 @@ function renderFuel(){
   ${[1,2,3].map(tr => { const items = list.filter(s => s.tier === tr); if (!items.length) return ""; return `<h3 style="margin-top:14px">${tiers[tr]}</h3>` + items.map(s => `<div class="card"><div class="row sp"><b>${esc(s.n)}</b><span class="pill ${tr===1?"t1":tr===2?"t2":""}">${A("Tier ","المستوى ")}${tr}</span></div><p class="mini" style="margin:4px 0">${esc(s.why)}</p><p><b>${A("Dose:","الجرعة:")}</b> ${esc(s.dose(p))}</p><p class="mini">${A("Basis:","المصدر:")} ${esc(s.src)}</p></div>`).join(""); }).join("")}
   <div class="card"><h3>${A("Skip these","تجنّب هذه")}</h3><ul class="clean">${AVOID.map(a => `<li>${esc(a)}</li>`).join("")}</ul></div>
   <p class="mini">${A("Not medical advice. If you have a medical condition or take medicine, ask a doctor or pharmacist before adding any supplement. Supplements are not regulated like drugs. Choose products with third-party testing.","ليست نصيحة طبية. إذا كنت تعاني من حالة طبية أو تتناول دواء فاسأل طبيباً أو صيدلانياً قبل إضافة أي مكمل. المكملات ليست مراقبة كالأدوية. اختر منتجات مفحوصة من جهة مستقلة.")}</p>`;
+  if (typeof safetyCard === "function") $("#t-fuel").insertAdjacentHTML("beforeend", safetyCard());
 }
 
 function renderEat(){
