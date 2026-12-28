@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kraytous Spartan</title>
-<meta name="ks-build" content="1798442436">
+<meta name="ks-build" content="1798447553">
 <script>
 /* Live update check (only inside the installed app shell): newest version is fetched from GitHub and used at the next open. */
 window.addEventListener('load', function(){ if (!window.__ksShell) return; setTimeout(function(){
@@ -255,6 +255,7 @@ html.locked body>*:not(#lock){visibility:hidden}
 #ytMini .yth button{min-height:34px;padding:0 10px;border:1px solid var(--line);background:var(--panel2);color:var(--bone);border-radius:8px;font-size:.75rem;margin-inline-start:4px}
 #ytMini iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:8px;background:#000}#ytMini .mini{margin:4px 0 0;font-size:.7rem}
 #musicPanel .ctl2{display:grid;grid-template-columns:1fr 1fr;gap:6px}#musicPanel #ytIn{width:100%}
+#ytMini{max-width:230px !important;margin-inline:0 !important;inset-inline:10px auto !important;padding:6px !important;bottom:78px !important}#ytMini .yth b{font-size:.68rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:90px}#ytMini .yth button{min-height:30px;padding:0 7px;font-size:.7rem}
 
 </style>
 </head>
@@ -1733,6 +1734,54 @@ function renderLab(){
   <div class="row" style="margin:6px 0 14px"><button id="labSample">${sample ? A("Back to my data","العودة لبياناتي") : A("Preview with sample data","معاينة ببيانات تجريبية")}</button></div>
   <p class="mini">${A("These are training-log trends, not medical or scientific proof. Strength is estimated from weight and reps (Epley formula). Suggested block lengths come from each coach's own writing where it exists and common practice otherwise.","هذه اتجاهات من سجل التمرين وليست إثباتاً طبياً أو علمياً. القوة مقدّرة من الوزن والتكرارات (معادلة إبلي). أطوال الكتل المقترحة من كتابات كل مدرب إن وُجدت وإلا من الممارسة الشائعة.")}</p>`;
 }
+/* ===== Cardio, food and recovery that fit each coach program ===== */
+const CX = {
+ rambod:{c:"volume", eat:["FST-7 chases a big pump: carbs and fluids around training, protein at every meal.","FST-7 يطارد الضخ الكبير: كربوهيدرات وسوائل حول التدريب وبروتين في كل وجبة."], rec:["Stretching between sets is part of the method. Keep one full rest day and sleep well.","التمدد بين المجموعات جزء من الأسلوب. يوم راحة كامل ونوم جيد."]},
+ yates:{c:"hit", eat:["Low volume, high intensity: steady protein and enough carbs to fuel short, brutal sessions.","حجم قليل وشدة عالية: بروتين ثابت وكربوهيدرات كافية لجلسات قصيرة وقاسية."], rec:["Few sets but each one is hard. Do not add much cardio on top, and protect sleep.","مجموعات قليلة لكن كل واحدة قاسية. لا تضف كارديو كثيراً وحافظ على نومك."]},
+ mentzer:{c:"hit", eat:["Heavy Duty needs a small calorie surplus and lots of protein to grow from very few sets.","الواجب الثقيل يحتاج فائضاً بسيطاً من السعرات وبروتيناً كثيراً للنمو من مجموعات قليلة."], rec:["Long rest between sessions is the point. Keep cardio light so you do not eat into recovery.","الراحة الطويلة بين الجلسات هي الفكرة. اجعل الكارديو خفيفاً كي لا يسرق من التعافي."]},
+ arnold:{c:"volume", eat:["Golden Era volume: big meals, plenty of protein, carbs to fuel two workouts a day on hard weeks.","حجم العصر الذهبي: وجبات كبيرة وبروتين وفير وكربوهيدرات لتغذية الجهد العالي."], rec:["High frequency means sleep and food must keep up. Take your rest day seriously.","التكرار العالي يعني أن النوم والأكل يجب أن يواكباه. خذ يوم الراحة بجدية."]},
+ coleman:{c:"volume", eat:["Heavy and high volume: a clear calorie surplus and protein every 3 to 4 hours.","ثقيل وبحجم عالٍ: فائض واضح من السعرات وبروتين كل 3 إلى 4 ساعات."], rec:["Heavy squats and deadlifts hit the lower back. Warm up well, belt only on the heaviest sets, rest between heavy days.","السكوات والرفعة الميتة الثقيلة تضغط أسفل الظهر. سخّن جيداً واستخدم الحزام للمجموعات الأثقل فقط وارتح بين الأيام الثقيلة."]},
+ levrone:{c:"volume", eat:["Heavy top sets with a lot of volume: eat enough to recover, with carbs around training.","مجموعات علوية ثقيلة مع حجم كبير: كُل بما يكفي للتعافي مع كربوهيدرات حول التدريب."], rec:["Train by feel: on a bad day skip the max and keep the volume. Three on, one off keeps you fresh.","تدرّب بحسب إحساسك: في اليوم السيئ اترك الحد الأقصى وأبقِ الحجم. ثلاثة أيام وراحة تبقيك منتعشاً."]},
+ cbum:{c:"volume", eat:["Classic physique looks: lean-ish size. Moderate surplus when building, steady protein, and keep waist tight.","مظهر الكلاسيك فيزيك: حجم مع نحافة نسبية. فائض معتدل عند البناء وبروتين ثابت وخصر مشدود."], rec:["Control the stretch and keep reps clean. Take a rest day after three training days.","تحكّم في التمدد وحافظ على نظافة التكرارات. خذ يوم راحة بعد ثلاثة أيام تدريب."]},
+ cutler:{c:"volume", eat:["Very high volume needs big, regular meals and plenty of carbs. Under-eating stalls this style.","الحجم المرتفع جداً يحتاج وجبات كبيرة ومنتظمة وكربوهيدرات كثيرة. نقص الأكل يوقف التقدم."], rec:["Back and legs are the hardest days. Rest after them and keep strict rest times between sets.","الظهر والأرجل أشد الأيام. ارتح بعدهما والتزم بأوقات راحة صارمة بين المجموعات."]},
+ pakulski:{c:"science", eat:["Quality tension needs fuel: protein spread over the day and carbs before training.","التوتر عالي الجودة يحتاج وقوداً: بروتين موزع على اليوم وكربوهيدرات قبل التدريب."], rec:["Slow lowering is demanding on tendons. Warm up each muscle and stop sets with form still clean.","النزول البطيء متعب للأوتار. سخّن كل عضلة وأنهِ المجموعة والأداء ما زال نظيفاً."]},
+ nippard:{c:"science", eat:["Evidence-based basics: 1.6 to 2.2 g protein per kg, a small surplus to build or a small deficit to cut.","الأساسيات المبنية على الأدلة: 1.6 إلى 2.2 غرام بروتين لكل كغم وفائض بسيط للبناء أو عجز بسيط للتنشيف."], rec:["Plan the deload weeks and sleep 7 to 9 hours. Progress by small weekly steps.","خطّط لأسابيع التخفيف وانم 7 إلى 9 ساعات. تقدّم بخطوات أسبوعية صغيرة."]},
+ israetel:{c:"science", eat:["Volume grows over the block, so eating must keep up: protein every meal and carbs around training.","الحجم يزداد خلال البلوك فيجب أن يواكبه الأكل: بروتين في كل وجبة وكربوهيدرات حول التدريب."], rec:["Add sets only while you still recover. The deload at the end of the block is not optional.","أضف مجموعات فقط ما دمت تتعافى. أسبوع التخفيف في نهاية البلوك ليس اختيارياً."]},
+ schoenfeld:{c:"science", eat:["Simple and sound: enough protein across the day, enough total calories for your goal.","بسيط وسليم: بروتين كافٍ على مدار اليوم وسعرات إجمالية تناسب هدفك."], rec:["Train each muscle about twice a week with hard sets. Recover with sleep and easy cardio, not more sets.","درّب كل عضلة نحو مرتين أسبوعياً بمجموعات شاقة. تعافَ بالنوم والكارديو الخفيف لا بمجموعات أكثر."]},
+ helms:{c:"science", eat:["Muscle and strength together: track body weight weekly and adjust food by about 100 to 200 kcal.","العضلات والقوة معاً: تابع وزنك أسبوعياً وعدّل الأكل بنحو 100 إلى 200 سعرة."], rec:["Use reps in reserve honestly. Leave 1 to 3 reps in the tank on most sets and keep sleep steady.","استخدم التكرارات الاحتياطية بصدق. اترك 1 إلى 3 تكرارات في أغلب المجموعات وثبّت نومك."]},
+ kuba:{c:"hit", eat:["Short, hard, frequent work: protein every meal and enough carbs so the legs stay fresh.","عمل قصير وشاق ومتكرر: بروتين في كل وجبة وكربوهيدرات كافية لتبقى الأرجل منتعشة."], rec:["Frequent heavy work stacks fatigue. Cut volume the moment sleep or mood drops.","العمل الثقيل المتكرر يراكم التعب. قلّل الحجم فور تراجع النوم أو المزاج."]},
+ rippetoe:{c:"strength", eat:["Strength grows on food: eat a little above maintenance with plenty of protein, and more if you are underweight.","القوة تنمو بالأكل: كُل أعلى قليلاً من احتياجك مع بروتين كثير، وأكثر إن كنت نحيفاً."], rec:["Three full-body days with rest between. Walk and keep cardio easy so squats stay strong.","ثلاثة أيام لكامل الجسم مع راحة بينها. امشِ واجعل الكارديو خفيفاً لتبقى السكوات قوية."]},
+ regpark:{c:"strength", eat:["Strength first: eat enough to recover heavy sets, protein at every meal.","القوة أولاً: كُل بما يكفي لتعافي المجموعات الثقيلة وبروتين في كل وجبة."], rec:["Heavy days need real rest. Keep warm-ups long and form strict.","الأيام الثقيلة تحتاج راحة حقيقية. أطِل الإحماء والتزم بالأداء الصارم."]},
+ wendler:{c:"strength", eat:["Slow, steady strength: eat at or a little above maintenance and keep protein high.","قوة بطيئة وثابتة: كُل عند الاحتياج أو أعلى قليلاً وأبقِ البروتين مرتفعاً."], rec:["The deload week and the slow weekly jumps are the method. Do not skip them.","أسبوع التخفيف والقفزات الأسبوعية البطيئة هي الأسلوب. لا تتجاوزها."]},
+ westside:{c:"strength", eat:["Max effort and speed days: protein plus carbs, and enough sleep to keep bar speed high.","أيام الجهد الأقصى والسرعة: بروتين وكربوهيدرات ونوم كافٍ لتبقى سرعة البار عالية."], rec:["Max effort days are taxing. Do light sled, walking or mobility on off days to help recovery.","أيام الجهد الأقصى مرهقة. افعل سحب الزلاجة الخفيف أو المشي أو الحركة في أيام الراحة للمساعدة على التعافي."]},
+ milo:{c:"strength", eat:["Build slowly and keep eating: protein across the day and a small surplus.","ابنِ ببطء وواصل الأكل: بروتين على مدار اليوم وفائض صغير."], rec:["Small steady increases beat big jumps. Rest between sessions and keep sleep regular.","الزيادات الصغيرة المنتظمة أفضل من القفزات الكبيرة. ارتح بين الجلسات ونظّم نومك."]}
+};
+const CX_BASE = {hit:{muscle:[2,20],fatloss:[3,25],strength:[1,20],recomp:[2,20]}, volume:{muscle:[3,25],fatloss:[4,35],strength:[2,20],recomp:[3,30]}, science:{muscle:[2,30],fatloss:[3,35],strength:[2,20],recomp:[3,30]}, strength:{muscle:[2,20],fatloss:[3,30],strength:[2,20],recomp:[2,25]}};
+function cxPlan(p){
+  const x = CX[p.id]; if (!x) return null;
+  const pf = PROFILE, goal = pf.goal in CX_BASE.hit ? pf.goal : "muscle";
+  let [n, m] = CX_BASE[x.c][goal]; if (pf.level === "b"){ n = Math.max(1, n - (n > 2 ? 1 : 0)); m = Math.max(15, m - 5); }
+  const mx = 220 - pf.age, lo = Math.round(mx * .6), hi = Math.round(mx * .7);
+  const hiit = goal === "fatloss" && pf.age >= 18 && pf.level !== "b" && x.c !== "hit";
+  const steps = goal === "fatloss" ? "10,000" : "8,000";
+  return {n, m, lo, hi, hiit, steps, x, goal};
+}
+function cxBody(p){
+  const c = cxPlan(p); if (!c) return "";
+  const ai = isAr() ? 1 : 0, gt = {muscle:A("building muscle","بناء العضلات"), fatloss:A("fat loss","خسارة الدهون"), strength:A("strength","القوة"), recomp:A("recomposition","إعادة تشكيل الجسم")}[c.goal];
+  return `<ul class="clean">
+   <li><b>${A("Cardio","الكارديو")}:</b> ${c.n} ${A("sessions a week of","جلسات أسبوعياً من")} ${c.m} ${A("minutes, easy pace (you can talk in full sentences, about "+c.lo+" to "+c.hi+" beats a minute).","دقيقة بوتيرة هادئة (تستطيع الكلام بجمل كاملة، نحو "+c.lo+" إلى "+c.hi+" نبضة في الدقيقة).")} ${A("Best after lifting or on a rest day, not before heavy legs.","الأفضل بعد الرفع أو في يوم الراحة، لا قبل تمرين أرجل ثقيل.")}</li>
+   ${c.hiit ? `<li>${A("Once a week add 10 minutes of intervals: 30 seconds hard, 90 seconds easy.","مرة أسبوعياً أضف 10 دقائق فترات: 30 ثانية شاقة و90 ثانية هادئة.")}</li>` : ""}
+   <li><b>${A("Daily steps","خطوات يومية")}:</b> ${c.steps} ${A("steps a day is a simple base.","خطوة يومياً أساس بسيط.")}</li>
+   <li><b>${A("Food","الأكل")}:</b> ${esc(c.x.eat[ai])}</li>
+   <li><b>${A("Recovery","التعافي")}:</b> ${esc(c.x.rec[ai])} ${A("Sleep 7 to 9 hours.","نم 7 إلى 9 ساعات.")}</li></ul>
+  <p class="mini">${A("Built around this program's style and your goal ("+gt+"). It is guidance, not the coach's personal routine.","مبني على أسلوب هذا البرنامج وهدفك ("+gt+"). هو إرشاد وليس روتين المدرب الشخصي.")}</p>`;
+}
+function cxCard(){
+  const pr = PLAN && PLAN.prog; if (!pr) return "";
+  return `<details class="card"><summary style="cursor:pointer"><b>${A("Cardio, food and recovery for ","الكارديو والأكل والتعافي مع ")}${esc(isAr() ? pr.ar : pr.n)}</b></summary><div style="margin-top:8px">${cxBody(pr)}</div></details>`;
+}
+function cxDetails(p){ return `<details><summary class="mini" style="cursor:pointer">${A("Cardio, food and recovery","الكارديو والأكل والتعافي")}</summary><div style="margin-top:6px">${cxBody(p)}</div></details>`; }
 /* ===== Smart Load: predicts the next weight for every set from the logged weights and reps ===== */
 const SL = {};
 const slNums = s => (String(s).match(/\d+(?:\.\d+)?/g) || []).map(Number);
@@ -2090,17 +2139,23 @@ const MUSIC = (() => {
     return /^[\w-]{11}$/.test(u) ? {k:"v", id:u} : null;
   }
   const ytWatch = x => x.k === "l" ? "https://www.youtube.com/playlist?list=" + x.id : "https://www.youtube.com/watch?v=" + x.id;
-  let ytCur = null;
+  let ytCur = null, ytFrame = null;
+  const ytSend = x => { try { ytFrame.contentWindow.postMessage({ks:"load", k:x.k, id:x.id}, "*"); } catch(e){} };
   function ytMini(){
     let box = document.getElementById("ytMini");
-    if (!ytCur){ if (box) box.remove(); return; }
+    if (!ytCur){ if (box) box.remove(); ytFrame = null; return; }
+    if (box && ytFrame && ytFrame.isConnected){ box.querySelector(".yth b").textContent = L("YouTube","يوتيوب") + " · " + cname(); ytSend(ytCur); return; }
     if (!box){ box = document.createElement("div"); box.id = "ytMini"; document.body.appendChild(box); }
     const src = PLAYER + "?" + (ytCur.k === "l" ? "l=" : "v=") + ytCur.id;
-    box.innerHTML = '<div class="yth"><b>' + L("YouTube","يوتيوب") + ' · ' + esc(cname()) + '</b><span><button data-y="open">' + L("Open in YouTube","افتح في يوتيوب") + '</button><button data-y="x" aria-label="Close">✕</button></span></div><iframe src="' + src + '" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><p class="mini">' + L("Needs internet. If the video does not show, tap Open in YouTube.","يحتاج إنترنت. إن لم يظهر الفيديو اضغط افتح في يوتيوب.") + '</p>';
+    box.innerHTML = '<div class="yth"><b>' + L("YouTube","يوتيوب") + ' · ' + esc(cname()) + '</b><span><button data-y="open">' + L("Open","افتح") + '</button><button data-y="nx" aria-label="Next">⏭</button><button data-y="x" aria-label="Close">✕</button></span></div><iframe src="' + src + '" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+    ytFrame = box.querySelector("iframe");
     box.querySelector("[data-y=x]").onclick = () => { ytCur = null; ytMini(); };
+    box.querySelector("[data-y=nx]").onclick = () => ytNext();
     box.querySelector("[data-y=open]").onclick = () => go(ytWatch(ytCur));
   }
+  function ytNext(){ const a = ytGet(); if (!a.length || !ytCur) return; const i = a.findIndex(y => y.id === ytCur.id); ytCur = a[(i + 1) % a.length]; ytMini(); }
   function ytPlay(x){ au.pause(); ytCur = x; ytMini(); }
+  window.addEventListener("message", e => { if (e.origin === "https://mo2026-alt.github.io" && e.data && e.data.ks === "ended") ytNext(); });
   const mb = b => (b / 1048576).toFixed(1);
   function render(){
     const playing = !au.paused && !!au.src; btn.classList.toggle("on", playing);
@@ -2515,6 +2570,7 @@ function renderTrain(){
   $("#t-train").innerHTML = `
   <h2>${A("Train","التمرين")}</h2>
   ${progBanner()}
+  ${typeof cxCard === "function" ? cxCard() : ""}
   <div class="scroll" id="wkChips">${WEEK_PLAN.map(w => `<button class="chip ${w.w===wk?"on":""}" data-w="${w.w}">${A("W","أ")}${w.w} <small>${esc(wkInfo(w.w).tag)}</small></button>`).join("")}</div>
   <div class="card"><p><b>${esc(wkInfo(wk).tag)}.</b> ${esc(wkInfo(wk).note)}</p>
     <p class="mini" style="margin-top:6px">${effortLine(wk) ? esc(effortLine(wk)) : `${A("Effort: stop with ","الجهد: توقف وفي رصيدك ")}<b>${rirFor(wk)}</b> ${isAr() ? "تكرارات." : "rep"+(rirFor(wk)==="1"?"":"s")+" in reserve."} ${youth() ? A("Youth setting: never to failure.","إعداد الشباب: لا تصل إلى الفشل أبداً.") : ""}`}${wk===ts.wk?A(" This is your current week."," هذا أسبوعك الحالي."):""}</p></div>
@@ -2749,6 +2805,7 @@ function progCards(){
     return `<div class="card coach prog ${act?"active":""}"><div class="tagline">${esc(isAr() ? p.tagAr : p.tag)}</div><h3>${esc(isAr() ? p.ar : p.n)} ${ix===0 ? `<span class="pill t1">${A("FEATURED","مميز")}</span>` : ""} ${p.rec===lvl ? `<span class="pill t2">${A("best for your level","الأنسب لمستواك")}</span>` : ""}</h3>
     <p>${esc(isAr() ? p.bioAr : p.bio)}</p>
     <p class="mini" style="margin:6px 0"><b style="color:var(--gold)">${A("For you ("+names[lvl]+"):","لك ("+names[lvl]+"):")}</b> ${esc(isAr() ? v.descAr : v.desc)} ${lower ? A("This style is made for stronger lifters, so you get the gentle version.","هذا الأسلوب لمتدربين أقوى، لذلك تحصل على النسخة اللطيفة.") : ""}</p>
+    ${typeof cxDetails === "function" ? cxDetails(p) : ""}
     <details><summary class="mini" style="cursor:pointer">${A("How it works","كيف يعمل")}</summary><ul class="clean" style="margin-top:6px">${(isAr() ? p.howAr : p.how).map(x => `<li>${esc(x)}</li>`).join("")}</ul></details>
     <div class="row" style="margin-top:10px">${blocked ? `<span class="mini">${A("Not for under 16: heavy and max-effort training.","غير مناسب لتحت 16: تدريب ثقيل وبأقصى جهد.")}</span>` : act ? `<button class="primary" disabled>${A("Active ✓","مفعّل ✓")}</button><button class="progOff">${A("Back to my plan","العودة لخطتي")}</button>` : `<button class="primary progOn" data-p="${p.id}">${A("Activate this program","فعّل هذا البرنامج")}</button>`}
     <a class="btn" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(p.q)}">${A("Watch and read more","شاهد واقرأ المزيد")}</a></div></div>`; }).join("")}`;

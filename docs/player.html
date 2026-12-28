@@ -1,6 +1,17 @@
 <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><title>Player</title>
-<style>html,body{margin:0;height:100%;background:#000}iframe{width:100%;height:100%;border:0}</style></head><body><script>
-(function(){var q=new URLSearchParams(location.search),v=(q.get("v")||"").replace(/[^\w-]/g,""),l=(q.get("l")||"").replace(/[^\w-]/g,""),u="";
-if(v)u="https://www.youtube-nocookie.com/embed/"+v+"?playsinline=1&rel=0"+(l?"&list="+l:"");else if(l)u="https://www.youtube-nocookie.com/embed/videoseries?list="+l+"&playsinline=1&rel=0";
-if(u){var f=document.createElement("iframe");f.src=u;f.allow="autoplay; encrypted-media; picture-in-picture";f.allowFullscreen=true;document.body.appendChild(f);}})();
+<style>html,body{margin:0;height:100%;background:#000}#p{width:100%;height:100%}</style></head><body><div id="p"></div><script>
+(function(){
+var q=new URLSearchParams(location.search),clean=function(s){return (s||"").replace(/[^\w-]/g,"")},v=clean(q.get("v")),l=clean(q.get("l")),pl=null,queue=null;
+function post(){try{parent.postMessage({ks:"ended"},"*")}catch(e){}}
+function load(k,id){id=clean(id);if(!id)return;if(!pl||!pl.loadVideoById){queue=[k,id];return}
+ if(k==="l")pl.loadPlaylist({list:id,listType:"playlist",index:0});else pl.loadVideoById(id)}
+window.onYouTubeIframeAPIReady=function(){
+ var pv={playsinline:1,rel:0,autoplay:0};if(l&&!v){pv.listType="playlist";pv.list=l}
+ pl=new YT.Player("p",{host:"https://www.youtube-nocookie.com",width:"100%",height:"100%",videoId:v||undefined,playerVars:pv,events:{
+  onReady:function(){if(queue){load(queue[0],queue[1]);queue=null}},
+  onStateChange:function(e){if(e.data!==0)return;var isList=!!(l&&!v);if(!isList){post();return}
+   try{var arr=pl.getPlaylist(),i=pl.getPlaylistIndex();if(!arr||i>=arr.length-1)post()}catch(x){post()}}}})};
+window.addEventListener("message",function(e){var d=e.data;if(d&&d.ks==="load")load(d.k,d.id)});
+var s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";document.head.appendChild(s);
+})();
 </script></body></html>
