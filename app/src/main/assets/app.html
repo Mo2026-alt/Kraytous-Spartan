@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kraytous Spartan</title>
-<meta name="ks-build" content="1798437907">
+<meta name="ks-build" content="1798438723">
 <script>
 /* Live update check (only inside the installed app shell): newest version is fetched from GitHub and used at the next open. */
 window.addEventListener('load', function(){ if (!window.__ksShell) return; setTimeout(function(){
@@ -211,6 +211,28 @@ body.war #bgHelm{opacity:.75}
 .prog h3 .pill{vertical-align:middle;margin-inline-start:4px}
 .tech{margin-top:8px;line-height:1.5;border-inline-start:3px solid var(--bronze);padding-inline-start:8px}
 body.war .progbar{border-color:#ff7a2a}
+/* coach lab */
+.seg{display:flex;gap:6px;margin:6px 0 12px}
+.seg .csub{flex:1;min-height:42px}
+.seg .csub.on{background:linear-gradient(180deg,var(--crimson2),var(--crimson));color:#fff;border-color:var(--gold)}
+.clock .bigclock{font-family:"Cinzel","Barlow",serif;font-size:1.7rem;color:var(--gold);letter-spacing:.04em;margin:6px 0;text-align:start}
+.bar{position:relative;height:10px;border-radius:6px;background:rgba(255,255,255,.1);margin:6px 0 8px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--bronze),var(--crimson2))}
+.bar b{position:absolute;top:0;bottom:0;width:2px;background:#fff;opacity:.7}
+.chart{width:100%;height:auto;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px;font-size:.78rem;color:var(--mute)}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+.match{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.match button{min-height:38px}
+.tablewrap{overflow-x:auto;margin-top:10px}
+.lt{width:100%;border-collapse:collapse;font-size:.8rem;min-width:300px}
+.lt th,.lt td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:start}
+.lt th{color:var(--mute);font-weight:600}
+.road{display:flex;gap:3px;margin:10px 0 4px}
+.rb{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:46px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);font-size:.72rem;padding:2px;overflow:hidden}
+.rb.here{border-color:var(--crimson2);background:linear-gradient(180deg,rgba(196,44,44,.35),var(--panel2))}
+.rb .rn{font-weight:700;color:var(--gold)}
+body.war .bar i{background:linear-gradient(90deg,#ffb347,#e0361b)}
 
 </style>
 </head>
@@ -1345,6 +1367,7 @@ const PROGRAMS = [
      const s=["5/3/1: 4 days, one main lift per day, 5-week wave.","5/3/1: 4 أيام، رفعة رئيسية لكل يوم، موجة 5 أسابيع."];
      return {b:w(s),i:w(s),a:w(s)}; })() }
 ];
+const TAGLAB = {F:["FST-7","FST-7"], H:["HIT","HIT"], HS:["HIT · pre-exhaust","HIT · إجهاد مسبق"], S:["Superset","سوبرست"], L:["Linear","خطي"], M:["5/3/1","5/3/1"]};
 /* technique texts: [en, ar] by level */
 const TECH = {
  F:{ b:["FST-5 (starter): all sets back to back, rest 45 s, sip water. Pick a light weight and squeeze the muscle for 2 s each rep.","FST-5 للمبتدئ: كل المجموعات متتابعة، راحة 45 ثانية، اشرب الماء. وزن خفيف واعصر العضلة ثانيتين في كل تكرار."],
@@ -1369,6 +1392,266 @@ const TECH = {
 const YOUTH_H = ["Under 18: stop 2 reps before failure, no forced reps, no heavy singles.","تحت 18: توقف قبل الفشل بتكرارين، بلا تكرارات إجبارية ولا رفعات واحدة ثقيلة."];
 /* register Arabic day names so DN() and DT() translate them */
 (function(){ if (typeof AR === "undefined") return; PROGRAMS.forEach(p => Object.keys(p.lv).forEach(l => p.lv[l].days.forEach(d => { AR.dayName[d.n] = d.ar; AR.dayTitle[d.n] = d.ar; }))); })();
+/* ===== More coach programs + Coach Lab metadata ===== */
+const T3 = (en, ar) => ({b:[en,ar], i:[en,ar], a:[en,ar]});
+Object.assign(TECH, {
+ K:T3("Kuba method: lower in 3 s, pause 1 to 2 s in the stretch, then lift hard. Few sets, all of them hard.","طريقة كوبا: انزل خلال 3 ثوانٍ، توقف ثانية إلى ثانيتين في وضعية التمدد ثم ارفع بقوة. مجموعات قليلة وكلها صعبة."),
+ P5:T3("5 x 5: same weight on all 5 sets. When all 25 reps are clean, add 2.5 kg next session.","5×5: نفس الوزن في المجموعات الخمس. عندما تكتمل 25 تكراراً نظيفاً أضف 2.5 كغم في الحصة القادمة."),
+ P:T3("Add the smallest jump every week, even 1 kg. Milo carried the calf daily: a little more, always.","أضف أصغر قفزة كل أسبوع حتى لو 1 كغم. ميلو حمل العجل يومياً: القليل الإضافي دائماً."),
+ W:T3("Max effort: work up to a hard set of 1 to 3 reps with perfect form, then back off with lighter sets. Never miss reps ugly.","أقصى جهد: تدرج حتى مجموعة صعبة من 1 إلى 3 تكرارات بأداء مثالي ثم خفف الأحمال. لا تُسقط التكرارات بشكل سيئ."),
+ WD:T3("Dynamic effort: light bar (about 50 to 60%), move it as fast as you can, 60 s rest, perfect form.","جهد ديناميكي: وزن خفيف (نحو 50 إلى 60%) وحركه بأسرع ما تستطيع، راحة 60 ثانية، أداء مثالي.")
+});
+Object.assign(TAGLAB, {K:["Kuba method","طريقة كوبا"], P5:["5 x 5","5×5"], P:["Progressive","تدرّج"], W:["Max effort","أقصى جهد"], WD:["Speed","سرعة"]});
+const mkProg = o => PROGRAMS.push(o);
+(function(){
+ const F=(id,s,r,rest,t)=>X(id,s,r,rest,t);
+ /* Mike Israetel */
+ const IPU=D("Push","دفع",[F("bench",[2,3,4],"6 to 10","2 to 3 min"),F("incdb",[2,3,3],"8 to 12","2 min"),F("dbohp",[2,2,3],"8 to 12","2 min"),F("latraise",[2,3,4],"12 to 20","60 s"),F("pushdown",[2,3,3],"10 to 15","60 s")]);
+ const IPL=D("Pull","سحب",[F("pullup",[2,3,4],"6 to 10","2 to 3 min"),F("row",[2,3,3],"8 to 12","2 min"),F("seatedrow",[2,3,3],"10 to 15","90 s"),F("facepull",[2,3,3],"12 to 20","60 s"),F("curl",[2,3,3],"10 to 15","60 s")]);
+ const ILG=D("Legs","أرجل",[F("squat",[2,3,4],"6 to 10","3 min"),F("rdl",[2,3,3],"8 to 12","2 to 3 min"),F("legpress",[2,3,3],"10 to 15","2 min"),F("legcurl",[2,3,3],"10 to 15","60 s"),F("calf",[2,3,4],"10 to 20","60 s")]);
+ const IUP=D("Upper","علوي",[F("bench",[2,3,4],"6 to 10","2 to 3 min"),F("pulldown",[2,3,4],"8 to 12","2 min"),F("dbohp",[2,3,3],"8 to 12","2 min"),F("seatedrow",[2,3,3],"10 to 15","90 s"),F("latraise",[2,3,3],"12 to 20","60 s"),F("curl",[0,2,3],"10 to 15","60 s"),F("pushdown",[0,2,3],"10 to 15","60 s")]);
+ const ILO=D("Lower","سفلي",[F("squat",[2,3,4],"6 to 10","3 min"),F("rdl",[2,3,3],"8 to 12","2 to 3 min"),F("lunge",[2,3,3],"10 to 15","2 min"),F("legcurl",[2,3,3],"10 to 15","60 s"),F("calf",[2,3,4],"10 to 20","60 s")]);
+ const IFB=D("Full body","كامل الجسم",[F("squat",[2,2,3],"6 to 10","3 min"),F("bench",[2,2,3],"6 to 10","2 to 3 min"),F("row",[2,2,3],"8 to 12","2 min"),F("dbohp",[2,2,2],"8 to 12","2 min"),F("curl",[1,2,2],"10 to 15","60 s")]);
+ mkProg({id:"israetel", n:"Mike Israetel", ar:"مايك إسرائيتل", rec:"i", heavy:false, tag:"Renaissance Periodization · volume landmarks", tagAr:"الدورية النهضوية · معالم الحجم",
+  bio:"Sport scientist who plans muscle growth with volume landmarks: start near your minimum effective sets, add a set each week, then deload.", bioAr:"عالم رياضة يخطط النمو العضلي بمعالم الحجم: ابدأ قرب الحد الأدنى الفعّال وأضف مجموعة كل أسبوع ثم خفف.",
+  how:["Start each block at a low, easy volume.","Add sets every week for 3 to 4 weeks.","Rate your pump and soreness. If recovery fails, cut volume.","Week 5: deload, then start a new block."], howAr:["ابدأ كل كتلة بحجم منخفض وسهل.","أضف مجموعات كل أسبوع لمدة 3 إلى 4 أسابيع.","قيّم الضخ والإجهاد. إن فشل التعافي فقلل الحجم.","الأسبوع 5: تخفيف ثم كتلة جديدة."],
+  q:"Renaissance Periodization hypertrophy training volume landmarks", effort:"Leave 3 reps in reserve early in the block, 0 to 1 by the last week.", effortAr:"أبقِ 3 تكرارات في الرصيد في بداية الكتلة وتكراراً أو صفراً في آخر أسبوع.",
+  lv:{b:{desc:"Full body 3 days at minimum effective volume, add sets weekly.",descAr:"كامل الجسم 3 أيام بحجم أدنى فعّال، أضف مجموعات أسبوعياً.",wd:[1,3,5],days:[IFB,IFB,IFB]},
+      i:{desc:"Upper / lower 4 days, volume rises each week.",descAr:"علوي / سفلي 4 أيام، الحجم يرتفع أسبوعياً.",wd:[1,2,4,5],days:[IUP,ILO,IUP,ILO]},
+      a:{desc:"Push / pull / legs, twice a week, 6 days.",descAr:"دفع / سحب / أرجل مرتين أسبوعياً، 6 أيام.",wd:[1,2,3,4,5,6],days:[IPU,IPL,ILG,IPU,IPL,ILG]}}});
+ /* Brad Schoenfeld */
+ const SUP=D("Upper","علوي",[F("bench",[3,3,4],"6 to 12","2 min"),F("row",[3,3,4],"6 to 12","2 min"),F("dbohp",[2,3,3],"8 to 12","2 min"),F("pulldown",[2,3,3],"8 to 12","2 min"),F("curl",[2,2,3],"10 to 15","75 s"),F("pushdown",[2,2,3],"10 to 15","75 s")]);
+ const SLO=D("Lower","سفلي",[F("squat",[3,3,4],"6 to 12","3 min"),F("rdl",[3,3,3],"8 to 12","2 min"),F("legpress",[2,3,3],"10 to 15","2 min"),F("legcurl",[2,3,3],"10 to 15","75 s"),F("calf",[2,3,4],"10 to 20","60 s")]);
+ const SFB=D("Full body","كامل الجسم",[F("squat",[3,3,3],"6 to 12","2 to 3 min"),F("bench",[3,3,3],"6 to 12","2 min"),F("row",[3,3,3],"6 to 12","2 min"),F("dbohp",[2,2,3],"8 to 12","2 min"),F("curl",[2,2,2],"10 to 15","75 s"),F("pushdown",[2,2,2],"10 to 15","75 s")]);
+ mkProg({id:"schoenfeld", n:"Brad Schoenfeld", ar:"براد شونفيلد", rec:"b", heavy:false, tag:"Hypertrophy researcher · frequency and volume", tagAr:"باحث التضخم · التكرار والحجم",
+  bio:"Research-based template: hit every muscle at least twice a week with about 10 or more hard sets, using a mix of moderate reps.", bioAr:"قالب قائم على البحث: درّب كل عضلة مرتين أسبوعياً على الأقل بنحو 10 مجموعات صعبة أو أكثر مع تكرارات متوسطة.",
+  how:["Each muscle twice a week.","About 10 or more hard sets per muscle per week.","Mostly 6 to 12 reps, some higher-rep work.","Stop sets close to failure, with good form."], howAr:["كل عضلة مرتين أسبوعياً.","نحو 10 مجموعات صعبة أو أكثر لكل عضلة أسبوعياً.","غالباً 6 إلى 12 تكراراً مع بعض التكرارات الأعلى.","أنهِ المجموعات قرب الفشل بأداء جيد."],
+  q:"Brad Schoenfeld hypertrophy training frequency volume", effort:"Finish sets 1 to 3 reps before failure.", effortAr:"أنهِ المجموعات قبل الفشل بتكرار إلى 3.",
+  lv:{b:{desc:"Full body 3 days: every muscle 3 times a week.",descAr:"كامل الجسم 3 أيام: كل عضلة 3 مرات أسبوعياً.",wd:[1,3,5],days:[SFB,SFB,SFB]},
+      i:{desc:"Upper / lower 4 days: every muscle twice a week.",descAr:"علوي / سفلي 4 أيام: كل عضلة مرتين أسبوعياً.",wd:[1,2,4,5],days:[SUP,SLO,SUP,SLO]},
+      a:{desc:"Upper / lower 4 days with extra sets.",descAr:"علوي / سفلي 4 أيام بمجموعات إضافية.",wd:[1,2,4,5],days:[SUP,SLO,SUP,SLO]}}});
+ /* Eric Helms */
+ const HUP=D("Upper","علوي",[F("bench",[3,4,4],"3 to 5","3 min"),F("row",[3,3,4],"6 to 8","2 min"),F("dbohp",[2,3,3],"8 to 12","2 min"),F("pulldown",[2,3,3],"8 to 12","2 min"),F("curl",[2,2,3],"10 to 15","75 s"),F("pushdown",[2,2,3],"10 to 15","75 s")]);
+ const HLO=D("Lower","سفلي",[F("squat",[3,4,4],"3 to 5","3 to 4 min"),F("rdl",[3,3,3],"6 to 8","2 to 3 min"),F("legpress",[2,3,3],"10 to 15","2 min"),F("legcurl",[2,3,3],"10 to 15","75 s"),F("calf",[2,3,4],"10 to 15","60 s")]);
+ const HFB=D("Full body","كامل الجسم",[F("squat",[3,3,3],"5 to 8","3 min"),F("bench",[3,3,3],"5 to 8","3 min"),F("row",[3,3,3],"6 to 10","2 min"),F("dbohp",[2,2,2],"8 to 12","2 min"),F("curl",[2,2,2],"10 to 15","75 s")]);
+ mkProg({id:"helms", n:"Eric Helms", ar:"إريك هيلمز", rec:"i", heavy:false, tag:"3D Muscle and Strength · priorities first", tagAr:"قوة وعضل ثلاثي الأبعاد · الأولويات أولاً",
+  bio:"Coach known for priorities: food and protein first, then enough volume, then frequency. Heavy main lifts for strength plus higher-rep accessories for size.", bioAr:"مدرب يُعرف بترتيب الأولويات: الطعام والبروتين أولاً ثم الحجم الكافي ثم التكرار. رفعات رئيسية ثقيلة للقوة وتمارين مساعدة بتكرارات أعلى للحجم.",
+  how:["Main lifts heavy (3 to 5 reps), then accessories for 8 to 15.","Keep 1 to 2 reps in reserve most sets.","Track your food and bodyweight as seriously as your lifts.","Adjust volume only when progress stalls."], howAr:["الرفعات الرئيسية ثقيلة (3 إلى 5 تكرارات) ثم مساعدة بـ 8 إلى 15.","أبقِ تكراراً إلى اثنين في الرصيد في معظم المجموعات.","تتبّع طعامك ووزنك بجدية تتبعك لرفعاتك.","عدّل الحجم فقط عند توقف التقدم."],
+  q:"Eric Helms muscle and strength pyramid training", effort:"Main lifts: 1 to 2 reps in reserve. Accessories: 0 to 2.", effortAr:"الرفعات الرئيسية: تكرار إلى اثنين في الرصيد. المساعدة: 0 إلى 2.",
+  lv:{b:{desc:"Full body 3 days: heavy basics, simple accessories.",descAr:"كامل الجسم 3 أيام: أساسيات ثقيلة ومساعدة بسيطة.",wd:[1,3,5],days:[HFB,HFB,HFB]},
+      i:{desc:"Upper / lower 4 days: heavy main lift, then volume.",descAr:"علوي / سفلي 4 أيام: رفعة رئيسية ثقيلة ثم حجم.",wd:[1,2,4,5],days:[HUP,HLO,HUP,HLO]},
+      a:{desc:"Upper / lower 4 days with higher sets.",descAr:"علوي / سفلي 4 أيام بمجموعات أعلى.",wd:[1,2,4,5],days:[HUP,HLO,HUP,HLO]}}});
+ /* Reg Park / Bill Starr 5x5 */
+ const R5A=D("5x5 Day A","5×5 يوم A",[X("squat",5,"5","3 min","P5"),X("bench",5,"5","3 min","P5"),X("row",5,"5","3 min","P5"),X("curl",3,"8 to 10","90 s")]);
+ const R5B=D("5x5 Day B","5×5 يوم B",[X("squat",4,"5","3 min","P5"),X("ohp",5,"5","3 min","P5"),X("deadlift",1,"5","4 min","P5"),X("pullup",3,"6 to 10","2 min")]);
+ const r5=t=>({desc:t[0],descAr:t[1],wd:[1,3,5],alt:true,days:[R5A,R5B,R5A]}); const r5s=["Classic 5x5: A/B/A then B/A/B, 3 days a week.","5×5 الكلاسيكي: A/B/A ثم B/A/B، 3 أيام أسبوعياً."];
+ mkProg({id:"regpark", n:"Reg Park / Bill Starr", ar:"ريج بارك / بيل ستار", rec:"b", heavy:true, tag:"Classic 5x5 · Arnold's early mentor", tagAr:"5×5 الكلاسيكي · معلم أرنولد الأول",
+  bio:"Five sets of five on the big lifts: a simple way to build size and strength together. Three days a week.", bioAr:"خمس مجموعات من خمسة تكرارات على الرفعات الكبيرة: طريقة بسيطة لبناء الحجم والقوة معاً. ثلاثة أيام أسبوعياً.",
+  how:["Same weight on all 5 sets.","Complete all 25 reps clean, then add 2.5 kg.","Day A and B alternate. Rest days between.","Eat enough and sleep well: this builds on food."], howAr:["نفس الوزن في المجموعات الخمس.","أكمل 25 تكراراً نظيفاً ثم أضف 2.5 كغم.","اليومان A وB يتناوبان. راحة بينهما.","كُل جيداً ونم جيداً: البناء يعتمد على الطعام."],
+  q:"5x5 training Reg Park Bill Starr", effort:"Heavy but clean. Keep 1 rep in reserve on the last set.", effortAr:"ثقيل ونظيف. أبقِ تكراراً في الرصيد في آخر مجموعة.", fixed:true,
+  lv:{b:{desc:r5s[0],descAr:r5s[1],wd:[1,3,5],alt:true,days:[R5A,R5B,R5A]},i:r5(r5s),a:r5(r5s)}});
+ /* Kuba Cielen */
+ const KFB=D("Full body","كامل الجسم",[X("legpress",[2,2,3],"8 to 12","2 min","K"),X("incdb",[2,2,3],"8 to 12","2 min","K"),X("pulldown",[2,2,3],"8 to 12","2 min","K"),X("rdl",[1,2,2],"8 to 12","2 min","K"),X("latraise",[1,2,2],"10 to 15","60 s","K"),X("curl",[1,1,2],"10 to 15","60 s","K")]);
+ const KUP=D("Upper","علوي",[X("incdb",[2,3,3],"8 to 12","2 min","K"),X("pulldown",[2,3,3],"8 to 12","2 min","K"),X("dbohp",[2,2,3],"8 to 12","2 min","K"),X("seatedrow",[2,2,3],"8 to 12","2 min","K"),X("latraise",[1,2,3],"10 to 15","60 s","K"),X("ohext",[1,2,2],"10 to 15","60 s","K"),X("curl",[1,2,2],"10 to 15","60 s","K")]);
+ const KLO=D("Lower","سفلي",[X("legpress",[2,3,3],"8 to 12","2 min","K"),X("rdl",[2,3,3],"8 to 12","2 min","K"),X("legext",[1,2,3],"10 to 15","75 s","K"),X("legcurl",[1,2,3],"10 to 15","75 s","K"),X("calf",[1,2,3],"10 to 15","60 s","K")]);
+ mkProg({id:"kuba", n:"Kuba Cielen", ar:"كوبا سيلين", rec:"i", heavy:false, tag:"Kuba Method · few quality sets", tagAr:"طريقة كوبا · مجموعات قليلة عالية الجودة",
+  bio:"Quality over quantity: a small number of hard sets, slow controlled lowering and exercises that load the muscle in its stretched position.", bioAr:"الجودة قبل الكمية: عدد قليل من المجموعات الصعبة ونزول بطيء متحكم وتمارين تحمّل العضلة في وضع التمدد.",
+  how:["Choose exercises that stretch the muscle under load.","Lower for 3 seconds, pause 1 to 2 seconds at the bottom.","1 to 3 hard sets per exercise.","Short sessions, long recovery."], howAr:["اختر تمارين تمدد العضلة تحت الحمل.","انزل 3 ثوانٍ وتوقف ثانية إلى ثانيتين في الأسفل.","1 إلى 3 مجموعات صعبة لكل تمرين.","حصص قصيرة وتعاف طويل."],
+  q:"Kuba Method hypertrophy training", effort:"Every set within 0 to 1 reps of failure, slow and controlled.", effortAr:"كل مجموعة تقترب من الفشل بتكرار أو أقل، ببطء وتحكم.",
+  lv:{b:{desc:"Full body 3 days, 1 to 2 sets per exercise, slow lowering.",descAr:"كامل الجسم 3 أيام، 1 إلى 2 مجموعة لكل تمرين، نزول بطيء.",wd:[1,3,5],days:[KFB,KFB,KFB]},
+      i:{desc:"Upper / lower 4 days, few hard sets.",descAr:"علوي / سفلي 4 أيام، مجموعات قليلة صعبة.",wd:[1,2,4,5],days:[KUP,KLO,KUP,KLO]},
+      a:{desc:"Upper / lower 4 days, up to 3 hard sets.",descAr:"علوي / سفلي 4 أيام، حتى 3 مجموعات صعبة.",wd:[1,2,4,5],days:[KUP,KLO,KUP,KLO]}}});
+ /* Louie Simmons Westside */
+ const MEL=D("Max effort lower","أقصى جهد سفلي",[X("squat",[3,4,5],"1 to 3","3 to 4 min","W"),X("rdl",3,"6 to 8","2 min"),X("legcurl",3,"10 to 12","90 s"),X("hlr",3,"10 to 15","60 s")]);
+ const MEU=D("Max effort upper","أقصى جهد علوي",[X("bench",[3,4,5],"1 to 3","3 to 4 min","W"),X("dbohp",3,"6 to 10","2 min"),X("row",3,"8 to 10","2 min"),X("pushdown",3,"10 to 15","75 s")]);
+ const DEL=D("Dynamic lower","ديناميكي سفلي",[X("squat",[5,6,8],"2","60 s","WD"),X("hipthrust",3,"8 to 10","2 min"),X("legcurl",3,"10 to 12","75 s"),X("calf",3,"12 to 15","60 s")]);
+ const DEU=D("Dynamic upper","ديناميكي علوي",[X("bench",[6,8,9],"3","60 s","WD"),X("dips",3,"8 to 12","2 min"),X("pulldown",3,"10 to 12","2 min"),X("curl",3,"10 to 12","75 s")]);
+ const ws=t=>({desc:t[0],descAr:t[1],wd:[1,2,4,5],days:[MEL,MEU,DEL,DEU]}); const wss=["Westside style: max effort and dynamic effort, upper and lower, 4 days.","أسلوب ويستسايد: أقصى جهد وجهد ديناميكي، علوي وسفلي، 4 أيام."];
+ mkProg({id:"westside", n:"Louie Simmons", ar:"لوي سيمونز", rec:"a", heavy:true, tag:"Westside Barbell · conjugate method", tagAr:"ويستسايد باربل · الطريقة المترافقة",
+  bio:"Powerlifting method: one day for the heaviest lifts, one for speed with lighter weights, for upper and lower body. Variations are rotated often.", bioAr:"طريقة رفع القوة: يوم لأثقل الرفعات ويوم للسرعة بأوزان أخف، للجزء العلوي والسفلي. تُبدَّل التنويعات كثيراً.",
+  how:["Max effort days: work up to a heavy 1 to 3 reps.","Dynamic days: light bar, fast reps, short rest.","Rotate the main variation every 1 to 3 weeks (swap bar, stance, grip).","Accessories build the weak links."], howAr:["أيام أقصى جهد: تدرج حتى 1 إلى 3 تكرارات ثقيلة.","أيام الديناميكي: وزن خفيف وتكرارات سريعة وراحة قصيرة.","بدّل التنويعة الرئيسية كل 1 إلى 3 أسابيع (البار أو الوقفة أو القبضة).","التمارين المساعدة تقوّي الحلقات الضعيفة."],
+  q:"Westside Barbell conjugate method explained", effort:"Max days: heavy but never ugly. Speed days: fast and crisp.", effortAr:"أيام القوة: ثقيلة لكن بلا تشوه. أيام السرعة: سريعة ونظيفة.", fixed:true,
+  lv:{b:ws(wss),i:ws(wss),a:ws(wss)}});
+ /* Milo */
+ const MIL=D("Milo day","يوم ميلو",[X("squat",3,"8","2 min","P"),X("bench",3,"8","2 min","P"),X("pulldown",3,"8","2 min","P"),X("dbohp",2,"10","90 s","P"),X("plank",2,"40 to 60 s","60 s")]);
+ mkProg({id:"milo", n:"Milo of Croton", ar:"ميلو الكروتوني", rec:"b", heavy:false, tag:"The legend · progressive overload", tagAr:"الأسطورة · الحمل التدريجي",
+  bio:"The oldest story of progression: Milo is said to have carried a calf every day until it was a full-grown bull. Same lifts, a tiny bit more each week.", bioAr:"أقدم حكاية في التدرج: يُقال إن ميلو حمل عجلاً كل يوم حتى صار ثوراً. نفس الرفعات وزيادة صغيرة كل أسبوع.",
+  how:["3 simple full-body days with the same 5 lifts.","Each week add the smallest jump: 1 to 2.5 kg or 1 rep.","Never skip a session: consistency is the whole method.","Week 5 is easy, then continue the climb."], howAr:["3 أيام بسيطة لكامل الجسم بنفس 5 رفعات.","كل أسبوع أضف أصغر قفزة: 1 إلى 2.5 كغم أو تكراراً.","لا تفوّت حصة: الاستمرارية هي الطريقة كلها.","الأسبوع 5 سهل ثم واصل الصعود."],
+  q:"Milo of Croton progressive overload", effort:"Comfortable and clean. The weight creeps up, the effort stays 2 reps from failure.", effortAr:"مريح ونظيف. الوزن يزيد ببطء والجهد يبقى على بعد تكرارين من الفشل.", fixed:true,
+  wk:[["Week 1 · Start","الأسبوع 1 · البداية","Find a weight you can lift 8 clean times with 2 reps left. Write it down.","اعثر على وزن ترفعه 8 مرات نظيفة مع بقاء تكرارين. دوّنه."],["Week 2 · +a little","الأسبوع 2 · زيادة بسيطة","Add the smallest jump on every lift.","أضف أصغر قفزة في كل رفعة."],["Week 3 · +a little","الأسبوع 3 · زيادة بسيطة","Add the smallest jump again.","أضف أصغر قفزة مرة أخرى."],["Week 4 · +a little","الأسبوع 4 · زيادة بسيطة","One more small jump. Form first.","قفزة صغيرة أخرى. الأداء أولاً."],["Week 5 · Easy week","الأسبوع 5 · أسبوع خفيف","Go back 10% in weight, recover, then restart the climb.","ارجع 10% في الوزن وتعافَ ثم ابدأ الصعود من جديد."]],
+  lv:{b:{desc:"3 full-body days, 5 lifts, a little more each week.",descAr:"3 أيام لكامل الجسم، 5 رفعات، زيادة بسيطة كل أسبوع.",wd:[1,3,5],days:[MIL,MIL,MIL]},
+      i:{desc:"3 full-body days, 5 lifts, a little more each week.",descAr:"3 أيام لكامل الجسم، 5 رفعات، زيادة بسيطة كل أسبوع.",wd:[1,3,5],days:[MIL,MIL,MIL]},
+      a:{desc:"3 full-body days, 5 lifts, a little more each week.",descAr:"3 أيام لكامل الجسم، 5 رفعات، زيادة بسيطة كل أسبوع.",wd:[1,3,5],days:[MIL,MIL,MIL]}}});
+})();
+/* order: Hany Rambod stays first, rest in a friendly order */
+(function(){ const o=["rambod","yates","mentzer","arnold","coleman","nippard","israetel","schoenfeld","helms","kuba","rippetoe","regpark","wendler","westside","milo"]; PROGRAMS.sort((a,b)=>o.indexOf(a.id)-o.indexOf(b.id)); })();
+/* Coach Lab metadata: phase, recommended block weeks, goal fit */
+const LABMETA = {
+ rambod:{ph:"intensity",wk:[4,8],fit:{muscle:3,strength:1,fatloss:2,recomp:2}, why:"FST-7 is a shock method used in blocks, not all year.", whyAr:"FST-7 أسلوب صدمة يُستخدم في كتل وليس طوال العام."},
+ yates:{ph:"intensity",wk:[6,10],fit:{muscle:3,strength:2,fatloss:1,recomp:2}, why:"Very low volume. Great for recovery-limited lifters, but plan a change after a block.", whyAr:"حجم منخفض جداً. ممتاز لمن يتعافى ببطء لكن خطط للتغيير بعد كتلة."},
+ mentzer:{ph:"intensity",wk:[8,12],fit:{muscle:2,strength:2,fatloss:1,recomp:2}, why:"Run 8 to 12 weeks, then reassess.", whyAr:"طبّقه 8 إلى 12 أسبوعاً ثم قيّم."},
+ arnold:{ph:"volume",wk:[8,12],fit:{muscle:3,strength:2,fatloss:2,recomp:3}, why:"High volume, great once your recovery is good.", whyAr:"حجم عالٍ، رائع عندما يكون تعافيك جيداً."},
+ coleman:{ph:"intensity",wk:[8,12],fit:{muscle:3,strength:3,fatloss:1,recomp:2}, why:"Heavy basics, needs good recovery and a spotter.", whyAr:"أساسيات ثقيلة تحتاج تعافياً جيداً ومراقباً."},
+ nippard:{ph:"volume",wk:[8,12],fit:{muscle:3,strength:2,fatloss:3,recomp:3}, why:"Balanced and sustainable.", whyAr:"متوازن ومستدام."},
+ israetel:{ph:"volume",wk:[5,10],fit:{muscle:3,strength:1,fatloss:2,recomp:3}, why:"Built as 4 to 6 week blocks with a deload.", whyAr:"مبني ككتل 4 إلى 6 أسابيع مع تخفيف."},
+ schoenfeld:{ph:"volume",wk:[8,16],fit:{muscle:3,strength:1,fatloss:3,recomp:3}, why:"A flexible, research-based base you can stay on a long time.", whyAr:"قاعدة مرنة قائمة على البحث يمكن البقاء عليها طويلاً."},
+ helms:{ph:"volume",wk:[8,12],fit:{muscle:3,strength:3,fatloss:3,recomp:3}, why:"Strength and size together.", whyAr:"القوة والحجم معاً."},
+ kuba:{ph:"volume",wk:[6,10],fit:{muscle:3,strength:1,fatloss:2,recomp:2}, why:"Short sessions, joint friendly.", whyAr:"حصص قصيرة ولطيفة على المفاصل."},
+ rippetoe:{ph:"base",wk:[8,16],fit:{muscle:2,strength:3,fatloss:1,recomp:2}, why:"Stay while the bar goes up every session. Move on when you stall twice.", whyAr:"ابقَ ما دام الوزن يزيد كل حصة. انتقل عند التعثر مرتين."},
+ regpark:{ph:"base",wk:[8,12],fit:{muscle:3,strength:3,fatloss:1,recomp:2}, why:"Simple size and strength base.", whyAr:"قاعدة بسيطة للحجم والقوة."},
+ wendler:{ph:"strength",wk:[10,20],fit:{muscle:2,strength:3,fatloss:1,recomp:2}, why:"Run in 5-week cycles for months.", whyAr:"طبّقه في دورات من 5 أسابيع لعدة أشهر."},
+ westside:{ph:"strength",wk:[8,16],fit:{muscle:2,strength:3,fatloss:0,recomp:1}, why:"Advanced powerlifting style.", whyAr:"أسلوب رفع قوة متقدم."},
+ milo:{ph:"base",wk:[4,12],fit:{muscle:2,strength:2,fatloss:2,recomp:2}, why:"The simplest base: add a little every week.", whyAr:"أبسط قاعدة: زد قليلاً كل أسبوع."}
+};
+PROGRAMS.forEach(p => { p.meta = LABMETA[p.id]; });
+const PHASE_NEXT = { base:"volume", volume:"intensity", intensity:"volume", strength:"volume" };
+const PHASE_NAME = {base:["Base","القاعدة"], volume:["Volume","الحجم"], intensity:["Intensity","الشدة"], strength:["Strength","القوة"]};
+const ROADMAP = {
+ muscle:{b:[["rippetoe",10],["schoenfeld",12],["nippard",12],["israetel",8]], i:[["schoenfeld",10],["rambod",6],["israetel",8],["arnold",10],["yates",6],["nippard",10]], a:[["israetel",8],["rambod",6],["arnold",10],["yates",8],["coleman",8],["kuba",8],["nippard",8]]},
+ strength:{b:[["rippetoe",12],["regpark",10],["wendler",15]], i:[["helms",10],["wendler",15],["regpark",8],["westside",10]], a:[["wendler",15],["westside",12],["helms",10],["coleman",8]]},
+ fatloss:{b:[["schoenfeld",10],["nippard",10],["helms",10],["israetel",8]], i:[["schoenfeld",10],["nippard",10],["helms",10],["israetel",8]], a:[["schoenfeld",10],["nippard",10],["helms",10],["israetel",8]]}
+};
+ROADMAP.recomp = ROADMAP.muscle;
+(function(){ if (typeof AR === "undefined") return; PROGRAMS.forEach(p => Object.keys(p.lv).forEach(l => p.lv[l].days.forEach(d => { AR.dayName[d.n] = d.ar; AR.dayTitle[d.n] = d.ar; }))); })();
+/* ===== Coach Lab: clock, match, analysis (graphs), year roadmap ===== */
+const DAY = 864e5, WEEK = 7*DAY;
+const LCOL = ["#ffb347","#e0361b","#5fb3a1","#8aa4ff","#c78bff","#b6d94c","#ff7ab6"], LDASH = ["", "6 3", "2 3", "8 3 2 3", "", "6 3", "2 3"];
+const clamp01 = x => Math.max(0, Math.min(1, x));
+const pName = id => { if (id === "own") return A("My own plan","خطتي الخاصة"); const p = PROGRAMS.find(x => x.id === id); return p ? (isAr() ? p.ar : p.n) : id; };
+const fmtCount = ms => { ms = Math.max(0, ms); const d = Math.floor(ms/DAY), h = Math.floor(ms%DAY/36e5), m = Math.floor(ms%36e5/6e4), s = Math.floor(ms%6e4/1e3), z = n => String(n).padStart(2,"0");
+  return (isAr() ? d + " يوم " : d + "d ") + z(h) + ":" + z(m) + ":" + z(s); };
+function tickClocks(){ document.querySelectorAll(".cc").forEach(el => { el.textContent = fmtCount(Date.now() - (+el.dataset.t0)); }); }
+const metaOf = id => id === "own" ? {ph:"base", wk:[8,12], why:"", whyAr:""} : (PROGRAMS.find(x => x.id === id) || {}).meta || {wk:[8,12], ph:"volume"};
+/* ---------- analysis ---------- */
+function regSlope(pts){ // pts [[x,y]] -> slope
+  const n = pts.length; if (n < 2) return 0; const mx = pts.reduce((a,p)=>a+p[0],0)/n, my = pts.reduce((a,p)=>a+p[1],0)/n;
+  let num = 0, den = 0; pts.forEach(p => { num += (p[0]-mx)*(p[1]-my); den += (p[0]-mx)*(p[0]-mx); }); return den ? num/den : 0;
+}
+function analyze(hist, blocks, now){
+  return blocks.map(b => {
+    const t1 = Math.min(b.t1, now), evs = hist.filter(e => e.p === b.id && e.t >= b.t0 && e.t < b.t1);
+    const span = Math.max(1, Math.ceil((t1 - b.t0)/WEEK)), weeksOn = (t1 - b.t0)/WEEK;
+    const wk = {}; evs.forEach(e => { const wi = Math.floor((e.t - b.t0)/WEEK); const o = wk[wi] = wk[wi] || {vol:0, ses:new Set(), e1:{}};
+      o.ses.add(new Date(e.t).toDateString()); if (e.w > 0 && e.r > 0){ o.vol += e.w*e.r; const e1 = e.w*(1 + Math.min(e.r,12)/30); if (!(o.e1[e.id] > e1)) o.e1[e.id] = e1; } });
+    const idxs = Object.keys(wk).map(Number).sort((a,b)=>a-b);
+    const base = {}; idxs.forEach(i => Object.keys(wk[i].e1).forEach(id => { if (base[id] === undefined) base[id] = wk[i].e1[id]; }));
+    const strength = [], volume = [];
+    idxs.forEach(i => { const o = wk[i], ids = Object.keys(o.e1).filter(id => base[id]); if (ids.length) strength.push([i, ids.reduce((s,id)=>s+o.e1[id]/base[id],0)/ids.length*100]); if (o.vol > 0) volume.push([i, o.vol]); });
+    const ses = idxs.reduce((s,i)=>s+wk[i].ses.size,0), planned = evs.length ? evs.reduce((s,e)=>s+(e.pw||3),0)/evs.length : 3;
+    const adherence = clamp01(ses/span/planned);
+    const sRate = strength.length >= 2 ? regSlope(strength) : 0;
+    const vMean = volume.length ? volume.reduce((s,p)=>s+p[1],0)/volume.length : 0, vRate = volume.length >= 2 && vMean ? regSlope(volume)/vMean*100 : 0;
+    const enough = idxs.length >= 2 && strength.length >= 2;
+    const score = enough ? Math.round(100*(0.45*clamp01(sRate/1.0) + 0.2*clamp01(vRate/4) + 0.35*adherence)) : null;
+    const last3 = strength.slice(-3), plateau = last3.length === 3 && (last3[2][1] - last3[0][1]) <= 0.3;
+    return {id:b.id, t0:b.t0, t1:b.t1, weeksOn, span, sessions:ses, adherence, strength, volume, sRate, vRate, score, plateau, enough,
+            sGain: strength.length >= 2 ? strength[strength.length-1][1] - 100 : 0, vGain: volume.length >= 2 ? (volume[volume.length-1][1]/volume[0][1]-1)*100 : 0};
+  });
+}
+function bodyDelta(b){ const w = store.get("ks_weights", []).filter(x => x.t >= b.t0 && x.t <= Math.min(b.t1, Date.now())); return w.length >= 2 ? w[w.length-1].kg - w[0].kg : null; }
+/* ---------- sample data (preview only, never saved) ---------- */
+function sampleData(){
+  const now = Date.now(), t = n => now - n*WEEK, hist = [], blocks = [{id:"own", t0:t(20), t1:t(13)},{id:"rambod", t0:t(13), t1:t(5)},{id:"yates", t0:t(5), t1:now+DAY}];
+  const spec = [["own",7,3,0.6,1.0,3],["rambod",8,5,1.3,1.0,5],["yates",5,3,0.2,0.66,4]], lifts = [["squat",100],["bench",70],["row",65],["ohp",45],["curl",18]];
+  spec.forEach((sp,bi) => { const b = blocks[bi], pw = sp[2]; for (let w = 0; w < sp[1]; w++){ const sess = Math.round(pw*sp[4] + (bi===2 && w>=3 ? -1 : 0)); for (let s = 0; s < Math.max(1,sess); s++){
+      lifts.forEach(([id,base]) => { for (let k = 0; k < sp[5]; k++){ const gain = bi === 2 && w >= 3 ? 1.004 : 1; const e1 = base*(1 + sp[3]/100*w)*gain*(1 + bi*0.03), r = 8, wt = Math.round(e1/(1+r/30)/2.5)*2.5; hist.push({t:b.t0 + w*WEEK + s*2*DAY + k*6e4 + 1e3, p:sp[0], wk:(w%5)+1, d:s, id, s:k, w:wt, r, pw}); } }); } } });
+  return {hist, blocks};
+}
+/* ---------- charts ---------- */
+function svgLine(series, opt){
+  const W = 340, H = 190, L = 38, R = 10, T = 12, B = 30; let xs = [], ys = []; series.forEach(s => s.pts.forEach(p => { xs.push(p[0]); ys.push(p[1]); }));
+  if (!xs.length) return `<p class="mini">${A("No data yet.","لا توجد بيانات بعد.")}</p>`;
+  let x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys); if (x1 === x0) x1 = x0 + 1; const pad = (y1-y0)*0.12 || 1; y0 = opt.zero ? 0 : y0 - pad; y1 += pad;
+  const X = x => L + (x-x0)/(x1-x0)*(W-L-R), Y = y => T + (1-(y-y0)/(y1-y0))*(H-T-B);
+  let g = ""; for (let i = 0; i <= 4; i++){ const v = y0 + (y1-y0)*i/4, y = Y(v); g += `<line x1="${L}" y1="${y}" x2="${W-R}" y2="${y}" stroke="#ffffff" stroke-opacity=".08"/><text x="${L-5}" y="${y+3}" text-anchor="end" font-size="9" fill="#a89b84">${opt.fmt ? opt.fmt(v) : Math.round(v)}</text>`; }
+  for (let i = 0; i <= 4; i++){ const v = x0 + (x1-x0)*i/4, x = X(v); g += `<text x="${x}" y="${H-12}" text-anchor="middle" font-size="9" fill="#a89b84">${Math.round(v)}</text>`; }
+  const lines = series.map((s,i) => { const d = s.pts.map((p,j) => (j?"L":"M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1)).join(" ");
+    return `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2.4" ${s.dash ? `stroke-dasharray="${s.dash}"` : ""} stroke-linejoin="round" stroke-linecap="round"/>` + s.pts.map(p => `<circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="2.6" fill="${s.color}"/>`).join(""); }).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="${esc(opt.label)}"><title>${esc(opt.label)}</title>${g}<text x="${W/2}" y="${H-1}" text-anchor="middle" font-size="9" fill="#a89b84">${esc(opt.xl)}</text>${lines}</svg>`;
+}
+function svgBars(items){
+  const W = 340, rowH = 30, H = items.length*rowH + 8, L = 118;
+  const rows = items.map((it,i) => { const y = 4 + i*rowH, w = (W-L-34)*it.v/100; return `<text x="${L-6}" y="${y+16}" text-anchor="end" font-size="10" fill="#efe6d2">${esc(it.n.length > 18 ? it.n.slice(0,17)+"…" : it.n)}</text><rect x="${L}" y="${y+4}" width="${W-L-34}" height="16" rx="4" fill="#ffffff" fill-opacity=".07"/><rect x="${L}" y="${y+4}" width="${Math.max(2,w)}" height="16" rx="4" fill="${it.c}"/><text x="${L+Math.max(2,w)+5}" y="${y+16}" font-size="10" fill="#efe6d2">${it.v}</text>`; }).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="${A("Effect score per program","درجة التأثير لكل برنامج")}"><title>${A("Effect score per program (0 to 100)","درجة التأثير لكل برنامج (0 إلى 100)")}</title>${rows}</svg>`;
+}
+/* ---------- coach match ---------- */
+function coachFit(){
+  const p = PROFILE, goal = p.goal, order = {b:0,i:1,a:2};
+  return PROGRAMS.map(pr => { const m = pr.meta, v = pr.lv[p.level], reasons = []; let s = 0;
+    s += 3*(m.fit[goal] ?? 1); if ((m.fit[goal]||0) >= 3) reasons.push(A("built for your goal","مبني لهدفك"));
+    const dl = order[p.level] - order[pr.rec]; s += dl === 0 ? 3 : dl > 0 ? 1 : -2; if (dl === 0) reasons.push(A("made for your level","مصمم لمستواك"));
+    const dd = Math.abs(v.days.length === 3 && v.alt ? 3 : v.wd.length - p.days); s += dd === 0 ? 2 : dd === 1 ? 1 : 0; if (dd === 0) reasons.push(A("fits your "+p.days+" days","يناسب أيامك الـ "+p.days));
+    if (p.equip === "home" && pr.heavy) s -= 3; if (p.age < 18 && pr.heavy) s -= 5; if (p.age < 16 && pr.heavy) s -= 20;
+    const tried = analyze(store.get("ks_hist", []), allBlocks(), Date.now()).filter(x => x.id === pr.id && x.score != null);
+    if (tried.length){ const best = Math.max(...tried.map(x => x.score)); s += (best-50)/12; if (best >= 65) reasons.push(A("worked well for you before","نجح معك سابقاً")); }
+    return {pr, s, reasons};
+  }).sort((a,b) => b.s - a.s);
+}
+function allBlocks(){ const ph = progHist(), now = Date.now(); return ph.map((b,i) => ({id:b.id, t0:b.t0, t1: i < ph.length-1 ? ph[i+1].t0 : now + DAY})); }
+/* ---------- cards ---------- */
+function clockCard(){
+  const cur = progId() || "own", ph = progHist(), last = ph[ph.length-1], m = metaOf(cur), weeksOn = (Date.now() - last.t0)/WEEK, pct = clamp01(weeksOn/m.wk[1])*100;
+  const st = weeksOn < m.wk[0] ? A("Keep going: results need time.","واصل: النتائج تحتاج وقتاً.") : weeksOn <= m.wk[1] ? A("Switch window is open. Check the Coach Lab.","نافذة التغيير مفتوحة. راجع مختبر المدربين.") : A("Time to change coach. Open the Coach Lab.","حان وقت تغيير المدرب. افتح مختبر المدربين.");
+  return `<div class="card clock"><div class="tagline">${A("COACH CLOCK","ساعة المدرب")}</div><h3>${esc(pName(cur))}</h3>
+    <div class="bigclock cc" dir="ltr" data-t0="${last.t0}">${fmtCount(Date.now()-last.t0)}</div>
+    <div class="bar" role="img" aria-label="${A("Progress through the suggested block","التقدم في الكتلة المقترحة")}"><i style="width:${pct.toFixed(0)}%"></i><b style="left:${(m.wk[0]/m.wk[1]*100).toFixed(0)}%"></b></div>
+    <p class="mini">${A("Suggested block: "+m.wk[0]+" to "+m.wk[1]+" weeks.","الكتلة المقترحة: "+m.wk[0]+" إلى "+m.wk[1]+" أسبوعاً.")} ${esc(st)}</p>
+    <div class="row" style="margin-top:8px"><button class="openLab">${A("Open Coach Lab","افتح مختبر المدربين")}</button></div></div>`;
+}
+function adviceCard(cur, A_){
+  const meta = metaOf(cur.id), b = cur, on = b.weeksOn, goal = PROFILE.goal, lvl = PROFILE.level;
+  const road = (ROADMAP[goal] || ROADMAP.muscle)[lvl], at = road.findIndex(r => r[0] === cur.id);
+  let nextId = at >= 0 ? road[(at+1) % road.length][0] : (PROGRAMS.filter(p => p.meta.ph === PHASE_NEXT[meta.ph] && p.id !== cur.id).sort((a,b)=>coachFit().findIndex(x=>x.pr===a)-coachFit().findIndex(x=>x.pr===b))[0] || {}).id;
+  const tried = A_.filter(x => x.score != null && x.id !== cur.id).sort((a,b)=>b.score-a.score)[0];
+  let status, text;
+  if (on < meta.wk[0]){ status = ["STAY","ابقَ"]; text = A("Only week "+Math.ceil(on)+" of a "+meta.wk[0]+" to "+meta.wk[1]+" week block. Give it at least "+Math.ceil(meta.wk[0]-on)+" more weeks before judging.","أنت في الأسبوع "+Math.ceil(on)+" من كتلة "+meta.wk[0]+" إلى "+meta.wk[1]+" أسبوعاً. امنحها "+Math.ceil(meta.wk[0]-on)+" أسابيع إضافية على الأقل قبل الحكم."); }
+  else if (b.plateau || (b.score != null && b.score < 40 && b.span >= 4)){ status = ["SWITCH SOON","غيّر قريباً"]; text = A("Progress has flattened or the score is low. Check food and sleep for a week, then move on.","التقدم توقف أو الدرجة منخفضة. افحص الطعام والنوم أسبوعاً ثم انتقل."); }
+  else if (on > meta.wk[1]){ status = ["TIME TO CHANGE","حان وقت التغيير"]; text = A("You are past the suggested block length. A new stimulus will keep results coming.","تجاوزت طول الكتلة المقترح. محفز جديد يُبقي النتائج قادمة."); }
+  else if (b.score != null && b.score >= 65){ status = ["WORKING: STAY","ينجح: ابقَ"]; text = A("Strength and training are moving up. Stay until week "+meta.wk[1]+", then rotate.","القوة والتدريب في تقدم. ابقَ حتى الأسبوع "+meta.wk[1]+" ثم بدّل."); }
+  else { status = ["OK: STAY FOR NOW","جيد: ابقَ حالياً"]; text = A("Decent. Keep logging sets so the Lab can judge it.","جيد. استمر في تسجيل المجموعات ليحكم المختبر."); }
+  const nx = nextId ? PROGRAMS.find(p => p.id === nextId) : null;
+  return `<div class="card hero"><div class="tagline">${A("ADVICE","النصيحة")}</div><h3>${esc(isAr() ? status[1] : status[0])}</h3><p>${esc(text)}</p>
+   ${tried ? `<p class="mini" style="margin-top:6px">${A("Your best result so far: ","أفضل نتيجة لك حتى الآن: ")}<b>${esc(pName(tried.id))}</b> (${tried.score}).</p>` : ""}
+   ${nx ? `<p class="mini" style="margin-top:6px">${A("Suggested next coach: ","المدرب التالي المقترح: ")}<b>${esc(isAr() ? nx.ar : nx.n)}</b>. ${esc(isAr() ? (nx.meta.whyAr||"") : (nx.meta.why||""))}</p><div class="row" style="margin-top:8px"><button class="primary progOn" data-p="${nx.id}">${A("Activate ","فعّل ")}${esc(isAr() ? nx.ar : nx.n)}</button></div>` : ""}</div>`;
+}
+function roadmapCard(){
+  const goal = PROFILE.goal, lvl = PROFILE.level, road = (ROADMAP[goal] || ROADMAP.muscle)[lvl]; let tot = road.reduce((s,r)=>s+r[1],0), cum = 0; const cur = progId() || "own";
+  const names = {muscle:A("muscle","العضل"), strength:A("strength","القوة"), fatloss:A("fat loss","حرق الدهون"), recomp:A("recomposition","إعادة التركيب")};
+  return `<div class="card"><h3>${A("Your year plan","خطتك السنوية")}</h3><p class="mini">${A("A rotation of coaches for "+names[goal]+" at your level. Each block ends with a light week. Order and lengths are guidance: your Lab results can change them.","تناوب مدربين لهدف "+names[goal]+" بمستواك. كل كتلة تنتهي بأسبوع خفيف. الترتيب والمدة إرشاد ونتائج المختبر قد تغيّرهما.")}</p>
+   <div class="road">${road.map((r,i) => { const p = PROGRAMS.find(x => x.id === r[0]), here = r[0] === cur, st = cum; cum += r[1];
+     return `<div class="rb ${here?"here":""}" style="flex:${r[1]}"><span class="rn">${esc((isAr()?p.ar:p.n).split(" ").slice(-1)[0])}</span><span class="rw">${r[1]}${A("w","أ")}</span></div>`; }).join("")}</div>
+   <ul class="clean" style="margin-top:8px">${road.map((r,i) => { const p = PROGRAMS.find(x => x.id === r[0]); return `<li><b>${i+1}. ${esc(isAr()?p.ar:p.n)}</b> · ${r[1]} ${A("weeks","أسبوعاً")} · ${esc(PHASE_NAME[p.meta.ph][isAr()?1:0])}</li>`; }).join("")}</ul>
+   <p class="mini">${A("Total about "+tot+" weeks. Repeat or reorder after your results.","المجموع نحو "+tot+" أسبوعاً. كرر أو أعد الترتيب بحسب نتائجك.")}</p></div>`;
+}
+function renderLab(){
+  const now = Date.now(), sample = !!state.labSample, S = sample ? sampleData() : null;
+  const hist = sample ? S.hist : store.get("ks_hist", []), blocks = sample ? S.blocks : allBlocks(), An = analyze(hist, blocks, now);
+  const cur = An[An.length-1], fit = coachFit().slice(0,3), withScore = An.filter(x => x.score != null);
+  const cols = {}; blocks.forEach(b => { if (!(b.id in cols)) cols[b.id] = Object.keys(cols).length; });
+  const colorOf = id => LCOL[cols[id] % LCOL.length], dashOf = id => LDASH[cols[id] % LDASH.length];
+  const t00 = blocks[0].t0;
+  const volSeries = An.filter(x => x.volume.length).map(x => ({name:pName(x.id), color:colorOf(x.id), dash:dashOf(x.id), pts:x.volume.map(p => [(x.t0 - t00)/WEEK + p[0], p[1]])}));
+  const strSeries = An.filter(x => x.strength.length >= 2).map(x => ({name:pName(x.id), color:colorOf(x.id), dash:dashOf(x.id), pts:x.strength}));
+  const legend = ser => `<div class="legend">${ser.map(s => `<span><svg width="26" height="8"><line x1="0" y1="4" x2="26" y2="4" stroke="${s.color}" stroke-width="3" ${s.dash?`stroke-dasharray="${s.dash}"`:""}/></svg>${esc(s.name)}</span>`).join("")}</div>`;
+  const rows = An.map(x => { const bd = sample ? null : bodyDelta(x); return `<tr><td>${esc(pName(x.id))}</td><td>${x.weeksOn.toFixed(1)}</td><td>${Math.round(x.adherence*100)}%</td><td>${x.enough ? (x.sGain>=0?"+":"")+x.sGain.toFixed(1)+"%" : "-"}</td><td>${x.enough ? (x.vGain>=0?"+":"")+Math.round(x.vGain)+"%" : "-"}</td><td><b>${x.score ?? "-"}</b></td>${sample ? "" : `<td>${bd == null ? "-" : (bd>=0?"+":"")+bd.toFixed(1)}</td>`}</tr>`; }).join("");
+  const best = withScore.slice().sort((a,b)=>b.score-a.score)[0];
+  $("#t-council").innerHTML = `<h2>${A("Council of coaches","مجلس المدربين")}</h2>${councilTabs()}
+  <p class="sub">${A("The Lab reads your logged sets, compares each coach on strength, training volume and how often you showed up, and tells you what to keep or change.","يقرأ المختبر مجموعاتك المسجلة ويقارن كل مدرب في القوة وحجم التدريب والالتزام ثم يخبرك بما تُبقيه أو تغيّره.")}</p>
+  ${sample ? `<p class="note gold">${A("SAMPLE DATA preview: these numbers are made up to show how the Lab looks.","معاينة ببيانات تجريبية: هذه أرقام مختلقة لتريك شكل المختبر.")}</p>` : ""}
+  ${sample ? `<div class="card clock"><div class="tagline">${A("COACH CLOCK","ساعة المدرب")}</div><h3>${esc(pName(cur.id))}</h3><div class="bigclock cc" dir="ltr" data-t0="${cur.t0}">${fmtCount(now-cur.t0)}</div></div>` : clockCard()}
+  ${adviceCard(cur, An)}
+  <div class="card"><h3>${A("Best coaches for you now","أفضل المدربين لك الآن")}</h3><p class="mini">${A("Based on your goal, level, days and age"+(withScore.length?", plus your results":""),"بحسب هدفك ومستواك وأيامك وعمرك"+(withScore.length?" إضافة إلى نتائجك":""))}.</p>
+   ${fit.map((f,i) => `<div class="match"><div><b>${i+1}. ${esc(isAr()?f.pr.ar:f.pr.n)}</b><div class="mini">${esc(f.reasons.join(" · ") || (isAr()?f.pr.meta.whyAr:f.pr.meta.why))}</div></div>${(progId()===f.pr.id)?`<span class="pill t1">${A("active","مفعّل")}</span>`:`<button class="progOn" data-p="${f.pr.id}">${A("Use","استخدم")}</button>`}</div>`).join("")}</div>
+  <div class="card"><h3>${A("Training volume per week","حجم التدريب أسبوعياً")}</h3><p class="mini">${A("Weight x reps, summed per week (kg).","الوزن × التكرارات، مجموع كل أسبوع (كغم).")}</p>${svgLine(volSeries,{label:A("Weekly training volume","حجم التدريب الأسبوعي"),xl:A("weeks since you started","الأسابيع منذ البداية"),fmt:v=>v>=1000?(v/1000).toFixed(1)+"k":Math.round(v)})}${legend(volSeries)}</div>
+  <div class="card"><h3>${A("Strength index inside each program","مؤشر القوة داخل كل برنامج")}</h3><p class="mini">${A("Each program starts at 100. A steeper line means faster strength gains.","كل برنامج يبدأ من 100. الخط الأشد ميلاً يعني قوة تزداد أسرع.")}</p>${svgLine(strSeries,{label:A("Strength index per program","مؤشر القوة لكل برنامج"),xl:A("weeks in the program","الأسابيع داخل البرنامج"),fmt:v=>Math.round(v)})}${legend(strSeries)}</div>
+  <div class="card"><h3>${A("Which coach affects you most","أي مدرب يؤثر فيك أكثر")}</h3><p class="mini">${A("Score 0 to 100: 45% strength gain, 20% volume growth, 35% showing up. Needs 2 or more weeks of logs.","الدرجة 0 إلى 100: 45% زيادة القوة، 20% نمو الحجم، 35% الالتزام. تحتاج أسبوعين أو أكثر من التسجيل.")}</p>
+   ${withScore.length ? svgBars(withScore.map(x => ({n:pName(x.id), v:x.score, c:colorOf(x.id)}))) : `<p class="mini">${A("Not enough logs yet. Tick your sets while you train and this fills in.","لا توجد سجلات كافية بعد. علّم مجموعاتك أثناء التمرين فيمتلئ هذا.")}</p>`}
+   ${best ? `<p class="note gold">${A("Strongest effect so far: ","الأقوى تأثيراً حتى الآن: ")}<b>${esc(pName(best.id))}</b> (${best.score}).</p>` : ""}
+   <div class="tablewrap"><table class="lt"><thead><tr><th>${A("Program","البرنامج")}</th><th>${A("Weeks","أسابيع")}</th><th>${A("Showed up","التزام")}</th><th>${A("Strength","القوة")}</th><th>${A("Volume","الحجم")}</th><th>${A("Score","الدرجة")}</th>${sample ? "" : `<th>${A("Body kg","وزن كغم")}</th>`}</tr></thead><tbody>${rows}</tbody></table></div></div>
+  ${roadmapCard()}
+  <div class="row" style="margin:6px 0 14px"><button id="labSample">${sample ? A("Back to my data","العودة لبياناتي") : A("Preview with sample data","معاينة ببيانات تجريبية")}</button></div>
+  <p class="mini">${A("These are training-log trends, not medical or scientific proof. Strength is estimated from weight and reps (Epley formula). Suggested block lengths come from each coach's own writing where it exists and common practice otherwise.","هذه اتجاهات من سجل التمرين وليست إثباتاً طبياً أو علمياً. القوة مقدّرة من الوزن والتكرارات (معادلة إبلي). أطوال الكتل المقترحة من كتابات كل مدرب إن وُجدت وإلا من الممارسة الشائعة.")}</p>`;
+}
 
 </script>
 <script>
@@ -1600,7 +1883,6 @@ function dayList(week){ // returns array of day objects in weekly order
   if (s.alt && week % 2 === 0) return [PLAN.days[1], PLAN.days[0], PLAN.days[1]];
   return PLAN.days;
 }
-const TAGLAB = {F:["FST-7","FST-7"], H:["HIT","HIT"], HS:["HIT · pre-exhaust","HIT · إجهاد مسبق"], S:["Superset","سوبرست"], L:["Linear","خطي"], M:["5/3/1","5/3/1"]};
 function techFor(tag, week){
   if (!tag) return null;
   const lvl = PROFILE.level, T = TECH[tag]; if (!T) return null;
@@ -1794,6 +2076,7 @@ function renderCamp(){
     <div class="stat"><b>${n.protein} ${A("g","غم")}</b><span>${A("protein","بروتين")}</span></div>
     <div class="stat"><b>${n.bmi.toFixed(1)}</b><span>${A("BMI","كتلة الجسم")} · ${bmiLabel(n.bmi)}</span></div>
   </div>
+  ${clockCard()}
   ${safetyNotes()}
   <div class="card"><h3>${A("The week","الأسبوع")}</h3><div class="scroll">${[1,2,3,4,5,6,0].map(wd => {
       const i = PLAN.weekdays.indexOf(wd), d = i >= 0 ? dayList(ts.wk)[i] : null, names = isAr() ? ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"] : ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
@@ -1942,6 +2225,21 @@ function saveSet(k, inp){
   cur[s] = cur[s] || {};
   cur[s][inp.dataset.f] = inp.type === "checkbox" ? inp.checked : inp.value;
   store.set(k, cur);
+  if (inp.dataset.f === "d") histRecord(k, inp, +s);
+}
+function histRecord(k, inp, s){
+  try {
+    const card = inp.closest(".exCard"), h = store.get("ks_hist", []), p = progId() || "own", id = card.dataset.id;
+    if (!inp.checked){ for (let i = h.length - 1; i >= 0; i--){ const e = h[i]; if (e.p === p && e.wk === state.week && e.d === state.day && e.id === id && e.s === s){ h.splice(i, 1); break; } } store.set("ks_hist", h); return; }
+    const w = parseFloat((document.getElementById(`${k}_w${s}`) || {}).value) || 0, r = parseFloat((document.getElementById(`${k}_r${s}`) || {}).value) || 0;
+    h.push({t:Date.now(), p, wk:state.week, d:state.day, id, s, w, r, pw:PLAN.weekdays.length});
+    store.set("ks_hist", h.slice(-4000));
+  } catch(e){}
+}
+function progHist(){
+  let h = store.get("ks_proghist", null);
+  if (!h || !h.length){ h = [{id: progId() || "own", t0: store.get("ks_start", Date.now())}]; store.set("ks_proghist", h); }
+  return h;
 }
 
 function renderMoves(){
@@ -2073,9 +2371,11 @@ function progCards(){
     <div class="row" style="margin-top:10px">${blocked ? `<span class="mini">${A("Not for under 16: heavy and max-effort training.","غير مناسب لتحت 16: تدريب ثقيل وبأقصى جهد.")}</span>` : act ? `<button class="primary" disabled>${A("Active ✓","مفعّل ✓")}</button><button class="progOff">${A("Back to my plan","العودة لخطتي")}</button>` : `<button class="primary progOn" data-p="${p.id}">${A("Activate this program","فعّل هذا البرنامج")}</button>`}
     <a class="btn" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(p.q)}">${A("Watch and read more","شاهد واقرأ المزيد")}</a></div></div>`; }).join("")}`;
 }
-function setProg(id){ store.set("ks_prog", id); boot(); state.day = Math.max(0, todaySession().idx); closeMove(); go(id ? "train" : "camp"); }
+function setProg(id){ const ph = progHist(), nid = id || "own"; if (ph[ph.length-1].id !== nid){ ph.push({id:nid, t0:Date.now()}); store.set("ks_proghist", ph); } store.set("ks_prog", id); boot(); state.day = Math.max(0, todaySession().idx); closeMove(); go(id ? "train" : "camp"); }
+function councilTabs(){ return `<div class="seg" role="tablist"><button class="csub ${state.csub!=="lab"?"on":""}" data-s="coaches">${A("Coaches","المدربون")}</button><button class="csub ${state.csub==="lab"?"on":""}" data-s="lab">${A("Coach Lab","مختبر المدربين")}</button></div>`; }
 function renderCouncil(){
-  $("#t-council").innerHTML = `<h2>${A("Council of coaches","مجلس المدربين")}</h2>
+  if (state.csub === "lab"){ renderLab(); return; }
+  $("#t-council").innerHTML = `<h2>${A("Council of coaches","مجلس المدربين")}</h2>${councilTabs()}
   <p class="sub">${A("Twelve minds behind the method, and the one idea of theirs the plan borrows. This is a starting library, not every coach in the world. We will keep adding.","اثنا عشر عقلاً وراء المنهج، وفكرة واحدة من كل منهم تقتبسها الخطة. هذه مكتبة بداية وليست كل مدربي العالم. سنواصل الإضافة.")}</p>
   <div class="card hero"><h3>${A("The seven Spartan rules","القواعد السبع السبارتية")}</h3><ol class="clean">
     ${(isAr() ? ["كُل بروتيناً كافياً كل يوم. كل شيء آخر يقوم فوقه.","درّب كل عضلة مرتين أسبوعياً على الأقل.","التمارين المركبة أولاً ثم العزل.","تفوّق على الأسبوع الماضي: تكرار إضافي أو قفزة وزن صغيرة.","تحكّم في النزول. ثلاث ثوانٍ للأسفل.","ادفع بقوة وأبقِ الأداء نظيفاً. أوقف المجموعة عند انهيار الأداء.","خفّف كل أسبوع خامس ونم كالملوك."] : ["Eat enough protein every day. Everything else sits on top of it.","Train every muscle at least twice a week.","Compounds first, isolation after.","Beat last week: one more rep or a small weight jump.","Control the lowering. Three seconds down.","Push hard, keep form clean. Stop a set when form breaks.","Deload every fifth week and sleep like a king."]).map(x => `<li>${x}</li>`).join("")}</ol></div>
@@ -2106,10 +2406,11 @@ function start(){
   const setWar = v => { WAR.set(v); wb.setAttribute("aria-pressed", v ? "true" : "false"); store.set("ks_war", v); };
   wb.onclick = () => { const v = !WAR.isOn(); setWar(v); if (v){ const r = wb.getBoundingClientRect(); WAR.burst(r.left + r.width/2, r.bottom + 20); } };
   if (store.get("ks_war", false)) setWar(true);
-  document.addEventListener("click", e => { const on = e.target.closest(".progOn"); if (on){ setProg(on.dataset.p); return; } if (e.target.closest("#progOff, .progOff")) setProg(null); });
+  document.addEventListener("click", e => { const cs = e.target.closest(".csub"); if (cs){ state.csub = cs.dataset.s; state.labSample = false; renderCouncil(); window.scrollTo(0,0); return; } const ol = e.target.closest(".openLab"); if (ol){ state.csub = "lab"; go("council"); return; } const sm = e.target.closest("#labSample"); if (sm){ state.labSample = !state.labSample; renderCouncil(); return; } const on = e.target.closest(".progOn"); if (on){ setProg(on.dataset.p); return; } if (e.target.closest("#progOff, .progOff")) setProg(null); });
   $("#nav").onclick = e => { const b = e.target.closest("button"); if (b) go(b.dataset.tab); };
   $("#modal").addEventListener("click", e => { if (e.target.id === "modal") closeMove(); });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#modal").classList.contains("open")) closeMove(); });
+  setInterval(tickClocks, 1000);
   boot();
   const h = (location.hash || "").slice(1);
   go(PROFILE ? (["camp","train","moves","fuel","eat","council"].includes(h) ? h : "camp") : "enlist");
