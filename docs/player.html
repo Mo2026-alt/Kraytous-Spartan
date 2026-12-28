@@ -1,0 +1,6 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><title>Player</title>
+<style>html,body{margin:0;height:100%;background:#000}iframe{width:100%;height:100%;border:0}</style></head><body><script>
+(function(){var q=new URLSearchParams(location.search),v=(q.get("v")||"").replace(/[^\w-]/g,""),l=(q.get("l")||"").replace(/[^\w-]/g,""),u="";
+if(v)u="https://www.youtube-nocookie.com/embed/"+v+"?playsinline=1&rel=0"+(l?"&list="+l:"");else if(l)u="https://www.youtube-nocookie.com/embed/videoseries?list="+l+"&playsinline=1&rel=0";
+if(u){var f=document.createElement("iframe");f.src=u;f.allow="autoplay; encrypted-media; picture-in-picture";f.allowFullscreen=true;document.body.appendChild(f);}})();
+</script></body></html>

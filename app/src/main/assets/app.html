@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kraytous Spartan</title>
-<meta name="ks-build" content="1798441308">
+<meta name="ks-build" content="1798442436">
 <script>
 /* Live update check (only inside the installed app shell): newest version is fetched from GitHub and used at the next open. */
 window.addEventListener('load', function(){ if (!window.__ksShell) return; setTimeout(function(){
@@ -250,6 +250,11 @@ html.locked body>*:not(#lock){visibility:hidden}
 #musicPanel .song span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;cursor:pointer}
 #musicPanel .song.cur span{color:var(--gold)}
 #musicPanel .song button{min-height:28px;padding:0 8px;text-align:center}
+#ytMini{position:fixed;inset-inline:10px;bottom:84px;z-index:58;background:rgba(14,10,8,.97);border:1px solid var(--bronze);border-radius:14px;padding:8px;max-width:420px;margin-inline:auto}
+#ytMini .yth{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px}#ytMini .yth b{color:var(--gold);font-size:.8rem}
+#ytMini .yth button{min-height:34px;padding:0 10px;border:1px solid var(--line);background:var(--panel2);color:var(--bone);border-radius:8px;font-size:.75rem;margin-inline-start:4px}
+#ytMini iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:8px;background:#000}#ytMini .mini{margin:4px 0 0;font-size:.7rem}
+#musicPanel .ctl2{display:grid;grid-template-columns:1fr 1fr;gap:6px}#musicPanel #ytIn{width:100%}
 
 </style>
 </head>
@@ -2072,6 +2077,30 @@ const MUSIC = (() => {
     catch(e){ list = list.concat(fs.map(f => ({name:f.name.replace(/\.[^.]+$/, ""), url:URL.createObjectURL(f), size:f.size}))); render(); return; }
     const wasEmpty = !list.length || usedFallback; await load(); if (wasEmpty || au.paused) play(0);
   };
+  /* YouTube links per coach, shown as a small player at the bottom (needs internet) */
+  const PLAYER = "https://mo2026-alt.github.io/Kraytous-Spartan/player.html";
+  const ytAll = () => { try { return JSON.parse(localStorage.getItem("ks_yt") || "{}") || {}; } catch(e){ return {}; } };
+  const ytGet = () => ytAll()[bucket] || [];
+  const ytSave = a => { const o = ytAll(); o[bucket] = a; try { localStorage.setItem("ks_yt", JSON.stringify(o)); } catch(e){} };
+  function ytParse(u){
+    u = String(u || "").trim(); let m;
+    if ((m = u.match(/[?&]list=([\w-]{10,})/)) && !/[?&]v=[\w-]{11}/.test(u)) return {k:"l", id:m[1]};
+    if ((m = u.match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/)([\w-]{11})/))) return {k:"v", id:m[1]};
+    if ((m = u.match(/[?&]list=([\w-]{10,})/))) return {k:"l", id:m[1]};
+    return /^[\w-]{11}$/.test(u) ? {k:"v", id:u} : null;
+  }
+  const ytWatch = x => x.k === "l" ? "https://www.youtube.com/playlist?list=" + x.id : "https://www.youtube.com/watch?v=" + x.id;
+  let ytCur = null;
+  function ytMini(){
+    let box = document.getElementById("ytMini");
+    if (!ytCur){ if (box) box.remove(); return; }
+    if (!box){ box = document.createElement("div"); box.id = "ytMini"; document.body.appendChild(box); }
+    const src = PLAYER + "?" + (ytCur.k === "l" ? "l=" : "v=") + ytCur.id;
+    box.innerHTML = '<div class="yth"><b>' + L("YouTube","يوتيوب") + ' · ' + esc(cname()) + '</b><span><button data-y="open">' + L("Open in YouTube","افتح في يوتيوب") + '</button><button data-y="x" aria-label="Close">✕</button></span></div><iframe src="' + src + '" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><p class="mini">' + L("Needs internet. If the video does not show, tap Open in YouTube.","يحتاج إنترنت. إن لم يظهر الفيديو اضغط افتح في يوتيوب.") + '</p>';
+    box.querySelector("[data-y=x]").onclick = () => { ytCur = null; ytMini(); };
+    box.querySelector("[data-y=open]").onclick = () => go(ytWatch(ytCur));
+  }
+  function ytPlay(x){ au.pause(); ytCur = x; ytMini(); }
   const mb = b => (b / 1048576).toFixed(1);
   function render(){
     const playing = !au.paused && !!au.src; btn.classList.toggle("on", playing);
@@ -2084,22 +2113,31 @@ const MUSIC = (() => {
       + (list.length ? '<div class="np">' + esc(list[idx].name) + '</div><div class="ctl"><button data-a="prev">⏮</button><button data-a="pp">' + (playing ? "⏸" : "▶") + '</button><button data-a="next">⏭</button><button data-a="sh" class="' + (shuffle ? "on" : "") + '">🔀</button></div>'
         + '<div class="songs">' + list.map((x, k) => '<div class="song' + (k === idx ? " cur" : "") + '"><span data-p="' + k + '">' + esc(x.name) + '</span>' + (x.id && !usedFallback ? '<button data-d="' + x.id + '" aria-label="Delete">✕</button>' : "") + '</div>').join("") + '</div>'
         + '<i>' + L("Saved on this phone, works offline. ","محفوظة على هذا الهاتف وتعمل بدون إنترنت. ") + mb(total) + ' MB</i>' : '<i>' + L("Pick songs you own from your phone. They are saved here and play offline.","اختر أغنيات تملكها من هاتفك. تُحفظ هنا وتعمل بدون إنترنت.") + '</i>')
+      + '<i>' + L("YouTube for this coach: paste a video or playlist link","يوتيوب لهذا المدرب: الصق رابط فيديو أو قائمة") + '</i>'
+      + '<input id="ytIn" dir="ltr" placeholder="https://youtu.be/..." autocomplete="off"><div class="ctl2"><button data-y2="add">' + L("Add link","أضف الرابط") + '</button><button data-y2="paste">' + L("Paste","لصق") + '</button></div>'
+      + ytGet().map((x, k) => '<div class="song"><span data-yp="' + k + '">▶ ' + esc(x.k === "l" ? L("Playlist ","قائمة ") : L("Video ","فيديو ")) + esc(x.id.slice(0, 8)) + '…</span><button data-yd="' + k + '" aria-label="Delete">✕</button></div>').join("")
       + '<i>' + L("Find music for this coach:","ابحث عن موسيقى لهذا المدرب:") + '</i>'
       + links.map((l, k) => '<button data-l="' + k + '" class="lnk">' + esc(l[0]) + '</button>').join("")
       + '<label>' + L("Volume","الصوت") + '<input type="range" min="0" max="1" step="0.05" value="' + vol + '"></label>';
     panel.querySelectorAll("button[data-a]").forEach(b => b.onclick = () => { const a = b.dataset.a;
       if (a === "pick") file.click(); else if (a === "prev") play(idx - 1); else if (a === "next") play(nextI());
       else if (a === "pp"){ au.paused ? au.play() : au.pause(); render(); } else if (a === "sh"){ shuffle = !shuffle; render(); } });
+    const addY = v => { const x = ytParse(v); if (!x) return; const a = ytGet(); if (!a.some(y => y.id === x.id)) a.push(x); ytSave(a); render(); ytPlay(x); panel.hidden = true; };
+    const yi = panel.querySelector("#ytIn");
+    panel.querySelector("[data-y2=add]").onclick = () => addY(yi.value);
+    panel.querySelector("[data-y2=paste]").onclick = () => { try { navigator.clipboard.readText().then(t => { yi.value = t; addY(t); }).catch(() => yi.focus()); } catch(e){ yi.focus(); } };
+    panel.querySelectorAll("[data-yp]").forEach(b => b.onclick = () => ytPlay(ytGet()[+b.dataset.yp]));
+    panel.querySelectorAll("[data-yd]").forEach(b => b.onclick = () => { const a = ytGet(); a.splice(+b.dataset.yd, 1); ytSave(a); render(); });
     panel.querySelectorAll("[data-p]").forEach(b => b.onclick = () => play(+b.dataset.p));
     panel.querySelectorAll("button[data-d]").forEach(b => b.onclick = async () => { const cur = list[idx] && list[idx].id; await tx("readwrite", s => s.delete(+b.dataset.d)).catch(() => {}); if (cur === +b.dataset.d){ au.pause(); au.removeAttribute("src"); } await load(); });
     panel.querySelectorAll("button[data-l]").forEach(b => b.onclick = () => go(links[+b.dataset.l][1]));
-    panel.querySelector("input").oninput = e => { vol = +e.target.value; au.volume = vol; };
+    panel.querySelector("input[type=range]").oninput = e => { vol = +e.target.value; au.volume = vol; };
   }
   /* called when the coach program changes: load that coach's songs, keep playing if music was on */
-  async function coach(){ const was = !au.paused && !!au.src, nb = cid(); if (nb === bucket && list.length) return; bucket = nb; await load(); if (was && list.length) play(0); else if (list.length || au.src){ au.pause(); au.removeAttribute("src"); render(); } }
+  async function coach(){ ytCur = null; setTimeout(() => { const y = ytGet()[0]; if (y){ ytCur = y; ytMini(); } else ytMini(); }, 0); const was = !au.paused && !!au.src, nb = cid(); if (nb === bucket && list.length) return; bucket = nb; await load(); if (was && list.length) play(0); else if (list.length || au.src){ au.pause(); au.removeAttribute("src"); render(); } }
   btn.onclick = () => { render(); panel.hidden = !panel.hidden; };
-  document.addEventListener("click", e => { if (!panel.hidden && !panel.contains(e.target) && !btn.contains(e.target)) panel.hidden = true; });
-  au.onplay = au.onpause = render;
+  document.addEventListener("click", e => { const path = e.composedPath ? e.composedPath() : []; if (!panel.hidden && !path.includes(panel) && !panel.contains(e.target) && !btn.contains(e.target)) panel.hidden = true; });
+  au.onplay = () => { if (ytCur){ ytCur = null; ytMini(); } render(); }; au.onpause = render;
   setTimeout(() => { bucket = cid(); load(); }, 800);
   render();
   return { render, coach };
