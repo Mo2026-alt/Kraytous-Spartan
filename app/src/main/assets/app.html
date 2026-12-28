@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kraytous Spartan</title>
-<meta name="ks-build" content="1798439103">
+<meta name="ks-build" content="1798439610">
 <script>
 /* Live update check (only inside the installed app shell): newest version is fetched from GitHub and used at the next open. */
 window.addEventListener('load', function(){ if (!window.__ksShell) return; setTimeout(function(){
@@ -233,6 +233,10 @@ body.war .progbar{border-color:#ff7a2a}
 .rb.here{border-color:var(--crimson2);background:linear-gradient(180deg,rgba(196,44,44,.35),var(--panel2))}
 .rb .rn{font-weight:700;color:var(--gold)}
 body.war .bar i{background:linear-gradient(90deg,#ffb347,#e0361b)}
+
+.sugg{margin-top:10px;padding:10px;border-radius:10px;background:rgba(255,179,71,.08);border:1px solid var(--gold);line-height:1.5}
+.sugg .slUse{margin-top:8px}
+.setrow input[data-f=w]::placeholder{color:var(--gold);opacity:.75}
 
 </style>
 </head>
@@ -1662,9 +1666,123 @@ function renderLab(){
    ${withScore.length ? svgBars(withScore.map(x => ({n:pName(x.id), v:x.score, c:colorOf(x.id)}))) : `<p class="mini">${A("Not enough logs yet. Tick your sets while you train and this fills in.","لا توجد سجلات كافية بعد. علّم مجموعاتك أثناء التمرين فيمتلئ هذا.")}</p>`}
    ${best ? `<p class="note gold">${A("Strongest effect so far: ","الأقوى تأثيراً حتى الآن: ")}<b>${esc(pName(best.id))}</b> (${best.score}).</p>` : ""}
    <div class="tablewrap"><table class="lt"><thead><tr><th>${A("Program","البرنامج")}</th><th>${A("Weeks","أسابيع")}</th><th>${A("Showed up","التزام")}</th><th>${A("Strength","القوة")}</th><th>${A("Volume","الحجم")}</th><th>${A("Score","الدرجة")}</th>${sample ? "" : `<th>${A("Body kg","وزن كغم")}</th>`}</tr></thead><tbody>${rows}</tbody></table></div></div>
+  ${slCard()}
   ${roadmapCard()}
   <div class="row" style="margin:6px 0 14px"><button id="labSample">${sample ? A("Back to my data","العودة لبياناتي") : A("Preview with sample data","معاينة ببيانات تجريبية")}</button></div>
   <p class="mini">${A("These are training-log trends, not medical or scientific proof. Strength is estimated from weight and reps (Epley formula). Suggested block lengths come from each coach's own writing where it exists and common practice otherwise.","هذه اتجاهات من سجل التمرين وليست إثباتاً طبياً أو علمياً. القوة مقدّرة من الوزن والتكرارات (معادلة إبلي). أطوال الكتل المقترحة من كتابات كل مدرب إن وُجدت وإلا من الممارسة الشائعة.")}</p>`;
+}
+/* ===== Smart Load: predicts the next weight for every set from the logged weights and reps ===== */
+const SL = {};
+const slNums = s => (String(s).match(/\d+(?:\.\d+)?/g) || []).map(Number);
+function slRange(s){ const n = slNums(s); if (/min|fail/i.test(String(s)) || !n.length) return [8,12]; return n.length > 1 ? [n[0], Math.max(n[0], n[1])] : [n[0], n[0]]; }
+const slE1 = (w, r) => w * (1 + (Math.min(r, 12) + 1) / 30);           // logged sets assumed to end about 1 rep from failure
+const slW = (e, R, rir) => e / (1 + (R + rir) / 30);
+function slStep(ex){ return /dumbbell/i.test(ex.eq) ? 2 : 2.5; }
+const slRound = (x, st) => Math.max(0, Math.round(x / st) * st);
+const slFmt = x => (Math.round(x * 100) / 100).toString();
+const SL_START = {squat:1,deadlift:1.25,bench:.8,ohp:.5,row:.6,rdl:.9,hipthrust:1,legpress:1.5,pulldown:.6,seatedrow:.6,curl:.25,pushdown:.3,latraise:.08,dbbench:.3,incdb:.27,dbohp:.2,dbrow:.3,hammer:.12,legcurl:.35,legext:.45,skull:.2,calf:1,lunge:.2,bss:.2,facepull:.2,ohext:.2,goblet:.25,dbrdl:.3,dbfloor:.28};
+function slSessions(id){
+  const pid = progId() || "own", now = Date.now();
+  const h = (store.get("ks_hist", []) || []).filter(e => e.id === id && e.w > 0 && e.r > 0 && !(e.p === pid && e.wk === state.week && e.d === state.day && now - e.t < 12*36e5)).sort((a,b) => a.t - b.t), out = [];
+  h.forEach(e => { const l = out[out.length-1]; if (l && e.t - l.t1 < 6*36e5){ l.sets.push(e); l.t1 = e.t; } else out.push({t0:e.t, t1:e.t, sets:[e]}); });
+  return out;
+}
+function slRir(tag, wk){
+  const lv = PROFILE.level; let r = lv === "a" ? 1 : 2;
+  if (lv === "b") r = 3;
+  if (tag === "F" || tag === "H" || tag === "HS") r = 0;
+  else if (tag === "T" || tag === "W") r = 1;
+  else if (tag === "P5" || tag === "L" || tag === "M") r = 2;
+  if (youth()) r = Math.max(r, 2);
+  if (wk === 5) r = 4;
+  return r;
+}
+/* returns {ws:[weight per set], why, why2, kind, tgt:"6 to 8"} or {ws:null, hint} */
+function smartLoad(r, wk, saved){
+  const ex = r.ex; if (ex.cardio) return null;
+  const st = slStep(ex), [lo, hi] = slRange(r.reps), tag = r.tag || "", n = r.sets, rir = slRir(tag, wk), ses = slSessions(ex.id);
+  const bw = /^Bodyweight$|Pull-up|Dip bars/.test(ex.eq);
+  let W0, kind, lastW = 0, last = null;
+  if (ses.length){
+    last = ses[ses.length-1]; lastW = Math.max.apply(null, last.sets.map(e => e.w));
+    if (bw && !lastW) return null;
+    const use = ses.slice(-3).reverse(), wt = [.6,.25,.15];
+    let num = 0, den = 0; use.forEach((s,i) => { num += wt[i] * Math.max.apply(null, s.sets.map(e => slE1(e.w, e.r))); den += wt[i]; });
+    let e1 = num / den; const gap = (Date.now() - last.t1) / 864e5; if (gap > 21) e1 *= 0.95;
+    const R = (tag === "T" || tag === "W") ? lo : hi;
+    W0 = slW(e1, R, rir);
+    const ws = last.sets.filter(e => e.w >= lastW * 0.95), allHit = ws.length && ws.every(e => e.r >= hi), avgR = ws.reduce((a,e) => a + e.r, 0) / (ws.length || 1);
+    if (wk === 5){ W0 = Math.min(W0, lastW * 0.9); kind = "deload"; }
+    else {
+      W0 = Math.max(lastW * 0.9, Math.min(W0, lastW * 1.06));
+      if (allHit && W0 <= lastW) W0 = lastW + st;
+      if (avgR < lo - 1 && W0 > lastW * 0.95) W0 = lastW * 0.95;
+      kind = W0 > lastW + st / 2 ? "up" : W0 < lastW - st / 2 ? "down" : "hold";
+    }
+    W0 = slRound(W0, st);
+  } else {
+    const k = SL_START[ex.id]; if (!k || bw) return {hint:true};
+    let f = PROFILE.level === "b" ? .6 : PROFILE.level === "a" ? 1.25 : 1;
+    if (PROFILE.sex === "f") f *= .65; if (PROFILE.age < 18) f *= .8; if (PROFILE.age > 50) f *= .85;
+    W0 = slRound(k * PROFILE.w * f * 0.85, st); kind = "start"; if (W0 <= 0) return {hint:true};
+  }
+  const base = [];
+  for (let s = 0; s < n; s++){
+    let w = W0;
+    if (tag === "T" && s > 0) w = slRound(W0 * .92, st);
+    else if (tag === "W" && s > 0) w = slRound(W0 * .9, st);
+    else if (tag === "M"){ const P = wk >= 4 ? [.4,.5,.6] : [[.65,.75,.85],[.7,.8,.9],[.75,.85,.95]][wk-1]; const tm = (ses.length ? W0 * (1 + (hi + rir) / 30) * 0.9 : W0 * 1.25); w = slRound(tm * (P[Math.min(s,2)] * (s > 2 ? .8 : 1)), st); }
+    base.push(w);
+  }
+  /* adapt to what was just done in this workout */
+  const ws = base.slice();
+  for (let s = 1; s < n; s++){
+    const p = saved && saved[s-1], pw = p && p.d ? parseFloat(p.w) : 0, pr = p && p.d ? parseFloat(p.r) : 0;
+    if (!pw || !pr) continue;
+    if (tag === "T" || tag === "W"){ if (s === 1) for (let j = 1; j < n; j++) ws[j] = slRound(pw * (tag === "T" ? .92 : .9), st); continue; }
+    if (tag === "M" || tag === "P5" || tag === "L") continue;
+    ws[s] = pr < lo ? slRound(pw * .95, st) : pr >= hi + 2 ? slRound(pw + st, st) : pw;
+  }
+  return {ws, kind, lastW, last, lo, hi, rir, tgt:r.reps, tag, st, lastTxt: last ? last.sets.map(e => slFmt(e.w) + "x" + e.r).join(", ") : ""};
+}
+function slLine(o, r){
+  if (!o) return "";
+  if (o.hint) return `<div class="sugg"><b>${A("Load: ","الحمل: ")}</b>${A("Pick a weight you can lift for the full rep range with about 2 reps left, then log it. The app learns from your first session.","اختر وزناً تنجز به كل التكرارات ويتبقى لك نحو تكرارين، ثم سجّله. يتعلم التطبيق من أول جلسة.")}</div>`;
+  const first = o.ws[0], top = Math.max.apply(null, o.ws), same = o.ws.every(x => x === first);
+  const wtxt = same ? `<b dir="ltr">${slFmt(first)} ${A("kg","كغم")}</b>` : `<b dir="ltr">${o.ws.map(slFmt).join(" / ")} ${A("kg","كغم")}</b>`;
+  const why = {
+    start: A("Starter estimate from your body weight and level. Start light and log it.","تقدير بدائي من وزنك ومستواك. ابدأ خفيفاً وسجّل."),
+    up: A("Last time you handled it well ("+o.lastTxt+"). Go up.","كان أداؤك جيداً في المرة السابقة ("+o.lastTxt+"). ارفع الوزن."),
+    hold: A("Same load as last time ("+o.lastTxt+"). Chase more reps before adding weight.","نفس الحمل السابق ("+o.lastTxt+"). حاول زيادة التكرارات قبل رفع الوزن."),
+    down: A("Last time was too hard ("+o.lastTxt+"). A little lighter to hit your reps clean.","كانت المرة السابقة شاقة ("+o.lastTxt+"). أخف قليلاً لتنجز تكراراتك بنظافة."),
+    deload: A("Easy week: lighter to recover ("+o.lastTxt+").","أسبوع خفيف: وزن أقل للتعافي ("+o.lastTxt+").")
+  }[o.kind];
+  const tg = o.tag === "T" ? A(" Top set first, then back-off sets about 8% lighter."," المجموعة الثقيلة أولاً ثم مجموعات تخفيف أخف بنحو 8%.") : o.tag === "W" ? A(" Heavy top set first, then lighter."," مجموعة ثقيلة أولاً ثم أخف.") : o.tag === "M" ? A(" Percent of your training max by week."," نسب من أقصى وزن تدريب حسب الأسبوع.") : "";
+  return `<div class="sugg"><div>${A("Suggested load: ","الحمل المقترح: ")}${wtxt} × <span dir="ltr">${esc(NT(o.tgt))}</span> <span class="pill t2">${A("reps in reserve ","تكرارات احتياطية ")}${o.rir}</span></div><div class="mini">${esc(why)}${esc(tg)}</div><button class="slUse">${A("Fill the weights","املأ الأوزان")}</button></div>`;
+}
+function slApply(card){
+  const m = SL[card.dataset.k]; if (!m) return;
+  const o = smartLoad(m.r, m.wk, store.get(card.dataset.k, {}));
+  const box = $(".sugg", card); if (box) box.outerHTML = slLine(o, m.r);
+  if (o && o.ws) $$(".setrow", card).forEach((row, s) => { const i = $("input[data-f=w]", row); if (i && o.ws[s] != null) i.placeholder = slFmt(o.ws[s]); });
+  const b = $(".slUse", card); if (b) b.onclick = () => slFill(card);
+}
+function slFill(card){
+  const m = SL[card.dataset.k], o = smartLoad(m.r, m.wk, store.get(card.dataset.k, {}));
+  if (!o || !o.ws) return;
+  $$(".setrow", card).forEach((row, s) => { const i = $("input[data-f=w]", row); if (i && !i.value && o.ws[s] != null){ i.value = slFmt(o.ws[s]); saveSet(card.dataset.k, i); } });
+}
+/* prediction accuracy for the Lab */
+function slAccuracy(){
+  const h = (store.get("ks_hist", []) || []).filter(e => e.sg > 0 && e.w > 0 && e.r > 0);
+  const f = h.filter(e => Math.abs(e.w - e.sg) / e.sg <= 0.06);
+  if (f.length < 5) return null;
+  const ok = f.filter(e => e.r >= e.lo - 0 && e.r <= e.hi + 3).length;
+  return {n:h.length, f:f.length, pct:Math.round(ok / f.length * 100)};
+}
+function slCard(){
+  const a = slAccuracy();
+  return `<div class="card"><h3>${A("Smart Load: how good are the suggestions","الحمل الذكي: مدى دقة الاقتراحات")}</h3>${a ? `<p>${A("You followed the suggested weight on "+a.f+" of "+a.n+" sets. On "+a.pct+"% of those you landed inside the target reps. Higher is better.","اتبعت الوزن المقترح في "+a.f+" من "+a.n+" مجموعة. في "+a.pct+"% منها وصلت إلى التكرارات المستهدفة. كلما ارتفع الرقم كان أفضل.")}</p>` : `<p class="mini">${A("Not enough data yet. Use the suggested weights for a few sessions and this shows how accurate they are for you.","لا توجد بيانات كافية. استخدم الأوزان المقترحة لبضع جلسات وسيظهر هنا مدى دقتها لك.")}</p>`}</div>`;
 }
 
 </script>
@@ -1916,7 +2034,7 @@ function progRowSets(r, week){
 function dayExercises(day, week){
   const p = PROFILE;
   if (day.prog){
-    const out = day.rows.map((r, i) => ({ex:EX[r.id], main:i === 0 && EX[r.id].tp === "c", sets:progRowSets(r, week), reps:Array.isArray(r.reps) ? r.reps[week-1] : r.reps, rest:r.rest, tech:techFor(r.tag, week)}));
+    const out = day.rows.map((r, i) => ({ex:EX[r.id], main:i === 0 && EX[r.id].tp === "c", sets:progRowSets(r, week), reps:Array.isArray(r.reps) ? r.reps[week-1] : r.reps, rest:r.rest, tag:r.tag, tech:techFor(r.tag, week)}));
     if (p.goal === "fatloss") out.push({ex:EX.cardioz2, main:false, sets:1, reps:"30 to 40 min", rest:"-", cardioNote:"After lifting, or on a separate day"});
     return out;
   }
@@ -2167,9 +2285,11 @@ function renderTrain(){
   $("#dayChips").onclick = e => { const b = e.target.closest("button"); if (b){ state.day = +b.dataset.d; renderTrain(); } };
   $$(".exCard").forEach(c => {
     $(".mv", c).onclick = () => openMove(c.dataset.id);
+    { const ub = $(".slUse", c); if (ub) ub.onclick = () => slFill(c); }
     $$("input", c).forEach(inp => inp.onchange = () => {
       saveSet(c.dataset.k, inp);
       if (inp.dataset.f === "d"){ if (inp.checked) startRest(c, +inp.dataset.s); else stopRest(); }
+      try { slApply(c); } catch(e){}
     });
   });
 }
@@ -2220,9 +2340,10 @@ function startRest(card, s){
 function logKey(wk, d, id){ const pid = progId(); return `ks_log_${pid ? pid+"_" : ""}${wk}_${d}_${id}`; }
 function exCard(r, i, wk){
   const ex = r.ex, k = logKey(wk, state.day, ex.id), saved = store.get(k, {});
+  SL[k] = {r, wk}; let slo = null; try { slo = smartLoad(r, wk, saved); } catch(e){}
   const sets = Array.from({length:r.sets}, (_,s) => {
-    const v = saved[s] || {};
-    return `<div class="setrow"><span>#${s+1}</span><input id="${k}_w${s}" data-s="${s}" data-f="w" type="number" inputmode="decimal" placeholder="${A("kg","كغم")}" value="${v.w ?? ""}" aria-label="Set ${s+1} weight"><input id="${k}_r${s}" data-s="${s}" data-f="r" type="number" inputmode="numeric" placeholder="${A("reps","تكرار")}" value="${v.r ?? ""}" aria-label="Set ${s+1} reps"><input id="${k}_d${s}" data-s="${s}" data-f="d" type="checkbox" ${v.d?"checked":""} aria-label="Set ${s+1} done"><span class="rt" aria-live="polite"></span></div>`;
+    const v = saved[s] || {}; const sph = slo && slo.ws && slo.ws[s] != null ? slFmt(slo.ws[s]) : A("kg","كغم");
+    return `<div class="setrow"><span>#${s+1}</span><input id="${k}_w${s}" data-s="${s}" data-f="w" type="number" inputmode="decimal" placeholder="${sph}" value="${v.w ?? ""}" aria-label="Set ${s+1} weight"><input id="${k}_r${s}" data-s="${s}" data-f="r" type="number" inputmode="numeric" placeholder="${A("reps","تكرار")}" value="${v.r ?? ""}" aria-label="Set ${s+1} reps"><input id="${k}_d${s}" data-s="${s}" data-f="d" type="checkbox" ${v.d?"checked":""} aria-label="Set ${s+1} done"><span class="rt" aria-live="polite"></span></div>`;
   }).join("");
   return `<div class="card exCard" data-id="${ex.id}" data-k="${k}" data-rest="${restSec(r.rest)}">
     <div class="ex"><div><div class="row" style="flex-wrap:nowrap"><span class="num">${i+1}</span><h3>${esc(ex.n)}</h3></div>
@@ -2230,6 +2351,7 @@ function exCard(r, i, wk){
       <div class="big" dir="ltr">${ex.cardio ? "" : r.sets+" x "}${NT(r.reps)}</div></div>
     <p class="mini" style="margin-top:6px">${ex.cardio ? esc(r.cardioNote ? A(r.cardioNote,"بعد الرفع أو في يوم منفصل") : "") : `${A("Rest ","راحة ")}${NT(r.rest)} · ${A("lower in 3 seconds","النزول خلال 3 ثوانٍ")} · ${r.main && ex.tp==="c" ? A("main lift","الرفعة الرئيسية") : ex.tp==="c" ? A("compound","مركب") : A("isolation","عزل")}`}</p>
     ${r.tech ? `<p class="mini tech"><span class="pill t1">${esc(r.tech.label)}</span> ${esc(r.tech.text)}</p>` : ""}
+    ${ex.cardio ? "" : slLine(slo, r)}
     <div class="row" style="margin-top:10px"><button class="mv">${A("Movement guide","دليل الحركة")}</button></div>
     ${ex.cardio ? "" : `<div class="sets open"><div class="setcap">${A("Tick a set when you finish it. The rest counter starts, and counts up the next set.","علّم المجموعة عند إنهائها. يبدأ عداد الراحة ثم يعدّ المجموعة التالية.")}</div>${sets}</div>`}</div>`;
 }
@@ -2246,7 +2368,8 @@ function histRecord(k, inp, s){
     const card = inp.closest(".exCard"), h = store.get("ks_hist", []), p = progId() || "own", id = card.dataset.id;
     if (!inp.checked){ for (let i = h.length - 1; i >= 0; i--){ const e = h[i]; if (e.p === p && e.wk === state.week && e.d === state.day && e.id === id && e.s === s){ h.splice(i, 1); break; } } store.set("ks_hist", h); return; }
     const w = parseFloat((document.getElementById(`${k}_w${s}`) || {}).value) || 0, r = parseFloat((document.getElementById(`${k}_r${s}`) || {}).value) || 0;
-    h.push({t:Date.now(), p, wk:state.week, d:state.day, id, s, w, r, pw:PLAN.weekdays.length});
+    const sg = parseFloat((document.getElementById(`${k}_w${s}`) || {}).placeholder) || 0, m = SL[k], rg = m ? slRange(m.r.reps) : [0,0];
+    h.push({t:Date.now(), p, wk:state.week, d:state.day, id, s, w, r, pw:PLAN.weekdays.length, sg, lo:rg[0], hi:rg[1]});
     store.set("ks_hist", h.slice(-4000));
   } catch(e){}
 }
