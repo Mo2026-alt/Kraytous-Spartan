@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kraytous Spartan</title>
-<meta name="ks-build" content="1798558886">
+<meta name="ks-build" content="1798559158">
 <script>
 /* Live update check (only inside the installed app shell): newest version is fetched from GitHub and used at the next open. */
 window.addEventListener('load', function(){ if (!window.__ksShell) return; setTimeout(function(){
@@ -121,6 +121,7 @@ nav button.on{color:var(--gold);background:linear-gradient(180deg,rgba(155,31,31
 #modal.open{display:block}
 #modal .sheet{max-width:640px;margin:0 auto;padding:12px 16px 40px}
 #modal .top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+.photo{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--bronze);margin-bottom:10px;aspect-ratio:560/373;background:#111}.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.photo img.b{animation:phx 2.8s ease-in-out infinite alternate}.photo span{position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.6);color:#f3d27a;font-size:11px;padding:3px 8px;border-radius:8px}@keyframes phx{0%,30%{opacity:0}70%,100%{opacity:1}}@media (prefers-reduced-motion:reduce){.photo img.b{animation:none}}
 .stage{background:#fff;border:1px solid var(--bronze);border-radius:14px;padding:0;position:relative;overflow:hidden}
 .stage svg{width:100%;height:auto;max-height:46vh;display:block}
 .phase{min-height:3.2em;margin:8px 2px}
@@ -2877,7 +2878,7 @@ function openMove(id){
   const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   m.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(ex.n)}">
     <div class="top"><div><h2 style="margin:0">${esc(ex.n)}</h2><div class="mini">${esc(M(ex.m))}${ex.m2?" + "+esc(M(ex.m2)):""} · ${esc(ex.eq)}</div></div><button id="mclose" aria-label="Close">${A("Close","إغلاق")}</button></div>
-    ${anim ? `<div class="stage" id="stage"></div><div class="phase" id="phase" aria-live="polite"></div>
+    ${anim ? `<div class="photo"><img src="img/${ex.id}_0.jpg" alt="" onerror="this.parentNode.remove()"><img class="b" src="img/${ex.id}_1.jpg" alt="" onerror="this.parentNode.remove()"><span>${A("Real photos: start and finish","صور حقيقية: البداية والنهاية")}</span></div><div class="stage" id="stage"></div><div class="phase" id="phase" aria-live="polite"></div>
       <div class="thumbs"><div><div class="tstage" id="thS"></div><b>${A("Start","البداية")}</b></div><div><div class="tstage" id="thE"></div><b>${A("Peak","الذروة")}</b></div></div>
       <div class="scroll" id="phaseChips"></div>
       <div class="row" style="margin-bottom:12px"><button id="pp">${reduce?A("Play","تشغيل"):A("Pause","إيقاف")}</button><label class="sr" for="spd">${A("Speed","السرعة")}</label><select id="spd" style="max-width:150px"><option value="0.5">${A("Slow","بطيء")}</option><option value="1" selected>${A("Normal","عادي")}</option><option value="1.6">${A("Fast","سريع")}</option></select></div>`
