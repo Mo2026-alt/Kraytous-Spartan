@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kraytous Spartan</title>
-<meta name="ks-build" content="1798559913">
+<meta name="ks-build" content="1798561419">
 <script>
 /* Live update check (only inside the installed app shell): newest version is fetched from GitHub and used at the next open. */
 window.addEventListener('load', function(){ if (!window.__ksShell) return; setTimeout(function(){
@@ -1484,7 +1484,7 @@ Object.assign(TECH, {
  K:T3("Kuba method: lower in 3 s, pause 1 to 2 s in the stretch, then lift hard. Few sets, all of them hard.","طريقة كوبا: انزل خلال 3 ثوانٍ، توقف ثانية إلى ثانيتين في وضعية التمدد ثم ارفع بقوة. مجموعات قليلة وكلها صعبة."),
  P5:T3("5 x 5: same weight on all 5 sets. When all 25 reps are clean, add 2.5 kg next session.","5×5: نفس الوزن في المجموعات الخمس. عندما تكتمل 25 تكراراً نظيفاً أضف 2.5 كغم في الحصة القادمة."),
  P:T3("Add the smallest jump every week, even 1 kg. Milo carried the calf daily: a little more, always.","أضف أصغر قفزة كل أسبوع حتى لو 1 كغم. ميلو حمل العجل يومياً: القليل الإضافي دائماً."),
- T:T3("Levrone style: work up to one heavy top set of 4 to 6 reps, then back-off sets of 6 to 8. Train by feel: if the day is not there, do not force a max.","أسلوب ليفرون: تدرج حتى مجموعة علوية ثقيلة من 4 إلى 6 تكرارات ثم مجموعات تخفيف من 6 إلى 8. تدرّب حسب إحساسك: إن لم يكن اليوم مناسباً فلا تُجبر نفسك على الحد الأقصى."),
+ T:T3("Levrone style: your first lift of the day is heavy, 4 sets of 6 to 8 reps, strict form. Train by feel: if the day is not there, do not force a max.","أسلوب ليفرون: أول رفعة في اليوم ثقيلة، 4 مجموعات من 6 إلى 8 تكرارات بأداء صارم. تدرّب حسب إحساسك: إن لم يكن اليوم مناسباً فلا تُجبر نفسك على الحد الأقصى."),
  W:T3("Max effort: work up to a hard set of 1 to 3 reps with perfect form, then back off with lighter sets. Never miss reps ugly.","أقصى جهد: تدرج حتى مجموعة صعبة من 1 إلى 3 تكرارات بأداء مثالي ثم خفف الأحمال. لا تُسقط التكرارات بشكل سيئ."),
  WD:T3("Dynamic effort: light bar (about 50 to 60%), move it as fast as you can, 60 s rest, perfect form.","جهد ديناميكي: وزن خفيف (نحو 50 إلى 60%) وحركه بأسرع ما تستطيع، راحة 60 ثانية، أداء مثالي.")
 });
@@ -1642,6 +1642,232 @@ const mkProg = o => PROGRAMS.push(o);
     }
   }); });
 })();
+/* ===== Coach accuracy pass (Dec 2026): documented routines, extra exercises, source labels ===== */
+(function(){
+/* ---------- 1. extra exercises (photos: img/<id>_0.jpg, _1.jpg) ---------- */
+const E = (n,m,m2,tp,eq,start,steps,cues,err,yt) => ({n,m,m2,tp,pat:null,eq,start,steps,cues,err,yt});
+Object.assign(EX, {
+shrug:E("Barbell shrug","Back","Shoulders","i","Barbell","Stand holding the bar at thigh level, arms straight, shoulders relaxed.",["Lift the shoulders straight up toward the ears.","Squeeze at the top for one second.","Lower slowly to a full stretch.","Keep the arms straight, no rolling."],["Shoulders to ears","Pause at the top"],["Rolling the shoulders","Bending the elbows"],"barbell shrug form"),
+incbar:E("Incline barbell bench press","Chest","Shoulders","c","Barbell + incline bench","Bench at 30 to 45 degrees, shoulder blades pinched, grip a little wider than shoulders.",["Unrack and hold the bar over the upper chest.","Lower to the upper chest with the elbows about 45 to 70 degrees from the body.","Touch lightly, no bounce.","Press back up until the elbows lock."],["Chest up","Elbows under the bar"],["Bouncing off the chest","Flaring the elbows wide"],"incline barbell bench press form"),
+pecdeck:E("Pec deck fly","Chest",null,"i","Pec deck machine","Sit with the back flat on the pad, elbows slightly bent, handles at chest height.",["Bring the handles together in front of the chest.","Squeeze the chest for one second.","Open slowly until you feel a deep stretch.","Keep the shoulders down."],["Hug a big tree","Slow on the way back"],["Shrugging the shoulders","Letting the weight stack crash"],"pec deck fly form"),
+crossover:E("Cable crossover","Chest",null,"i","Cable station","Stand between two high pulleys, one foot forward, slight lean, arms open with soft elbows.",["Pull the handles down and together in an arc.","Cross the hands slightly and squeeze the chest.","Return slowly to a deep stretch.","Keep the elbow angle the same."],["Hands to the belt","Chest proud"],["Turning it into a press","Swinging the body"],"cable crossover form"),
+machpress:E("Machine chest press","Chest","Triceps","c","Chest press machine","Adjust the seat so the handles sit at mid-chest. Back flat on the pad.",["Press the handles forward until the arms are nearly straight.","Squeeze the chest.","Return slowly until you feel a stretch.","Keep the shoulder blades back."],["Push through the chest","Controlled return"],["Seat too high or low","Locking out hard"],"machine chest press form"),
+tbar:E("T-bar row","Back","Biceps","c","T-bar or landmine","Straddle the bar, hinge to about 45 degrees, flat back, grip the handle.",["Brace and keep the hinge.","Pull the handle toward the lower chest, elbows past the body.","Squeeze the shoulder blades one second.","Lower to full stretch."],["Elbows to the back pocket","Chest stays still"],["Standing up to heave","Rounding the lower back"],"t bar row form"),
+hack:E("Hack squat","Quads","Glutes","c","Hack squat machine","Shoulders under the pads, feet shoulder width on the platform, back flat on the pad.",["Release the safety and lower with control.","Go as deep as you can with heels flat.","Drive the whole foot through the platform.","Stop just short of locking the knees."],["Knees track over toes","Heels down"],["Heels lifting","Bouncing at the bottom"],"hack squat form"),
+upright:E("Upright row","Shoulders","Back","c","Barbell or EZ bar","Hold the bar with a grip about shoulder width, arms straight, bar at the thighs.",["Pull the bar up along the body, elbows leading.","Stop at about chest height.","Lower slowly.","Keep the bar close."],["Elbows lead","Bar close to the body"],["Pulling too high with painful shoulders","Swinging"],"upright row form"),
+preacher:E("Preacher curl","Biceps",null,"i","EZ bar + preacher bench","Armpits over the top of the pad, arms resting on it, grip the bar underhand.",["Curl the bar up without lifting the elbows.","Squeeze at the top.","Lower slowly to nearly straight.","Do not bounce at the bottom."],["Elbows glued to the pad","Slow lowering"],["Bouncing at the bottom","Lifting the shoulders"],"preacher curl form"),
+cgbench:E("Close-grip bench press","Triceps","Chest","c","Barbell + bench","Lie as for bench press with a grip about shoulder width.",["Lower the bar to the lower chest, elbows close.","Touch lightly.","Press up and lock the elbows.","Keep the wrists straight."],["Elbows tucked","Wrists stacked"],["Grip too narrow","Flaring the elbows"],"close grip bench press form"),
+seatedcalf:E("Seated calf raise","Calves",null,"i","Seated calf machine","Knees under the pad, balls of the feet on the platform.",["Lower the heels for a deep stretch.","Rise up as high as possible.","Pause one second at the top.","Lower slowly."],["Full stretch","Pause at the top"],["Short bouncy reps","Not stretching fully"],"seated calf raise form"),
+cablecrunch:E("Cable crunch","Core",null,"i","Cable + rope","Kneel under a high pulley holding the rope beside the head.",["Curl the ribs toward the pelvis.","Exhale and squeeze the abs.","Return slowly without sitting back on the heels.","Keep the hips still."],["Round the spine","Abs do the work"],["Pulling with the arms","Sitting back on the heels"],"cable crunch form"),
+crunch:E("Crunch","Core",null,"i","Floor or machine","Lie on your back with knees bent, hands by the head.",["Curl the shoulders off the floor.","Squeeze the abs at the top.","Lower slowly.","Do not pull on the neck."],["Ribs to pelvis","Slow"],["Pulling the neck","Using momentum"],"crunch form"),
+revcrunch:E("Reverse crunch","Core",null,"i","Floor or bench","Lie on your back, knees bent at 90 degrees, hands at your sides.",["Curl the hips off the floor toward the chest.","Pause at the top.","Lower slowly without swinging.","Keep the lower back controlled."],["Hips up, not legs swinging","Slow lowering"],["Swinging the legs","Dropping fast"],"reverse crunch form"),
+pullover:E("Dumbbell pullover","Back","Chest","i","One dumbbell + bench","Lie across or along the bench holding one dumbbell over the chest with both hands.",["Lower the dumbbell back behind the head with slightly bent elbows.","Feel the stretch in the lats and chest.","Pull it back over the chest.","Keep the ribs down."],["Wide stretch","Lats pull the weight"],["Bending the elbows too much","Arching the back"],"dumbbell pullover form"),
+dbfly:E("Dumbbell fly","Chest",null,"i","Dumbbells + bench","Lie back holding the dumbbells over the chest, palms facing each other, soft elbows.",["Open the arms wide in an arc.","Lower until you feel a chest stretch.","Bring the dumbbells back together.","Keep the elbow bend fixed."],["Hug a barrel","Stretch then squeeze"],["Going too heavy","Turning it into a press"],"dumbbell fly form"),
+reardelt:E("Rear-delt fly","Shoulders","Back","i","Dumbbells or cable","Hinge forward with a flat back, arms hanging below the shoulders.",["Raise the arms out to the sides.","Lead with the elbows.","Squeeze the rear shoulders.","Lower slowly."],["Pinkies up","Elbows lead"],["Swinging","Shrugging the traps"],"rear delt fly form"),
+backext:E("Back extension","Back","Glutes","i","Hyperextension bench","Hips on the pad, ankles locked, body in a straight line.",["Lower the torso with a flat back.","Raise until the body is in a straight line.","Squeeze the glutes at the top.","Do not over-arch."],["Straight line at the top","Glutes squeeze"],["Over-arching the back","Using momentum"],"back extension form"),
+powerclean:E("Power clean","Back","Glutes","c","Barbell + platform","Bar over the mid-foot, hinge down, flat back, grip just outside the knees. Learn this with a coach.",["Pull the bar off the floor keeping it close.","Extend hips and knees explosively and shrug.","Pull under the bar and catch it on the shoulders.","Stand tall, then lower with control."],["Jump and shrug","Elbows fast around the bar"],["Curling the bar with the arms","Rounding the back"],"power clean form"),
+chinup:E("Chin-up","Back","Biceps","c","Pull-up bar","Hang with an underhand shoulder-width grip, shoulders active.",["Pull the chest toward the bar.","Chin over the bar.","Lower slowly to a full hang.","Do not kick."],["Elbows to the ribs","Full hang"],["Half reps","Kipping"],"chin up form"),
+wrist:E("Wrist curl","Biceps",null,"i","Barbell or dumbbell","Forearms on the thighs or a bench, palms up, wrists over the edge.",["Lower the weight by opening the hands.","Curl the wrists up as high as possible.","Pause.","Lower slowly."],["Forearms still","Full range"],["Using the whole arm","Too heavy"],"wrist curl form"),
+frontsq:E("Front squat","Quads","Glutes","c","Barbell + rack","Bar rests on the front shoulders, elbows high, feet shoulder width.",["Brace and keep the elbows up.","Sit straight down between the hips.","Reach thigh parallel or lower.","Drive up keeping the chest tall."],["Elbows high","Chest tall"],["Elbows dropping","Heels lifting"],"front squat form"),
+strarm:E("Straight-arm pulldown","Back",null,"i","Cable + bar","Stand facing a high pulley, arms straight, slight hip hinge.",["Pull the bar down in an arc to the thighs.","Squeeze the lats.","Return slowly up to a full stretch.","Keep the elbows nearly straight."],["Sweep the bar down","Lats, not arms"],["Bending the elbows","Using the body"],"straight arm pulldown form")
+});
+Object.keys(EX).forEach(k => EX[k].id = k);
+const A = {
+shrug:["شراغز بالبار","بار","قف ممسكاً البار عند الفخذين والذراعان مستقيمتان والكتفان مرتخيان.",["ارفع الكتفين للأعلى نحو الأذنين.","اضغط في الأعلى ثانية.","انزل ببطء لتمدد كامل.","أبقِ الذراعين مستقيمتين بلا دوران."],["الكتف نحو الأذن","توقف في الأعلى"],["تدوير الكتفين","ثني المرفقين"]],
+incbar:["بنش مائل بالبار","بار + بنش مائل","البنش بزاوية 30 إلى 45 درجة والكتفان للخلف والقبضة أوسع قليلاً من الكتفين.",["أنزل البار نحو أعلى الصدر والمرفقان بزاوية 45 إلى 70 درجة.","المس الصدر برفق دون ارتداد.","ادفع للأعلى حتى قفل المرفقين.","أبقِ الصدر مرفوعاً."],["صدر مرفوع","المرفقان تحت البار"],["ارتداد البار عن الصدر","فتح المرفقين كثيراً"]],
+pecdeck:["فتح صدر بالماكينة","جهاز بيك دك","اجلس والظهر ملتصق بالمسند والمرفقان مثنيان قليلاً والمقبضان عند الصدر.",["قرّب المقبضين أمام الصدر.","اعصر الصدر ثانية.","افتح ببطء حتى تشعر بتمدد عميق.","أبقِ الكتفين للأسفل."],["احضن شجرة كبيرة","ارجع ببطء"],["رفع الكتفين","ترك الأثقال تسقط"]],
+crossover:["كروس أوفر بالكابل","جهاز كابل","قف بين بكرتين عاليتين وقدم للأمام وميل خفيف والذراعان مفتوحتان.",["اسحب المقبضين للأسفل وللداخل في قوس.","اعصر الصدر مع تقاطع اليدين قليلاً.","ارجع ببطء لتمدد عميق.","ثبّت زاوية المرفقين."],["اليدان نحو الحزام","صدر مرفوع"],["تحويله إلى ضغط","هز الجسم"]],
+machpress:["ضغط صدر بالماكينة","جهاز ضغط الصدر","اضبط المقعد ليكون المقبضان عند منتصف الصدر والظهر ملتصق.",["ادفع المقبضين للأمام حتى تقارب استقامة الذراعين.","اعصر الصدر.","ارجع ببطء حتى تشعر بالتمدد.","أبقِ لوحي الكتف للخلف."],["ادفع بالصدر","رجوع متحكم"],["ضبط المقعد خطأ","قفل المرفقين بعنف"]],
+tbar:["تي بار روينج","تي بار أو لاندماين","قف فوق البار وانحنِ نحو 45 درجة بظهر مستقيم وأمسك المقبض.",["شدّ جسمك وثبّت وضع الانحناء.","اسحب المقبض نحو أسفل الصدر والمرفقان للخلف.","اعصر لوحي الكتف ثانية.","انزل لتمدد كامل."],["المرفقان للجيب الخلفي","الصدر ثابت"],["الوقوف لرفع الوزن","تقوس أسفل الظهر"]],
+hack:["هاك سكوات","جهاز هاك سكوات","الكتفان تحت المسندين والقدمان بعرض الكتفين والظهر ملتصق.",["حرر الأمان وانزل بتحكم.","انزل بأعمق ما تستطيع والكعبان ثابتان.","ادفع بكامل القدم عبر المنصة.","توقف قبل قفل الركبتين."],["الركبتان مع الأصابع","الكعبان للأسفل"],["رفع الكعبين","الارتداد في الأسفل"]],
+upright:["سحب عمودي للكتف","بار أو EZ","أمسك البار بقبضة بعرض الكتفين والذراعان مستقيمتان والبار عند الفخذين.",["اسحب البار للأعلى بمحاذاة الجسم والمرفقان يقودان.","توقف عند مستوى الصدر.","انزل ببطء.","أبقِ البار قريباً."],["المرفقان يقودان","البار قريب"],["السحب عالياً مع ألم الكتف","التأرجح"]],
+preacher:["بايسبس بالمسند","بار EZ + مسند بريتشر","الإبطان فوق المسند والذراعان عليه وقبضة سفلية.",["اثنِ البار للأعلى دون رفع المرفقين.","اعصر في الأعلى.","انزل ببطء حتى شبه الاستقامة.","لا ترتد في الأسفل."],["المرفقان ملتصقان بالمسند","نزول بطيء"],["الارتداد في الأسفل","رفع الكتفين"]],
+cgbench:["بنش بقبضة ضيقة","بار + بنش","استلقِ كما في البنش بقبضة بعرض الكتفين.",["أنزل البار لأسفل الصدر والمرفقان قريبان.","المس برفق.","ادفع للأعلى وافرد المرفقين.","أبقِ المعصمين مستقيمين."],["المرفقان قريبان","المعصمان فوق البار"],["قبضة ضيقة جداً","فتح المرفقين"]],
+seatedcalf:["سمانة جالس","جهاز سمانة جالس","الركبتان تحت المسند وكرة القدم على المنصة.",["أنزل الكعبين لتمدد عميق.","ارتفع بأعلى ما تستطيع.","توقف ثانية في الأعلى.","انزل ببطء."],["تمدد كامل","توقف في الأعلى"],["تكرارات قصيرة مرتدة","عدم التمدد الكامل"]],
+cablecrunch:["كرنش بالكابل","كابل + حبل","اركع تحت بكرة عالية ماسكاً الحبل بجانب الرأس.",["قوّس الأضلاع نحو الحوض.","ازفر واعصر البطن.","ارجع ببطء دون الجلوس على الكعبين.","ثبّت الورك."],["قوس العمود","البطن تعمل"],["السحب بالذراعين","الجلوس على الكعبين"]],
+crunch:["كرنش","أرضي أو جهاز","استلقِ على الظهر والركبتان مثنيتان واليدان بجانب الرأس.",["ارفع الكتفين عن الأرض.","اعصر البطن في الأعلى.","انزل ببطء.","لا تسحب الرقبة."],["الأضلاع نحو الحوض","ببطء"],["سحب الرقبة","استخدام الزخم"]],
+revcrunch:["كرنش عكسي","أرضي أو بنش","استلقِ على الظهر والركبتان 90 درجة واليدان بجانبك.",["ارفع الورك عن الأرض نحو الصدر.","توقف في الأعلى.","انزل ببطء بلا تأرجح.","تحكم في أسفل الظهر."],["الورك للأعلى لا الساقان","نزول بطيء"],["تأرجح الساقين","النزول السريع"]],
+pullover:["بول أوفر بالدمبل","دمبل + بنش","استلقِ على البنش ممسكاً دمبلاً فوق الصدر بكلتا اليدين.",["أنزل الدمبل خلف الرأس بمرفقين مثنيين قليلاً.","اشعر بتمدد الظهر والصدر.","أعده فوق الصدر.","أبقِ الأضلاع للأسفل."],["تمدد واسع","الظهر يسحب الوزن"],["ثني المرفقين كثيراً","تقويس الظهر"]],
+dbfly:["فتح صدر بالدمبل","دمبل + بنش","استلقِ ممسكاً الدمبلين فوق الصدر وراحتاك متقابلتان والمرفقان مثنيان قليلاً.",["افتح الذراعين في قوس واسع.","انزل حتى تشعر بتمدد الصدر.","أعد الدمبلين معاً.","ثبّت ثني المرفقين."],["احضن برميلاً","تمدد ثم عصر"],["وزن ثقيل جداً","تحويله لضغط"]],
+reardelt:["فتح خلفي للكتف","دمبل أو كابل","انحنِ للأمام بظهر مستقيم والذراعان معلقتان تحت الكتفين.",["ارفع الذراعين للجانبين.","قُد الحركة بالمرفقين.","اعصر الكتف الخلفي.","انزل ببطء."],["الخنصر للأعلى","المرفق يقود"],["التأرجح","رفع الترابيس"]],
+backext:["تمرين الظهر السفلي","جهاز الهايبر إكستنشن","الورك على المسند والكاحلان مثبتان والجسم مستقيم.",["أنزل الجذع بظهر مستقيم.","ارتفع حتى يستقيم الجسم.","اعصر الأرداف في الأعلى.","لا تقوّس الظهر زيادة."],["خط مستقيم في الأعلى","اعصر الأرداف"],["التقويس الزائد","الزخم"]],
+powerclean:["باور كلين","بار + منصة","البار فوق منتصف القدم وانحنِ بظهر مستقيم والقبضة خارج الركبتين. تعلمه مع مدرب.",["اسحب البار عن الأرض قريباً منك.","مدّ الورك والركبتين بانفجار مع رفع الكتفين.","انزل تحت البار والتقطه على الكتفين.","قف ثم أنزله بتحكم."],["اقفز وارفع الكتفين","المرفقان بسرعة حول البار"],["ثني الذراعين لرفع البار","تقوس الظهر"]],
+chinup:["عقلة بقبضة سفلية","بار عقلة","تعلّق بقبضة سفلية بعرض الكتفين والكتفان فعّالان.",["اسحب الصدر نحو البار.","الذقن فوق البار.","انزل ببطء لتعلّق كامل.","لا ترفس."],["المرفقان للأضلاع","تعلّق كامل"],["نصف تكرار","التأرجح"]],
+wrist:["لف المعصم","بار أو دمبل","الساعدان على الفخذين أو البنش والراحة للأعلى والمعصم خارج الحافة.",["أنزل الوزن بفتح اليد.","اثنِ المعصم لأعلى ما يمكن.","توقف.","انزل ببطء."],["الساعد ثابت","مدى كامل"],["استخدام الذراع كلها","وزن ثقيل"]],
+frontsq:["سكوات أمامي","بار + ستاند","البار على الكتفين الأماميين والمرفقان عاليان والقدمان بعرض الكتفين.",["شدّ جسمك وأبقِ المرفقين عاليين.","اجلس عمودياً بين الوركين.","انزل لمستوى الفخذ أو أعمق.","ادفع للأعلى والصدر مرفوع."],["المرفقان عاليان","صدر مرفوع"],["هبوط المرفقين","رفع الكعبين"]],
+strarm:["سحب بذراعين مستقيمتين","كابل + بار","قف أمام بكرة عالية والذراعان مستقيمتان وانحناء خفيف في الورك.",["اسحب البار في قوس نحو الفخذين.","اعصر عضلات الظهر.","ارجع ببطء لتمدد كامل.","أبقِ المرفقين شبه مستقيمين."],["اكنس البار للأسفل","الظهر لا الذراعين"],["ثني المرفقين","استخدام الجسم"]]
+};
+Object.assign(AR.ex, A);
+if (typeof HOME !== "undefined") Object.assign(HOME, {incbar:"incdb",pecdeck:"dbfly",crossover:"dbfly",machpress:"pushup",tbar:"dbrow",hack:"goblet",upright:"latraise",preacher:"curl",cgbench:"pushup",seatedcalf:"calf",cablecrunch:"hlr",pullover:"dbfloor",powerclean:"dbohp",chinup:"pullup",frontsq:"goblet",strarm:"dbrow",backext:"glutebridge",shrug:"dbohp"});
+
+/* ---------- 2. routines ---------- */
+const x = (id,s,r,rest,t) => X(id,s,r,rest,t);
+const P = id => PROGRAMS.find(p => p.id === id);
+const set = (id, o) => { const p = P(id); if (p) Object.assign(p, o); return p; };
+const lvOf = (p, a) => { Object.assign(p.lv.a, a); };
+
+/* kind: doc = published routine, part = published structure, prin = built on his published principles */
+const SRC = {
+ rambod:["doc","FST-7: 7 sets of 8 to 12 reps with 30 to 45 s rest on the last exercise of each muscle, heavier base lifts first. Split: Back + Triceps, Shoulders + Biceps, Legs + Abs, Chest + Calves, Arms.","FST-7: 7 مجموعات من 8 إلى 12 تكراراً وراحة 30 إلى 45 ثانية في آخر تمرين لكل عضلة وقبلها الرفعات الثقيلة. التقسيم: ظهر + ترايسبس، أكتاف + بايسبس، أرجل + بطن، صدر + سمانة، ذراعان."],
+ yates:["doc","Blood and Guts: 2 to 3 warm-up sets, then 1 (sometimes 2) working sets to failure of 6 to 10 reps (legs up to 12). Four-day split: Delts/Triceps/Traps, Back, Chest/Biceps, Legs.","الدم والشجاعة: 2 إلى 3 مجموعات إحماء ثم مجموعة عمل واحدة (أحياناً اثنتان) حتى الفشل بـ 6 إلى 10 تكرارات (للأرجل حتى 12). تقسيم 4 أيام: أكتاف/ترايسبس/ترابيس، ظهر، صدر/بايسبس، أرجل."],
+ mentzer:["doc","Heavy Duty: Workout A (legs, chest, triceps) and Workout B (back, traps, shoulders, biceps), 6 to 8 reps to failure, leg extension then leg press back to back, long rest between workouts.","الواجب الثقيل: حصة A (أرجل وصدر وترايسبس) وحصة B (ظهر وترابيس وأكتاف وبايسبس)، 6 إلى 8 تكرارات حتى الفشل، تمدد الأرجل ثم ضغط الأرجل مباشرة، وراحة طويلة بين الحصص."],
+ arnold:["doc","The Encyclopedia of Modern Bodybuilding six-day routine: Chest + Back, Shoulders + Arms, Legs, each twice, abs at every workout, one rest day.","روتين الموسوعة (6 أيام): صدر + ظهر، أكتاف + ذراعان، أرجل، كل منها مرتين، والبطن في كل حصة، ويوم راحة واحد."],
+ coleman:["part","Published split: Back/Biceps/Shoulders, Legs, Chest/Triceps, each twice a week, Sunday off. Exercise choices follow his published routines; exact sets vary between his articles.","التقسيم المنشور: ظهر/بايسبس/أكتاف، أرجل، صدر/ترايسبس، كل منها مرتين أسبوعياً والأحد راحة. التمارين من روتيناته المنشورة وتختلف المجموعات بين مقالاته."],
+ levrone:["doc","Published routine: Chest/Shoulders/Triceps, Legs + Abs, Back + Biceps, each twice, three days on and one off. Mostly 4 sets of 6 to 8 reps, 12 to 15 on machines and calves.","الروتين المنشور: صدر/أكتاف/ترايسبس، أرجل + بطن، ظهر + بايسبس، كل منها مرتين، ثلاثة أيام تدريب ويوم راحة. غالباً 4 مجموعات بـ 6 إلى 8 تكرارات و12 إلى 15 للأجهزة والسمانة."],
+ cbum:["part","Structure from his published routines: push / pull / legs, each twice (three on, one off), about 15 to 20 sets per muscle a week. Exact exercises change with his training phase.","البنية من روتيناته المنشورة: دفع / سحب / أرجل، كل منها مرتين (3 تدريب و1 راحة) ونحو 15 إلى 20 مجموعة لكل عضلة أسبوعياً. التمارين الدقيقة تتغير حسب مرحلته."],
+ cutler:["doc","Published split: Chest + Calves, Arms, Shoulders, Back, rest, Legs, rest. 3 to 4 sets of 8 to 12 reps (shoulders 8 to 15), abs 2 to 3 times a week.","التقسيم المنشور: صدر + سمانة، ذراعان، أكتاف، ظهر، راحة، أرجل، راحة. 3 إلى 4 مجموعات بـ 8 إلى 12 تكراراً (الأكتاف 8 إلى 15) والبطن 2 إلى 3 مرات أسبوعياً."],
+ pakulski:["prin","Built on his Muscle Intelligence principles (mind-muscle connection, tension at the stretch, middle and squeeze). His own programs are paid and not copied here.","مبني على مبادئ ذكاء العضلات (الاتصال العقلي بالعضلة والتوتر عند التمدد والمنتصف والانقباض). برامجه الخاصة مدفوعة وغير منسوخة هنا."],
+ nippard:["prin","Built on his published science-based hypertrophy method (2 to 3 weekly sessions per muscle, controlled reps, effort near failure). His paid programs are not copied.","مبني على منهجه العلمي المنشور (حصتان إلى ثلاث أسبوعياً لكل عضلة وتكرارات متحكمة وجهد قرب الفشل). برامجه المدفوعة غير منسوخة."],
+ israetel:["prin","Built on Renaissance Periodization volume landmarks (MV, MEV, MAV, MRV): start near minimum effective sets, add sets weekly, deload.","مبني على معالم الحجم (MV وMEV وMAV وMRV): ابدأ قرب الحد الأدنى الفعّال وأضف مجموعات أسبوعياً ثم خفف."],
+ schoenfeld:["prin","Built on his research-based guidelines: about 10 or more hard sets per muscle per week, each muscle at least twice, 6 to 30 reps near failure.","مبني على إرشاداته البحثية: نحو 10 مجموعات شاقة أو أكثر لكل عضلة أسبوعياً، كل عضلة مرتين على الأقل، و6 إلى 30 تكراراً قرب الفشل."],
+ helms:["prin","Built on the Muscle and Strength Pyramid: adherence first, then volume, intensity and frequency, then progression and exercise choice.","مبني على هرم العضلات والقوة: الالتزام أولاً ثم الحجم والشدة والتكرار ثم التدرج واختيار التمارين."],
+ kuba:["prin","Built on the Kuba Method principles: 2 warm-up sets then 2 hard working sets (0 to 1 reps in reserve) with controlled tempo. His own programme is not published in full.","مبني على مبادئ طريقة كوبا: مجموعتا إحماء ثم مجموعتا عمل شاقتان (0 إلى 1 تكرار احتياطي) مع إيقاع متحكم. برنامجه الخاص غير منشور كاملاً."],
+ rippetoe:["doc","Starting Strength novice program: Workout A squat 3x5, press 3x5, deadlift 1x5, chin-ups; Workout B squat 3x5, bench 3x5, power clean 5x3. A/B/A then B/A/B, three days a week.","برنامج Starting Strength للمبتدئين: حصة A سكوات 3x5 وضغط 3x5 وديدلفت 1x5 وعقلة؛ حصة B سكوات 3x5 وبنش 3x5 وباور كلين 5x3. بالتناوب 3 أيام أسبوعياً."],
+ regpark:["doc","Reg Park 5x5 (Strength and Bulk Training, 1960): three phases of three months, three days a week, squat / bench / deadlift as the base, adding presses, rows, curls and calves.","روتين ريج بارك 5x5: ثلاث مراحل كل منها 3 أشهر، 3 أيام أسبوعياً، الأساس سكوات وبنش وديدلفت ثم إضافة الضغط والسحب والبايسبس والسمانة."],
+ wendler:["doc","5/3/1: four-week wave (65/75/85, 70/80/90, 75/85/95, deload 40/50/60 percent of a 90 percent training max), one main lift a day, assistance of your choice.","5/3/1: موجة 4 أسابيع (65/75/85 ثم 70/80/90 ثم 75/85/95 ثم تخفيف 40/50/60 بالمئة من 90 بالمئة من أقصى وزن للتدريب)، رفعة أساسية يومياً مع تمارين مساعدة."],
+ westside:["doc","Conjugate basic template: Monday max-effort lower, Wednesday max-effort upper, Friday dynamic-effort lower, Saturday dynamic-effort upper, with accessory work for weak points.","القالب الأساسي لطريقة Conjugate: الاثنين أقصى جهد سفلي، الأربعاء أقصى جهد علوي، الجمعة جهد ديناميكي سفلي، السبت جهد ديناميكي علوي مع تمارين مساعدة."],
+ milo:["prin","Milo of Croton is a legend (lifting a growing calf every day), not a documented routine. This plan is simple progressive overload, the idea he stands for.","ميلو أسطورة (رفع عجل ينمو كل يوم) وليس روتيناً موثقاً. هذه الخطة تقوم على التدرج في الحمل وهي الفكرة التي يمثلها."]
+};
+Object.keys(SRC).forEach(id => { const p = P(id); if (p){ p.kind = SRC[id][0]; p.src = SRC[id][1]; p.srcAr = SRC[id][2]; } });
+
+/* --- Hany Rambod (advanced = his published week) --- */
+(function(){ const p = P("rambod"); if (!p) return; const F = "30 to 45 s";
+ const days = [
+  D("FST Back + Triceps","FST ظهر + ترايسبس",[x("deadlift",[2,3,3],"6 to 8","3 min"),x("pullup",[3,4,4],"8 to 10","2 to 3 min"),x("tbar",[3,4,4],"8 to 10","2 min"),x("pulldown",7,"10 to 12",F,"F"),x("skull",3,"8 to 10","90 s"),x("pushdown",7,"8 to 12",F,"F")]),
+  D("FST Shoulders + Biceps","FST أكتاف + بايسبس",[x("ohp",[3,4,4],"8 to 10","2 to 3 min"),x("dbohp",3,"8 to 10","2 min"),x("reardelt",3,"12 to 15","90 s"),x("latraise",7,"10 to 12",F,"F"),x("hammer",3,"8 to 10","90 s"),x("curl",3,"8 to 12","90 s")]),
+  D("FST Legs + Abs","FST أرجل + بطن",[x("squat",[3,4,4],"8 to 10","3 min"),x("hack",3,"10 to 12","2 min"),x("legpress",3,"10 to 12","2 min"),x("legext",7,"10 to 12",F,"F"),x("rdl",3,"8 to 10","2 to 3 min"),x("legcurl",7,"10 to 12",F,"F"),x("cablecrunch",3,"12 to 15","60 s"),x("hlr",3,"12 to 15","60 s")]),
+  D("FST Chest + Calves","FST صدر + سمانة",[x("bench",[3,4,4],"8 to 10","2 to 3 min"),x("incbar",3,"8 to 10","2 min"),x("dips",3,"8 to 12","2 min"),x("pecdeck",7,"10 to 12",F,"F"),x("calf",3,"12 to 15","60 s"),x("seatedcalf",7,"15 to 20",F,"F")]),
+  D("FST Arms","FST الذراعان",[x("preacher",3,"8 to 10","90 s"),x("curl",7,"8 to 12",F,"F"),x("cgbench",3,"8 to 10","2 min"),x("skull",3,"8 to 10","90 s"),x("pushdown",7,"8 to 12",F,"F")])];
+ p.lv.a = {desc:"FST-7: his published 5-day week (back + triceps, shoulders + biceps, legs + abs, chest + calves, arms), weekend off.",descAr:"FST-7: أسبوعه المنشور من 5 أيام (ظهر + ترايسبس، أكتاف + بايسبس، أرجل + بطن، صدر + سمانة، ذراعان) وعطلة نهاية الأسبوع راحة.",wd:[1,2,3,4,5],days};
+ p.lv.i = {desc:"FST-7 with fewer base sets: same 5-day week, easier volume.",descAr:"FST-7 بمجموعات أساسية أقل: نفس الأسبوع بحجم أخف.",wd:[1,2,3,4,5],days:days.map(d => Object.assign({}, d, {rows:d.rows.map(r => r.tag === "F" ? r : Object.assign({}, r, {s:Array.isArray(r.s) ? r.s[0] : Math.min(r.s,3)})).filter(r => r.id !== "deadlift" && r.id !== "hack")}))};
+})();
+
+/* --- Dorian Yates (shared days for all levels, capped by level) --- */
+(function(){ const p = P("yates"); if (!p) return; const H = "H";
+ const days = [
+  D("HIT Delts + Triceps + Traps","HIT أكتاف + ترايسبس + ترابيس",[x("dbohp",1,"6 to 10","3 min",H),x("latraise",1,"8 to 12","2 min",H),x("reardelt",1,"8 to 12","2 min",H),x("skull",1,"6 to 10","2 min",H),x("pushdown",1,"8 to 12","2 min",H),x("shrug",1,"8 to 10","2 min",H),x("crunch",2,"15 to 25","60 s")],{b:4,i:6,a:9}),
+  D("HIT Back + Rear delts","HIT ظهر + أكتاف خلفية",[x("pulldown",1,"6 to 10","3 min",H),x("row",1,"6 to 10","3 min",H),x("seatedrow",1,"8 to 12","2 min",H),x("deadlift",1,"8 to 10","4 min",H),x("reardelt",1,"8 to 12","2 min",H)],{b:3,i:4,a:9}),
+  D("HIT Chest + Biceps","HIT صدر + بايسبس",[x("incbar",1,"6 to 10","3 min",H),x("dbfly",1,"8 to 10","2 min",H),x("dips",1,"8 to 10","3 min",H),x("preacher",1,"8 to 10","2 min",H),x("hammer",1,"8 to 10","2 min",H),x("curl",1,"8 to 10","2 min",H),x("crunch",2,"15 to 25","60 s")],{b:3,i:5,a:9}),
+  D("HIT Legs + Calves","HIT أرجل + سمانة",[x("legext",1,"10 to 12","2 min",H),x("legcurl",1,"10 to 12","2 min",H),x("squat",1,"8 to 12","4 min",H),x("hack",1,"8 to 12","3 min",H),x("rdl",1,"8 to 10","3 min",H),x("calf",1,"10 to 15","2 min",H),x("hlr",2,"12 to 20","60 s")],{b:4,i:5,a:9})];
+ p.lv.b = Object.assign({}, p.lv.b, {days}); p.lv.i = Object.assign({}, p.lv.i, {days}); p.lv.a = Object.assign({}, p.lv.a, {days,desc:"Blood and Guts: 2 to 3 warm-up sets then 1 working set to failure per exercise, abs trained normally.",descAr:"الدم والشجاعة: 2 إلى 3 مجموعات إحماء ثم مجموعة عمل واحدة حتى الفشل لكل تمرين والبطن يُدرَّب عادياً."});
+ p.how = ["2 to 3 progressively heavier warm-up sets, then 1 working set (sometimes 2) to failure.","6 to 10 reps for the upper body, up to 12 for legs. Strict form, controlled lowering.","4 training days a week with rest days between.","Abs are trained normally, 2 sets of 15 to 25 reps."];
+ p.howAr = ["2 إلى 3 مجموعات إحماء متدرجة ثم مجموعة عمل واحدة (أحياناً اثنتان) حتى الفشل.","6 إلى 10 تكرارات للجزء العلوي وحتى 12 للأرجل. أداء صارم ونزول متحكم.","4 أيام تدريب أسبوعياً مع أيام راحة بينها.","البطن يُدرَّب عادياً: مجموعتان من 15 إلى 25 تكراراً."];
+})();
+
+/* --- Mike Mentzer --- */
+(function(){ const p = P("mentzer"); if (!p) return;
+ const A_ = (s,r) => D("Heavy Duty A: Legs + Chest + Triceps","الواجب الثقيل A: أرجل + صدر + ترايسبس",[x("legext",s,r,"0 s","HS"),x("legpress",s,r,"3 min","H"),x("incbar",s,r,"3 min","H"),x("dips",s,r,"3 min","H"),x("pushdown",s,r,"2 min","H"),x("skull",s,r,"2 min","H")]);
+ const B_ = (s,r) => D("Heavy Duty B: Back + Traps + Shoulders + Biceps","الواجب الثقيل B: ظهر + ترابيس + أكتاف + بايسبس",[x("pullover",s,r,"1 min","HS"),x("pulldown",s,r,"3 min","H"),x("row",s,r,"3 min","H"),x("shrug",s,r,"2 min","H"),x("latraise",s,r,"2 min","H"),x("dbohp",s,r,"3 min","H"),x("reardelt",s,r,"2 min","H"),x("curl",s,r,"2 min","H")]);
+ const A1=A_(1,"6 to 8"), B1=B_(1,"6 to 8"), A2=A_([1,1,2],"6 to 8"), B2=B_([1,1,2],"6 to 8");
+ const w=(t,wd,days,alt)=>Object.assign({desc:t[0],descAr:t[1],wd,days},alt?{alt:true}:{});
+ p.lv.b = w(["Gentle Heavy Duty: 1 set per exercise, stop 1 rep before failure, A/B/A.","واجب ثقيل لطيف: مجموعة لكل تمرين، توقف قبل الفشل بتكرار، A/B/A."],[1,3,5],[A1,B1,A1],true);
+ p.lv.i = w(["Heavy Duty: 1 set to failure per exercise, A/B alternate, rest days between.","الواجب الثقيل: مجموعة حتى الفشل لكل تمرين، A وB بالتناوب مع أيام راحة."],[1,3,5],[A1,B1,A1],true);
+ p.lv.a = w(["Heavy Duty full: A and B with 2 sets on the key lifts, a long rest between workouts (about 3 to 4 days).","الواجب الثقيل كاملاً: A وB بمجموعتين للرفعات الأساسية وراحة طويلة بين الحصص (نحو 3 إلى 4 أيام)."],[1,4],[A2,B2],false);
+ p.how = ["Warm up well, then work to failure in 6 to 8 reps.","Leg extension and pullover are pre-exhaust: go straight to the next exercise with no rest.","Workout A (legs, chest, triceps) and Workout B (back, traps, shoulders, biceps) alternate.","Rest 3 days or more between workouts. If progress stalls, rest longer rather than adding sets."];
+ p.howAr = ["إحماء جيد ثم عمل حتى الفشل في 6 إلى 8 تكرارات.","تمدد الأرجل والبول أوفر إجهاد مسبق: انتقل مباشرة للتمرين التالي بلا راحة.","حصة A (أرجل وصدر وترايسبس) وحصة B (ظهر وترابيس وأكتاف وبايسبس) بالتناوب.","ارتح 3 أيام أو أكثر بين الحصص. إن توقف التقدم فارتح أكثر ولا تزد المجموعات."];
+})();
+
+/* --- Arnold --- */
+(function(){ const p = P("arnold"); if (!p) return; const S4=[3,4,5];
+ const CB1=D("Chest + Back","صدر + ظهر",[x("bench",[3,4,5],"4 to 12","90 s","S"),x("incbar",[3,4,5],"6 to 10","90 s","S"),x("dbfly",[0,3,4],"10 to 12","75 s"),x("pullover",[0,3,4],"10 to 12","75 s"),x("chinup",[3,4,5],"6 to 12","2 min","S"),x("row",[3,4,4],"8 to 12","2 min","S"),x("deadlift",[0,3,3],"4 to 10","3 min"),x("revcrunch",[2,4,5],"20 to 25","45 s")]);
+ const SA1=D("Shoulders + Arms","أكتاف + ذراعان",[x("ohp",[3,4,5],"6 to 10","2 min"),x("latraise",[3,4,5],"8 to 12","75 s"),x("upright",[0,3,4],"8 to 12","75 s"),x("reardelt",[0,3,4],"10 to 12","75 s"),x("curl",[3,4,5],"6 to 10","90 s","S"),x("skull",[3,4,5],"6 to 10","90 s","S"),x("hammer",[0,3,4],"8 to 10","90 s"),x("wrist",[2,3,4],"15 to 20","45 s"),x("revcrunch",[2,4,5],"20 to 25","45 s")]);
+ const LG1=D("Legs + Calves","أرجل + سمانة",[x("squat",[3,4,5],"6 to 12","3 min"),x("lunge",[0,3,4],"10 to 12","2 min"),x("legext",[0,3,4],"10 to 15","75 s"),x("legcurl",[3,4,5],"10 to 12","75 s"),x("rdl",[0,3,4],"8 to 12","2 to 3 min"),x("calf",[3,4,5],"15","60 s"),x("revcrunch",[2,4,5],"20 to 25","45 s")]);
+ const CB2=D("Chest + Back B","صدر + ظهر ب",[x("dbbench",[3,4,5],"6 to 12","90 s","S"),x("dips",[3,4,4],"8 to 12","90 s","S"),x("dbfly",[0,3,4],"10 to 12","75 s"),x("pulldown",[3,4,5],"8 to 12","2 min","S"),x("tbar",[3,4,4],"8 to 12","2 min","S"),x("seatedrow",[0,3,4],"8 to 12","90 s"),x("revcrunch",[2,4,5],"20 to 25","45 s")]);
+ const SA2=D("Shoulders + Arms B","أكتاف + ذراعان ب",[x("dbohp",[3,4,5],"6 to 10","2 min"),x("latraise",[3,4,5],"8 to 12","75 s"),x("upright",[0,3,4],"8 to 12","75 s"),x("preacher",[3,4,5],"6 to 10","90 s","S"),x("cgbench",[3,4,5],"6 to 10","90 s","S"),x("hammer",[0,3,4],"8 to 10","90 s"),x("wrist",[2,3,4],"15 to 20","45 s"),x("revcrunch",[2,4,5],"20 to 25","45 s")]);
+ const LG2=D("Legs + Calves B","أرجل + سمانة ب",[x("frontsq",[0,3,4],"8 to 12","3 min"),x("legpress",[3,4,5],"8 to 12","2 min"),x("legext",[0,3,4],"10 to 15","75 s"),x("legcurl",[3,4,5],"10 to 12","75 s"),x("seatedcalf",[3,4,5],"15","60 s"),x("calf",[3,4,5],"15","60 s"),x("revcrunch",[2,4,5],"20 to 25","45 s")]);
+ p.lv.a = {desc:"The Encyclopedia routine: chest + back, shoulders + arms, legs, each twice, abs every workout, Sunday off.",descAr:"روتين الموسوعة: صدر + ظهر، أكتاف + ذراعان، أرجل، كل منها مرتين، والبطن في كل حصة، والأحد راحة.",wd:[1,2,3,4,5,6],days:[CB1,SA1,LG1,CB2,SA2,LG2]};
+ p.lv.i = Object.assign({}, p.lv.i, {days:[CB1,SA1,LG1,CB2,SA2,LG2].map(d => Object.assign({}, d, {rows:d.rows.map(r => Object.assign({}, r, {s:Array.isArray(r.s) ? Math.max(r.s[1]-1, 0) : r.s})).filter(r => r.s > 0)})), wd:[1,2,3,4,5,6], desc:"Arnold 6-day routine with lighter volume."});
+ p.lv.i.descAr = "روتين أرنولد 6 أيام بحجم أخف.";
+})();
+
+/* --- Ronnie Coleman --- */
+(function(){ const p = P("coleman"); if (!p) return;
+ const BK1=D("Back + Biceps + Shoulders","ظهر + بايسبس + أكتاف",[x("deadlift",[3,4,4],"5 to 8","3 min"),x("tbar",[3,4,4],"8 to 10","2 to 3 min"),x("row",[3,3,4],"8 to 10","2 min"),x("pulldown",[0,3,4],"10 to 12","2 min"),x("curl",[3,3,4],"8 to 10","90 s"),x("hammer",[0,3,3],"10 to 12","90 s"),x("ohp",[3,4,4],"6 to 8","2 to 3 min"),x("latraise",[0,3,4],"10 to 15","75 s")]);
+ const LG1=D("Legs","أرجل",[x("squat",[3,5,5],"5 to 8","3 to 4 min"),x("legpress",[3,5,5],"8 to 12","2 min"),x("hack",[0,3,4],"8 to 12","2 min"),x("legext",[3,3,4],"10 to 12","90 s"),x("legcurl",[3,3,4],"10 to 12","90 s"),x("rdl",[0,3,4],"8 to 12","2 to 3 min"),x("lunge",[0,3,3],"10 to 12","2 min"),x("calf",[3,4,4],"12 to 15","60 s")]);
+ const CT1=D("Chest + Triceps","صدر + ترايسبس",[x("bench",[3,5,5],"5 to 10","3 min"),x("incbar",[3,4,4],"6 to 10","2 min"),x("dbfly",[0,3,4],"10 to 12","90 s"),x("crossover",[0,3,3],"12 to 15","75 s"),x("dips",[3,3,4],"8 to 12","2 min"),x("skull",[0,3,3],"10 to 12","90 s"),x("pushdown",[3,3,4],"12 to 15","90 s"),x("hlr",[2,3,3],"10 to 15","60 s")]);
+ const BK2=D("Back + Biceps + Shoulders B","ظهر + بايسبس + أكتاف ب",[x("pullup",[3,4,4],"6 to 10","2 to 3 min"),x("dbrow",[3,4,4],"8 to 12","2 min"),x("seatedrow",[3,4,4],"10 to 12","2 min"),x("preacher",[3,3,4],"10 to 12","90 s"),x("dbohp",[3,4,4],"8 to 10","2 min"),x("latraise",[0,3,4],"10 to 15","75 s"),x("shrug",[0,3,4],"10 to 12","75 s")]);
+ const LG2=D("Legs B","أرجل ب",[x("squat",[3,4,5],"8 to 12","3 min"),x("legpress",[3,4,4],"10 to 15","2 min"),x("hack",[0,3,4],"8 to 12","2 min"),x("legext",[3,3,4],"10 to 12","90 s"),x("rdl",[0,3,4],"8 to 12","2 to 3 min"),x("legcurl",[3,3,4],"10 to 12","90 s"),x("seatedcalf",[3,4,4],"12 to 15","60 s"),x("plank",[2,3,3],"40 to 60 s","45 s")]);
+ const CT2=D("Chest + Triceps B","صدر + ترايسبس ب",[x("dbbench",[3,4,5],"8 to 12","2 min"),x("incdb",[3,4,4],"6 to 8","2 min"),x("pecdeck",[0,3,3],"12 to 15","75 s"),x("dips",[3,3,4],"8 to 12","2 min"),x("ohext",[3,3,4],"10 to 12","90 s"),x("pushdown",[3,3,4],"12 to 15","90 s"),x("hlr",[2,3,3],"10 to 15","60 s")]);
+ p.lv.a = {desc:"His published split: back + biceps + shoulders, legs, chest + triceps, twice a week, Sunday off.",descAr:"تقسيمه المنشور: ظهر + بايسبس + أكتاف، أرجل، صدر + ترايسبس، مرتين أسبوعياً والأحد راحة.",wd:[1,2,3,4,5,6],days:[BK1,LG1,CT1,BK2,LG2,CT2]};
+ p.lv.i = Object.assign({}, p.lv.i, {days:[BK1,LG1,CT1,BK2,LG2,CT2].map(d => Object.assign({}, d, {rows:d.rows.map(r => Object.assign({}, r, {s:Array.isArray(r.s) ? Math.max(r.s[1]-1, 0) : r.s})).filter(r => r.s > 0)})), wd:[1,2,3,4,5,6]});
+})();
+
+/* --- Kevin Levrone --- */
+(function(){ const p = P("levrone"); if (!p) return;
+ const PU1=D("Chest + Shoulders + Triceps","صدر + أكتاف + ترايسبس",[x("bench",[2,4,4],"6 to 8","3 min","T"),x("incbar",[2,4,4],"6 to 8","2 to 3 min"),x("machpress",[0,3,4],"12 to 15","90 s"),x("crossover",[0,3,4],"12 to 15","75 s"),x("dbohp",[2,4,4],"6 to 8","2 min"),x("latraise",[2,3,4],"12 to 15","75 s"),x("shrug",[0,3,4],"12 to 15","75 s"),x("cgbench",[2,3,4],"6 to 8","2 min"),x("skull",[0,3,4],"6 to 8","90 s")]);
+ const LG1=D("Legs + Abs","أرجل + بطن",[x("hack",[2,4,4],"6 to 8","3 min","T"),x("legpress",[2,4,4],"12 to 15","2 min"),x("legext",[0,3,4],"12 to 15","90 s"),x("legcurl",[2,4,4],"6 to 8","90 s"),x("calf",[2,4,4],"12 to 15","60 s"),x("seatedcalf",[0,3,4],"12 to 15","60 s"),x("cablecrunch",[2,3,4],"25","60 s"),x("hlr",[2,3,4],"15","60 s")]);
+ const BB1=D("Back + Biceps","ظهر + بايسبس",[x("strarm",[2,3,4],"12 to 15","90 s"),x("tbar",[2,4,4],"6 to 8","3 min","T"),x("dbrow",[2,4,4],"6 to 8","2 min"),x("seatedrow",[0,3,4],"12 to 15","2 min"),x("pulldown",[0,3,4],"10 to 12","2 min"),x("curl",[2,3,4],"6 to 8","90 s"),x("preacher",[0,3,4],"12 to 15","75 s"),x("hammer",[0,3,3],"10 to 12","75 s")]);
+ const PU2=D("Chest + Shoulders + Triceps B","صدر + أكتاف + ترايسبس ب",[x("incbar",[2,4,4],"6 to 8","3 min","T"),x("bench",[2,4,4],"6 to 8","2 to 3 min"),x("dbfly",[0,3,4],"12 to 15","75 s"),x("pecdeck",[0,3,4],"12 to 15","75 s"),x("ohp",[2,4,4],"6 to 8","2 min"),x("latraise",[2,3,4],"12 to 15","75 s"),x("dips",[0,3,4],"6 to 8","2 min"),x("pushdown",[2,3,4],"10 to 12","75 s")]);
+ const LG2=D("Legs + Abs B","أرجل + بطن ب",[x("squat",[2,4,4],"6 to 8","3 to 4 min","T"),x("hack",[0,3,4],"10 to 12","2 min"),x("legcurl",[2,4,4],"6 to 8","90 s"),x("rdl",[0,3,4],"8 to 10","2 to 3 min"),x("seatedcalf",[2,4,4],"12 to 15","60 s"),x("cablecrunch",[2,3,4],"25","60 s"),x("hlr",[2,3,4],"15","60 s")]);
+ const BB2=D("Back + Biceps B","ظهر + بايسبس ب",[x("row",[2,4,4],"6 to 8","3 min","T"),x("tbar",[0,3,4],"8 to 10","2 min"),x("dbrow",[2,3,4],"8 to 10","2 min"),x("seatedrow",[2,3,4],"12 to 15","2 min"),x("strarm",[0,3,4],"12 to 15","90 s"),x("curl",[2,3,4],"6 to 8","90 s"),x("hammer",[0,3,4],"12 to 15","75 s")]);
+ const days=[PU1,LG1,BB1,PU2,LG2,BB2];
+ p.lv.a = {desc:"His published routine: chest/shoulders/triceps, legs + abs, back + biceps, each twice, three days on and one off (Mon Tue Wed, rest Thu, Fri Sat Sun).",descAr:"روتينه المنشور: صدر/أكتاف/ترايسبس، أرجل + بطن، ظهر + بايسبس، كل منها مرتين، ثلاثة أيام تدريب ويوم راحة (الاثنين والثلاثاء والأربعاء، راحة الخميس، ثم الجمعة والسبت والأحد).",wd:[1,2,3,5,6,0],days};
+ p.lv.i = Object.assign({}, p.lv.i, {days:days.map(d => Object.assign({}, d, {rows:d.rows.map(r => Object.assign({}, r, {s:Array.isArray(r.s) ? Math.max(r.s[1]-1, 0) : r.s})).filter(r => r.s > 0)})), wd:[1,2,3,5,6,0]});
+})();
+
+/* --- Chris Bumstead: push / pull / legs, twice, three on one off --- */
+(function(){ const p = P("cbum"); if (!p) return;
+ const PU=D("Push","دفع",[x("incbar",[2,4,4],"6 to 10","2 min"),x("machpress",[0,3,4],"8 to 12","2 min"),x("pecdeck",[2,3,3],"10 to 15","75 s"),x("dbohp",[2,3,4],"8 to 12","2 min"),x("latraise",[2,4,5],"12 to 20","60 s"),x("pushdown",[2,3,3],"10 to 15","60 s"),x("ohext",[0,3,3],"10 to 15","60 s")]);
+ const PL=D("Pull","سحب",[x("pulldown",[2,3,4],"8 to 12","2 min"),x("tbar",[2,3,4],"8 to 12","2 min"),x("seatedrow",[2,3,3],"10 to 12","90 s"),x("strarm",[0,3,3],"12 to 15","60 s"),x("reardelt",[2,3,3],"12 to 15","60 s"),x("preacher",[2,3,3],"10 to 12","75 s"),x("hammer",[0,3,3],"12 to 15","60 s")]);
+ const LG=D("Legs","أرجل",[x("squat",[2,3,4],"8 to 12","3 min"),x("hack",[0,3,4],"10 to 12","2 min"),x("legpress",[2,3,4],"12 to 20","2 min"),x("rdl",[2,3,4],"8 to 12","2 min"),x("legcurl",[2,3,4],"10 to 15","75 s"),x("legext",[2,3,3],"12 to 15","75 s"),x("calf",[2,3,4],"10 to 15","60 s"),x("cablecrunch",[2,3,3],"12 to 15","60 s")]);
+ const days=[PU,PL,LG,PU,PL,LG];
+ p.lv.a = {desc:"Push / pull / legs twice a week, three days on and one off, about 15 to 20 sets per muscle a week, double progression.",descAr:"دفع / سحب / أرجل مرتين أسبوعياً، 3 أيام تدريب ويوم راحة، ونحو 15 إلى 20 مجموعة لكل عضلة أسبوعياً مع تدرج مزدوج.",wd:[1,2,3,5,6,0],days};
+ p.lv.i = Object.assign({}, p.lv.i, {days:days.map(d => Object.assign({}, d, {rows:d.rows.map(r => Object.assign({}, r, {s:Array.isArray(r.s) ? Math.max(r.s[1]-1, 0) : r.s})).filter(r => r.s > 0)})), wd:[1,2,3,5,6,0], desc:"Push / pull / legs twice a week at moderate volume.", descAr:"دفع / سحب / أرجل مرتين أسبوعياً بحجم متوسط."});
+ p.how = ["Push, pull, legs, then repeat after one rest day (three on, one off).","Each muscle twice a week with about 15 to 20 hard sets in total.","Double progression: reach the top of the rep range on every set, then add weight.","Slow, controlled reps with a hard squeeze. Quality over ego."];
+ p.howAr = ["دفع ثم سحب ثم أرجل ثم تكرر بعد يوم راحة (3 تدريب و1 راحة).","كل عضلة مرتين أسبوعياً بنحو 15 إلى 20 مجموعة شاقة إجمالاً.","تدرج مزدوج: بلغ أعلى نطاق التكرار في كل مجموعة ثم أضف وزناً.","تكرارات بطيئة متحكمة وعصر قوي. الجودة قبل المباهاة."];
+})();
+
+/* --- Jay Cutler --- */
+(function(){ const p = P("cutler"); if (!p) return;
+ const CH=D("Chest + Calves","صدر + سمانة",[x("incbar",[2,3,4],"8 to 12","2 min"),x("bench",[2,3,4],"8 to 10","2 min"),x("incdb",[0,3,3],"10 to 12","90 s"),x("pecdeck",[0,3,3],"10 to 12","75 s"),x("dips",[0,0,3],"8 to 12","90 s"),x("calf",[2,3,4],"10 to 15","60 s"),x("seatedcalf",[0,3,4],"12 to 15","60 s")]);
+ const AR_=D("Arms + Abs","ذراعان + بطن",[x("curl",[2,3,4],"8 to 12","75 s"),x("preacher",[2,3,3],"8 to 12","75 s"),x("hammer",[0,3,3],"10 to 12","75 s"),x("cgbench",[2,3,4],"8 to 12","90 s"),x("pushdown",[2,3,4],"8 to 12","75 s"),x("skull",[0,3,3],"8 to 12","75 s"),x("cablecrunch",[2,3,3],"12 to 20","60 s"),x("hlr",[2,3,3],"10 to 15","60 s")]);
+ const SH=D("Shoulders","أكتاف",[x("dbohp",[2,4,4],"8 to 12","90 s"),x("latraise",[2,4,4],"10 to 15","75 s"),x("upright",[0,3,3],"8 to 12","75 s"),x("reardelt",[2,3,3],"12 to 15","60 s"),x("shrug",[2,3,4],"10 to 15","60 s"),x("crunch",[2,3,3],"15 to 20","45 s")]);
+ const BK=D("Back + Abs","ظهر + بطن",[x("pulldown",[2,3,4],"8 to 12","90 s"),x("tbar",[2,4,4],"8 to 12","2 min"),x("dbrow",[0,3,3],"10 to 12","90 s"),x("seatedrow",[2,3,3],"10 to 12","90 s"),x("deadlift",[0,2,3],"8 to 12","2 min"),x("hlr",[2,3,3],"10 to 15","60 s"),x("plank",[2,3,3],"40 to 60 s","45 s")]);
+ const LG=D("Legs + Abs","أرجل + بطن",[x("squat",[2,4,5],"8 to 12","2 to 3 min"),x("hack",[0,3,3],"10 to 12","2 min"),x("legpress",[2,3,4],"10 to 12","2 min"),x("legext",[2,3,3],"12 to 15","75 s"),x("legcurl",[2,3,4],"10 to 12","75 s"),x("rdl",[0,3,3],"8 to 12","2 min"),x("cablecrunch",[2,3,3],"12 to 20","60 s")]);
+ p.lv.a = {desc:"His published split: chest + calves, arms, shoulders, back, rest, legs, rest. Abs 3 times a week.",descAr:"تقسيمه المنشور: صدر + سمانة، ذراعان، أكتاف، ظهر، راحة، أرجل، راحة. البطن 3 مرات أسبوعياً.",wd:[1,2,3,4,6],days:[CH,AR_,SH,BK,LG]};
+ p.lv.i = Object.assign({}, p.lv.i, {days:[CH,AR_,SH,BK,LG].map(d => Object.assign({}, d, {rows:d.rows.map(r => Object.assign({}, r, {s:Array.isArray(r.s) ? Math.max(r.s[1]-1, 0) : r.s})).filter(r => r.s > 0)})), wd:[1,2,3,4,6], desc:"Cutler's 5-day split at moderate volume.", descAr:"تقسيم كاتلر من 5 أيام بحجم متوسط."});
+ p.how = ["One main area a day: chest + calves, arms, shoulders, back, then legs after a rest day.","3 to 4 sets per exercise, 8 to 12 reps (shoulders 8 to 15), strict rests.","Abs 2 to 3 times a week: crunch machine or cable crunch, hanging leg raise.","Rest days after back and again after legs."];
+ p.howAr = ["منطقة رئيسية كل يوم: صدر + سمانة، ذراعان، أكتاف، ظهر، ثم أرجل بعد يوم راحة.","3 إلى 4 مجموعات لكل تمرين بـ 8 إلى 12 تكراراً (الأكتاف 8 إلى 15) وراحة منضبطة.","البطن 2 إلى 3 مرات أسبوعياً: كرنش بالجهاز أو الكابل ورفع الساقين من التعلّق.","راحة بعد الظهر وبعد الأرجل."];
+})();
+
+/* --- Mark Rippetoe: Starting Strength --- */
+(function(){ const p = P("rippetoe"); if (!p) return;
+ const mk = (pc) => ({
+  A: D("Workout A","التمرين A",[x("squat",3,"5","3 min","L"),x("ohp",3,"5","3 min","L"),x("deadlift",1,"5","4 min","L")].concat(pc ? [x("chinup",3,"5 to 10","2 min")] : [])),
+  B: D("Workout B","التمرين B",[x("squat",3,"5","3 min","L"),x("bench",3,"5","3 min","L"),pc ? x("powerclean",5,"3","2 min") : x("deadlift",1,"5","4 min","L")])});
+ const ph1 = {A:D("Workout A","التمرين A",[x("squat",3,"5","3 min","L"),x("bench",3,"5","3 min","L"),x("deadlift",1,"5","4 min","L")]),B:D("Workout B","التمرين B",[x("squat",3,"5","3 min","L"),x("ohp",3,"5","3 min","L"),x("deadlift",1,"5","4 min","L")])};
+ const full = mk(true);
+ const lv = (g,t,ta) => ({desc:t,descAr:ta,wd:[1,3,5],alt:true,days:[g.A,g.B,g.A]});
+ p.lv.b = lv(ph1,"Phase 1: squat every session, bench and press alternate, one deadlift set of 5. A/B/A then B/A/B.","المرحلة 1: سكوات كل حصة، البنش والضغط بالتناوب، مجموعة ديدلفت واحدة من 5. A/B/A ثم B/A/B.");
+ p.lv.i = lv(full,"Full novice program: A squat, press, deadlift, chin-ups; B squat, bench, power clean 5x3. Learn the power clean with a coach.","البرنامج الكامل للمبتدئ: A سكوات وضغط وديدلفت وعقلة؛ B سكوات وبنش وباور كلين 5x3. تعلّم الباور كلين مع مدرب.");
+ p.lv.a = lv(full,"Starting Strength novice program as written: add weight every session until it stalls, then move on to an intermediate plan.","برنامج Starting Strength كما هو: أضف وزناً كل حصة حتى يتوقف التقدم ثم انتقل لخطة متوسطة.");
+ p.how = ["Three non-consecutive days a week: A, B, A one week and B, A, B the next.","Squat 3 sets of 5 every session. Press or bench 3 sets of 5. Deadlift 1 set of 5.","Add weight every session (small plates). Rest 3 to 5 minutes between heavy sets.","When you stall twice in a row, deload 10 percent, then move to an intermediate program."];
+ p.howAr = ["3 أيام غير متتالية أسبوعياً: A وB وA في أسبوع ثم B وA وB في الذي بعده.","سكوات 3 مجموعات من 5 في كل حصة. ضغط أو بنش 3 مجموعات من 5. ديدلفت مجموعة واحدة من 5.","أضف وزناً كل حصة (بأقراص صغيرة). ارتح 3 إلى 5 دقائق بين المجموعات الثقيلة.","إذا تعثرت مرتين متتاليتين خفف 10 بالمئة ثم انتقل لبرنامج متوسط."];
+})();
+
+/* --- Reg Park 5x5 --- */
+(function(){ const p = P("regpark"); if (!p) return;
+ p.n = "Reg Park"; p.ar = "ريج بارك";
+ const T = "5", R = "3 min";
+ const A1 = D("Phase 1 workout","مرحلة 1",[x("backext",3,"10","90 s"),x("squat",5,T,R,"P5"),x("bench",5,T,R,"P5"),x("deadlift",5,T,R,"P5")]);
+ const KA = D("Beginner routine A","روتين المبتدئ A",[x("squat",5,T,R,"P5"),x("chinup",5,T,R,"P5"),x("bench",5,T,R,"P5"),x("wrist",2,"10","60 s"),x("calf",2,"15 to 20","60 s")]);
+ const KB = D("Beginner routine B","روتين المبتدئ B",[x("frontsq",5,T,R,"P5"),x("row",5,T,R,"P5"),x("ohp",5,T,R,"P5"),x("deadlift",3,T,"3 min","P5"),x("wrist",2,"10","60 s"),x("calf",2,"15 to 20","60 s")]);
+ const A3 = D("Phase 3 workout","مرحلة 3",[x("backext",4,"10","90 s"),x("frontsq",5,T,R,"P5"),x("squat",5,T,R,"P5"),x("ohp",5,T,R,"P5"),x("bench",5,T,R,"P5"),x("row",5,T,R,"P5"),x("deadlift",5,"3",R,"P5"),x("dbohp",5,T,R,"P5"),x("curl",5,T,"2 min","P5"),x("ohext",5,"8","2 min"),x("calf",5,"25","60 s")]);
+ p.lv.b = {desc:"Phase 1: back extension 3x10, squat, bench, deadlift 5x5, three days a week.",descAr:"المرحلة 1: تمرين الظهر السفلي 3x10 ثم سكوات وبنش وديدلفت 5x5، 3 أيام أسبوعياً.",wd:[1,3,5],days:[A1,A1,A1]};
+ p.lv.i = {desc:"Beginner A/B routine used by Reg Park and Arnold: squats, chins, bench / front squats, rows, press, with wrist work and calves.",descAr:"روتين المبتدئ A/B الذي استخدمه ريج بارك وأرنولد: سكوات وعقلة وبنش / سكوات أمامي وسحب وضغط مع المعصم والسمانة.",wd:[1,3,5],alt:true,days:[KA,KB,KA]};
+ p.lv.a = {desc:"Phase 3: front squat, squat, press, bench, row, deadlift 5x3, one-arm press, curls, triceps and calves, 5x5.",descAr:"المرحلة 3: سكوات أمامي وسكوات وضغط وبنش وسحب وديدلفت 5x3 وضغط بذراع واحدة وبايسبس وترايسبس وسمانة، 5x5.",wd:[1,3,5],days:[A3,A3,A3]};
+ p.bio = "The 1950s Mr. Universe who mentored Arnold. His 5x5 plan builds size and strength on a handful of big lifts, three days a week.";
+ p.bioAr = "بطل مستر يونيفرس في الخمسينات ومرشد أرنولد. خطته 5x5 تبني الحجم والقوة بعدد قليل من الرفعات الكبيرة 3 أيام أسبوعياً.";
+ p.how = ["Three days a week for three months per phase.","5 sets of 5 reps on the big lifts, heavy but clean. Rest about 3 minutes.","Add weight when all 25 reps are done.","Move to the next phase after about three months."];
+ p.howAr = ["3 أيام أسبوعياً ولمدة 3 أشهر لكل مرحلة.","5 مجموعات من 5 تكرارات على الرفعات الكبيرة، ثقيلة لكن نظيفة. ارتح نحو 3 دقائق.","أضف وزناً عند إكمال التكرارات الـ 25.","انتقل للمرحلة التالية بعد نحو 3 أشهر."];
+})();
+
+/* --- Westside: documented Mon / Wed / Fri / Sat --- */
+(function(){ const p = P("westside"); if (!p) return;
+ ["b","i","a"].forEach(l => { const v = p.lv[l]; if (v && v.wd && v.wd.length === 4) v.wd = [1,3,5,6]; });
+})();
+})();
+
 
 /* Coach Lab metadata: phase, recommended block weeks, goal fit */
 const LABMETA = {
@@ -2900,7 +3126,7 @@ function openMove(id){
       <div class="thumbs"><div><div class="tstage" id="thS"></div><b>${A("Start","البداية")}</b></div><div><div class="tstage" id="thE"></div><b>${A("Peak","الذروة")}</b></div></div>
       <div class="scroll" id="phaseChips"></div>
       <div class="row" style="margin-bottom:12px"><button id="pp">${reduce?A("Play","تشغيل"):A("Pause","إيقاف")}</button><label class="sr" for="spd">${A("Speed","السرعة")}</label><select id="spd" style="max-width:150px"><option value="0.5">${A("Slow","بطيء")}</option><option value="1" selected>${A("Normal","عادي")}</option><option value="1.6">${A("Fast","سريع")}</option></select></div>`
-      : `<div class="note gold">${A("No animation for this one yet. Use the written plan and the video search below. We will add more movements in the next update.","لا يوجد رسم متحرك لهذا التمرين بعد. استخدم الخطة المكتوبة والبحث عن الفيديو أدناه. سنضيف حركات أكثر في التحديث القادم.")}</div>`}
+      : `<div class="note gold">${A("Real photos of the start and finish are shown above. Follow the written steps and use the video search below.","صور حقيقية لوضع البداية والنهاية أعلاه. اتبع الخطوات المكتوبة وابحث عن الفيديو أدناه.")}</div>`}
     <div class="card"><h3>${A("Plan the start","خطّط للبداية")}</h3><p>${esc(ex.start)}</p></div>
     <div class="card"><h3>${A("Movement plan","خطة الحركة")}</h3><ol class="plan">${ex.steps.map(s => `<li><span>${esc(s)}</span></li>`).join("")}</ol></div>
     <div class="grid g2"><div class="card"><h3>${A("Cues","تلميحات")}</h3><ul class="clean">${ex.cues.map(c => `<li>${esc(c)}</li>`).join("")}</ul></div>
@@ -3003,6 +3229,7 @@ function progCards(){
   ${PROGRAMS.map((p,ix) => { const v = p.lv[lvl], act = cur === p.id, blocked = kids && p.heavy, lower = order[lvl] < order[p.rec];
     return `<div class="card coach prog ${act?"active":""}"><div class="tagline">${esc(isAr() ? p.tagAr : p.tag)}</div><h3>${esc(isAr() ? p.ar : p.n)} ${ix===0 ? `<span class="pill t1">${A("FEATURED","مميز")}</span>` : ""} ${p.rec===lvl ? `<span class="pill t2">${A("best for your level","الأنسب لمستواك")}</span>` : ""}</h3>
     <p>${esc(isAr() ? p.bioAr : p.bio)}</p>
+    ${p.src ? `<p class="mini" style="margin:4px 0"><span class="pill ${p.kind==='doc'?'t2':'t1'}">${p.kind==='doc'?A('PUBLISHED ROUTINE','روتين منشور'):p.kind==='part'?A('PUBLISHED STRUCTURE','بنية منشورة'):A('BUILT ON HIS PRINCIPLES','مبني على مبادئه')}</span> ${esc(isAr() ? p.srcAr : p.src)}</p>` : ""}
     <p class="mini" style="margin:6px 0"><b style="color:var(--gold)">${A("For you ("+names[lvl]+"):","لك ("+names[lvl]+"):")}</b> ${esc(isAr() ? v.descAr : v.desc)} ${lower ? A("This style is made for stronger lifters, so you get the gentle version.","هذا الأسلوب لمتدربين أقوى، لذلك تحصل على النسخة اللطيفة.") : ""}</p>
     ${typeof cxDetails === "function" ? cxDetails(p) : ""}
     <details><summary class="mini" style="cursor:pointer">${A("How it works","كيف يعمل")}</summary><ul class="clean" style="margin-top:6px">${(isAr() ? p.howAr : p.how).map(x => `<li>${esc(x)}</li>`).join("")}</ul></details>
