@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kraytous Spartan</title>
-<meta name="ks-build" content="1798476698">
+<meta name="ks-build" content="1798523188">
 <script>
 /* Live update check (only inside the installed app shell): newest version is fetched from GitHub and used at the next open. */
 window.addEventListener('load', function(){ if (!window.__ksShell) return; setTimeout(function(){
@@ -1663,6 +1663,11 @@ function coachFit(){
     const dl = order[p.level] - order[pr.rec]; s += dl === 0 ? 3 : dl > 0 ? 1 : -2; if (dl === 0) reasons.push(A("made for your level","مصمم لمستواك"));
     const dd = Math.abs(v.days.length === 3 && v.alt ? 3 : v.wd.length - p.days); s += dd === 0 ? 2 : dd === 1 ? 1 : 0; if (dd === 0) reasons.push(A("fits your "+p.days+" days","يناسب أيامك الـ "+p.days));
     if (p.equip === "home" && pr.heavy) s -= 3; if (p.age < 18 && pr.heavy) s -= 5; if (p.age < 16 && pr.heavy) s -= 20;
+    if (pr.heavy && ((p.inj||[]).some(k => k === "back" || k === "knee" || k === "shoulder" || k === "hip"))) { s -= 4; }
+    if (pr.heavy && (hasCond("heart") || hasCond("bp") || hasCond("preg"))) s -= 8;
+    if (pr.heavy && p.age >= 50) s -= 3;
+    if (m.ph === "intensity" && NUT && NUT.cls === "high") s -= 1;
+    if (!pr.heavy && (p.inj||[]).length && (m.fit[goal]||0) >= 2) { s += 1; reasons.push(A("easier on your injury","أخف على إصابتك")); }
     const tried = analyze(store.get("ks_hist", []), allBlocks(), Date.now()).filter(x => x.id === pr.id && x.score != null);
     if (tried.length){ const best = Math.max(...tried.map(x => x.score)); s += (best-50)/12; if (best >= 65) reasons.push(A("worked well for you before","نجح معك سابقاً")); }
     return {pr, s, reasons};
@@ -1826,7 +1831,7 @@ function slRir(tag, wk){
   if (tag === "F" || tag === "H" || tag === "HS") r = 0;
   else if (tag === "T" || tag === "W") r = 1;
   else if (tag === "P5" || tag === "L" || tag === "M") r = 2;
-  if (youth()) r = Math.max(r, 2);
+  if (careful()) r = Math.max(r, hasCond("preg") ? 3 : 2);
   if (wk === 5) r = 4;
   return r;
 }
@@ -2278,21 +2283,51 @@ let PLAN = null, NUT = null;
 const state = {tab:"camp", week:1, day:0, filter:"All", q:"", menu:"A", meals:4, modal:null, fig:null};
 
 /* ---------- calculations ---------- */
+/* body: body-fat class from the body-fat % when known, else from BMI */
+function bodyInfo(p){
+  const bmi = p.w / Math.pow(p.h/100, 2), bf = p.bf > 0 ? +p.bf : null, f = p.sex === "f";
+  const lbm = bf ? p.w*(1-bf/100) : null;
+  let cls = "mid";
+  if (bf){ cls = bf < (f?17:10) ? "vlean" : bf < (f?22:15) ? "lean" : bf >= (f?35:28) ? "high" : bf >= (f?30:22) ? "above" : "mid"; }
+  else { cls = bmi < 18.5 ? "vlean" : bmi >= 32 ? "high" : bmi >= 28 ? "above" : "mid"; }
+  // weight that needs protein and fat: lean mass when known; above BMI 27 the extra kilos are mostly fat, so use the weight at BMI 27
+  const refW = bf ? Math.min(p.w, lbm/(1-(f?0.25:0.15))) : (bmi > 27 ? 27*Math.pow(p.h/100,2) : p.w);
+  return {bmi, bf, lbm, cls, refW};
+}
+const hasInj = k => !!(PROFILE && (PROFILE.inj||[]).includes(k));
+const hasCond = k => !!(PROFILE && (PROFILE.cond||[]).includes(k));
+const careful = () => youth() || hasCond("heart") || hasCond("bp") || hasCond("preg");
 function calcNutrition(p){
-  const bmr = 10*p.w + 6.25*p.h - 5*p.age + (p.sex === "m" ? 5 : -161);
+  const B = bodyInfo(p), notes = [];
+  // resting energy: Katch-McArdle (uses lean mass) when body fat is known, otherwise Mifflin-St Jeor
+  const bmr = B.lbm ? 370 + 21.6*B.lbm : 10*p.w + 6.25*p.h - 5*p.age + (p.sex === "m" ? 5 : -161);
   const pal = {3:1.35,4:1.45,5:1.55,6:1.65}[p.days] + ({low:0,mid:0.05,high:0.15}[p.act] || 0);
   const tdee = bmr * pal;
-  const mult = {muscle:1.10, strength:1.05, fatloss:0.80, recomp:1.0}[p.goal];
+  let goal = p.goal;
+  // goal checks against the player's body
+  if (hasCond("preg")){ if (goal === "fatloss") notes.push(A("Pregnancy: no calorie cut. Eat at maintenance and follow your doctor.","الحمل: لا تخفيض للسعرات. كُلي بقدر الحاجة واتبعي طبيبك.")); goal = "recomp"; }
+  if (goal === "fatloss" && B.cls === "vlean"){ goal = "recomp"; notes.push(A("Your weight or body fat is already low, so the plan does not cut calories. It keeps you at maintenance to build shape. Ask your coach before dieting.","وزنك أو نسبة الدهون عندك منخفضة أصلاً، لذلك لا تخفض الخطة السعرات. تبقيك على سعرات الثبات لبناء الشكل. اسأل مدربك قبل أي حمية.")); }
+  if (goal === "muscle" && B.cls === "high") notes.push(A("Body fat is high for a bulk. The plan uses a small surplus only. Many coaches would lose fat first, then build: think about the fat-loss or recomposition target.","نسبة الدهون عالية للتضخيم. الخطة تستخدم زيادة صغيرة فقط. كثير من المدربين يبدؤون بحرق الدهون ثم البناء: فكّر بهدف حرق الدهون أو إعادة التشكيل."));
+  const mult = goal === "fatloss" ? (B.cls === "high" ? 0.75 : B.cls === "lean" ? 0.87 : 0.80)
+    : goal === "muscle" ? (B.cls === "high" ? 1.03 : B.cls === "above" ? 1.05 : p.level === "b" ? 1.10 : 1.07)
+    : goal === "strength" ? (B.cls === "high" ? 1.0 : 1.05) : 1.0;
   let kcal = Math.max(tdee*mult, bmr*1.05);
-  if (p.age < 18 && p.goal === "fatloss") kcal = Math.max(tdee*0.92, bmr*1.1);
-  const pg = {muscle:1.9, strength:1.8, fatloss:2.2, recomp:2.0}[p.goal];
-  const protein = Math.round(p.w*pg);
-  let fat = Math.round(p.w*0.9);
+  if (p.age < 18 && goal === "fatloss") kcal = Math.max(tdee*0.92, bmr*1.1);
+  // protein: per kg of lean mass when known (higher in a diet), else per kg of the reference weight
+  const protein = Math.round(B.lbm ? B.lbm*({muscle:2.3, strength:2.2, fatloss:(B.cls==="lean"?2.7:2.4), recomp:2.4}[goal]) : B.refW*({muscle:1.9, strength:1.8, fatloss:2.2, recomp:2.0}[goal]));
+  let fat = Math.round(B.refW*0.9);
+  if (fat*9 < kcal*0.2) fat = Math.round(kcal*0.2/9);
   let carbs = Math.round((kcal - protein*4 - fat*9)/4);
-  if (carbs < p.w*2){ fat = Math.round(p.w*0.7); carbs = Math.round((kcal - protein*4 - fat*9)/4); }
-  const bmi = p.w / Math.pow(p.h/100, 2);
-  const rate = isAr() ? {muscle: p.level==="b" ? "+0.25 إلى 0.5 كغم أسبوعياً" : "+0.1 إلى 0.25 كغم أسبوعياً", strength:"+0.1 إلى 0.25 كغم أسبوعياً", fatloss:`-${(p.w*0.005).toFixed(1)} إلى -${(p.w*0.01).toFixed(1)} كغم أسبوعياً`, recomp:"الوزن ثابت تقريباً والخصر يصغر"}[p.goal] : {muscle: p.level==="b" ? "+0.25 to 0.5 kg per week" : "+0.1 to 0.25 kg per week", strength:"+0.1 to 0.25 kg per week", fatloss:`-${(p.w*0.005).toFixed(1)} to -${(p.w*0.01).toFixed(1)} kg per week`, recomp:"weight about stable, waist shrinking"}[p.goal];
-  return {bmr:Math.round(bmr), tdee:Math.round(tdee), kcal:Math.round(kcal/10)*10, protein, fat, carbs, bmi, water:+(p.w*0.035).toFixed(1), rate};
+  if (carbs < B.refW*2){ fat = Math.max(Math.round(B.refW*0.6), Math.round(kcal*0.2/9)); carbs = Math.round((kcal - protein*4 - fat*9)/4); }
+  if (hasCond("diabetes")) notes.push(A("Diabetes: spread carbs across the day, keep most around training, and check your sugar before and after training. Follow your doctor's targets first.","السكري: وزّع الكاربوهيدرات على اليوم واجعل أغلبها حول التمرين، وافحص السكر قبل التمرين وبعده. أهداف طبيبك أولاً."));
+  const f = p.sex === "f", ar = isAr();
+  const gain = p.level === "b" ? (f ? [0.1,0.25] : [0.25,0.5]) : (f ? [0.05,0.15] : [0.1,0.25]);
+  const lossPct = B.cls === "high" ? [0.007,0.01] : B.cls === "lean" ? [0.003,0.006] : [0.005,0.008];
+  const rate = {muscle: (ar ? `+${gain[0]} إلى ${gain[1]} كغم أسبوعياً` : `+${gain[0]} to ${gain[1]} kg per week`),
+    strength: ar ? "+0.1 إلى 0.25 كغم أسبوعياً" : "+0.1 to 0.25 kg per week",
+    fatloss: ar ? `-${(p.w*lossPct[0]).toFixed(1)} إلى -${(p.w*lossPct[1]).toFixed(1)} كغم أسبوعياً` : `-${(p.w*lossPct[0]).toFixed(1)} to -${(p.w*lossPct[1]).toFixed(1)} kg per week`,
+    recomp: ar ? "الوزن ثابت تقريباً والخصر يصغر" : "weight about stable, waist shrinking"}[goal];
+  return {bmr:Math.round(bmr), tdee:Math.round(tdee), kcal:Math.round(kcal/10)*10, protein, fat, carbs, bmi:B.bmi, bf:B.bf, lbm:B.lbm, cls:B.cls, goal, notes, water:+(Math.min(p.w, B.refW*1.1)*0.035).toFixed(1), rate};
 }
 
 function setsFor(p, tp, week, main){
@@ -2315,8 +2350,23 @@ function restFor(p, ex, main){
   if (p.goal === "strength") return main ? "4 min" : "2 min";
   return p.goal === "fatloss" ? "90 s" : "2 to 3 min";
 }
+/* injury swaps: the move that loads the sore area is replaced by a friendlier one (gym first, home second) */
+const INJ_SWAP = {
+  back:{deadlift:["hipthrust","glutebridge"], rdl:["legcurl","glutebridge"], dbrdl:["glutebridge","glutebridge"], row:["seatedrow","dbrow"], squat:["legpress","goblet"], hlr:["plank","plank"], hiit:["cardioz2","cardioz2"]},
+  knee:{squat:["legpress","glutebridge"], goblet:["glutebridge","glutebridge"], lunge:["hipthrust","glutebridge"], bss:["hipthrust","glutebridge"], legext:["legcurl","glutebridge"], hiit:["cardioz2","cardioz2"]},
+  shoulder:{ohp:["latraise","latraise"], dbohp:["latraise","latraise"], bench:["dbbench","dbfloor"], dips:["pushdown","ohext"], pullup:["pulldown","dbrow"], skull:["pushdown","ohext"]},
+  elbow:{skull:["pushdown","pushdown"], ohext:["pushdown","pushdown"], curl:["hammer","hammer"], dips:["pushdown","pushup"]},
+  hip:{squat:["legpress","glutebridge"], bss:["legpress","glutebridge"], lunge:["legpress","glutebridge"], deadlift:["rdl","dbrdl"], hiit:["cardioz2","cardioz2"]},
+  ankle:{lunge:["legpress","glutebridge"], bss:["legpress","glutebridge"], hiit:["cardioz2","cardioz2"]}
+};
+function injSwap(id, equip){
+  const inj = (PROFILE && PROFILE.inj) || []; let e = id;
+  for (let k = 0; k < 3; k++){ let moved = false; inj.forEach(a => { const m = INJ_SWAP[a] && INJ_SWAP[a][e]; if (m){ e = m[equip === "home" ? 1 : 0]; moved = true; } }); if (!moved) break; }
+  return e;
+}
 function resolveEx(id, equip, used){
   let e = equip === "home" && HOME[id] ? HOME[id] : id;
+  e = injSwap(e, equip);
   if (used.has(e)){ const alt = {goblet:"bss",dbrdl:"glutebridge",dbfloor:"pushup",dbrow:"pullup",ohext:"latraise",latraise:"curl"}[e]; e = alt && !used.has(alt) ? alt : e; }
   used.add(e); return e;
 }
@@ -2411,7 +2461,7 @@ function effortLine(wk){
 }
 function rirFor(week){
   const r = WEEK_PLAN[week-1].rir;
-  if (youth() && (r === "0" || r === "1")) return "2";
+  if (careful() && (r === "0" || r === "1")) return hasCond("preg") ? "3" : "2";
   return r;
 }
 
@@ -2471,7 +2521,10 @@ function go(tab){
 }
 
 function renderEnlist(){
-  const p = PROFILE || {name:"",age:25,sex:"m",h:178,w:75,goal:"muscle",level:"b",days:4,equip:"gym",time:"18:00",act:"mid"};
+  const p = Object.assign({inj:[], cond:[], bf:""}, PROFILE || {name:"",age:25,sex:"m",h:178,w:75,goal:"muscle",level:"b",days:4,equip:"gym",time:"18:00",act:"mid"});
+  const INJ_L = [["back",A("Lower back","أسفل الظهر")],["knee",A("Knee","الركبة")],["shoulder",A("Shoulder","الكتف")],["elbow",A("Elbow / wrist","الكوع / الرسغ")],["neck",A("Neck","الرقبة")],["hip",A("Hip","الورك")],["ankle",A("Ankle","الكاحل")]];
+  const COND_L = [["bp",A("High blood pressure","ضغط الدم المرتفع")],["heart",A("Heart condition","مشكلة في القلب")],["diabetes",A("Diabetes","السكري")],["asthma",A("Asthma","الربو")],["preg",A("Pregnant","حامل")]];
+  const chk = (name, list, sel) => `<div class="row" style="flex-wrap:wrap;gap:6px">${list.map(([k,l]) => `<label class="chip" style="display:inline-flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" name="${name}" value="${k}"${sel.includes(k)?" checked":""}> ${l}</label>`).join("")}</div>`;
   $("#t-enlist").innerHTML = `
   <h2>${A("Enlist","التجنيد")}</h2>
   <p class="sub">${A("Tell us who you are. The plan, supplements and meals are built from these numbers.","عرّفنا بنفسك. الخطة والمكملات والوجبات تُبنى من هذه الأرقام.")}</p>
@@ -2501,6 +2554,10 @@ function renderEnlist(){
       <option value="low"${p.act==="low"?" selected":""}>${A("Low (desk job, little walking)","منخفض (عمل مكتبي، مشي قليل)")}</option>
       <option value="mid"${p.act==="mid"?" selected":""}>${A("Medium (on your feet part of the day)","متوسط (واقف جزءاً من اليوم)")}</option>
       <option value="high"${p.act==="high"?" selected":""}>${A("High (physical job)","عالٍ (عمل بدني)")}</option></select></div>
+    <div class="field"><label for="pf-bf">${A("Body fat % (optional, from a gym scale or your coach)","نسبة الدهون % (اختياري، من ميزان النادي أو مدربك)")}</label><input id="pf-bf" type="number" inputmode="decimal" min="3" max="60" step="0.1" value="${esc(p.bf || "")}" placeholder="${A("Leave empty if you do not know","اتركه فارغاً إذا لا تعرف")}"></div>
+    <div class="field"><label>${A("Injuries or pain (the plan swaps the moves that load them)","إصابات أو آلام (الخطة تستبدل التمارين التي تضغط عليها)")}</label>${chk("pf-inj", INJ_L, p.inj || [])}</div>
+    <div class="field"><label>${A("Health notes (makes the plan and supplements safer)","ملاحظات صحية (تجعل الخطة والمكملات أكثر أماناً)")}</label>${chk("pf-cond", COND_L, p.cond || [])}</div>
+    <div class="field"><label for="pf-note">${A("Anything else your coach should know (optional)","أي شيء آخر يجب أن يعرفه مدربك (اختياري)")}</label><input id="pf-note" maxlength="120" value="${esc(p.note || "")}" placeholder="${A("e.g. old surgery, medicine you take","مثلاً: عملية سابقة، دواء تتناوله")}"></div>
     <p id="pf-err" class="note" style="display:none"></p>
     <button class="primary" type="submit" style="width:100%">${A("Forge my plan","اصنع خطتي")}</button>
   </form>
@@ -2508,10 +2565,13 @@ function renderEnlist(){
   $("#pf").onsubmit = e => {
     e.preventDefault();
     const v = id => $("#"+id).value;
-    const q = {name:v("pf-name").trim() || A("Warrior","محارب"), age:+v("pf-age"), sex:v("pf-sex"), h:+v("pf-h"), w:+v("pf-w"), goal:v("pf-goal"), level:v("pf-level"), days:+v("pf-days"), equip:v("pf-equip"), time:v("pf-time") || "18:00", act:v("pf-act")};
+    const q = {name:v("pf-name").trim() || A("Warrior","محارب"), age:+v("pf-age"), sex:v("pf-sex"), h:+v("pf-h"), w:+v("pf-w"), goal:v("pf-goal"), level:v("pf-level"), days:+v("pf-days"), equip:v("pf-equip"), time:v("pf-time") || "18:00", act:v("pf-act"),
+      bf: v("pf-bf") ? +v("pf-bf") : "", inj:[...document.querySelectorAll('input[name="pf-inj"]:checked')].map(x => x.value), cond:[...document.querySelectorAll('input[name="pf-cond"]:checked')].map(x => x.value), note: v("pf-note").trim()};
+    if (q.sex === "m") q.cond = q.cond.filter(c => c !== "preg");
     const err = [];
     if (!(q.age >= 12 && q.age <= 80)) err.push(A("Age must be between 12 and 80.","العمر يجب أن يكون بين 12 و80."));
     if (!(q.h >= 120 && q.h <= 220)) err.push(A("Height must be between 120 and 220 cm.","الطول يجب أن يكون بين 120 و220 سم."));
+    if (q.bf !== "" && !(q.bf >= 3 && q.bf <= 60)) err.push(A("Body fat must be between 3 and 60 %, or empty.","نسبة الدهون يجب أن تكون بين 3 و60 %، أو فارغة."));
     if (!(q.w >= 35 && q.w <= 200)) err.push(A("Weight must be between 35 and 200 kg.","الوزن يجب أن يكون بين 35 و200 كغم."));
     const box = $("#pf-err");
     if (err.length){ box.style.display = "block"; box.textContent = err.join(" "); return; }
@@ -2522,7 +2582,7 @@ function renderEnlist(){
   };
 }
 
-function bmiLabel(b){ return b < 18.5 ? A("under","نحيف") : b < 25 ? A("normal","طبيعي") : b < 30 ? A("over (muscle can inflate this)","زائد (العضل قد يرفعه)") : A("high","مرتفع"); }
+function bmiLabel(b){ if (NUT && NUT.bf != null && b >= 25 && (NUT.cls === "lean" || NUT.cls === "mid" || NUT.cls === "vlean")) return A("high from muscle, body fat is fine","مرتفع بسبب العضل، والدهون طبيعية"); return b < 18.5 ? A("under","نحيف") : b < 25 ? A("normal","طبيعي") : b < 30 ? A("over (muscle can inflate this)","زائد (العضل قد يرفعه)") : A("high","مرتفع"); }
 function todaySession(){
   const wd = new Date().getDay(), wk = currentWeek(), list = dayList(wk), idx = PLAN.weekdays.indexOf(wd);
   return {wk, idx, day: idx >= 0 ? list[idx] : null};
@@ -2545,6 +2605,7 @@ function renderCamp(){
     <div class="stat"><b>${n.kcal}</b><span>${A("kcal / day","سعرة / يوم")}</span></div>
     <div class="stat"><b>${n.protein} ${A("g","غم")}</b><span>${A("protein","بروتين")}</span></div>
     <div class="stat"><b>${n.bmi.toFixed(1)}</b><span>${A("BMI","كتلة الجسم")} · ${bmiLabel(n.bmi)}</span></div>
+    ${n.bf != null ? `<div class="stat"><b>${(+n.bf).toFixed(1)}%</b><span>${A("Body fat","نسبة الدهون")} · ${({vlean:A("very lean","نحيف جداً"),lean:A("lean","رشيق"),mid:A("average","متوسط"),above:A("above average","فوق المتوسط"),high:A("high","مرتفع")})[n.cls]}</span></div><div class="stat"><b>${n.lbm.toFixed(1)}</b><span>${A("Lean mass (kg)","الكتلة الصافية (كغم)")}</span></div>` : ""}
   </div>
   ${clockCard()}
   ${safetyNotes()}
@@ -2595,8 +2656,22 @@ function safetyNotes(){
   if (p.age < 16) out.push(A("You are under 16. Train with a coach or an adult, use light loads, and skip supplements. Technique first, no max-effort sets.","عمرك أقل من 16. تدرّب مع مدرب أو شخص بالغ واستخدم أوزاناً خفيفة وتجنب المكملات. الأداء أولاً وبلا مجموعات بأقصى جهد."));
   else if (p.age < 18) out.push(A("Under 18: the plan keeps 2 or more reps in reserve, and the Fuel tab hides caffeine and pre-workouts. Get food first, supplements later, and ask a doctor about creatine.","أقل من 18: الخطة تُبقي تكرارين أو أكثر في الرصيد، وتبويب المكملات يخفي الكافيين والبري ورك أوت. الطعام أولاً والمكملات لاحقاً، واسأل طبيباً عن الكرياتين."));
   if (p.age >= 45) out.push(A("Over 45: warm up longer, and get a medical check if you have not trained for a while.","فوق 45: أطل الإحماء وافحص عند الطبيب إذا لم تتدرب منذ مدة."));
-  if (NUT.bmi >= 30) out.push(A("BMI is high. Start with the first 2 weeks at 3 or more reps in reserve and add walking. A doctor's check is a good idea.","كتلة الجسم مرتفعة. ابدأ أول أسبوعين بـ 3 تكرارات أو أكثر في الرصيد وأضف المشي. فحص الطبيب فكرة جيدة."));
-  if (NUT.bmi < 18.5) out.push(A("BMI is low. Eat first: the calorie target is your most important workout.","كتلة الجسم منخفضة. كُل أولاً: هدف السعرات أهم تمرين لك."));
+  (NUT.notes || []).forEach(t => out.push(t));
+  const IN = {back:A("Lower back: deadlifts, barbell rows and heavy squats are swapped for hip thrusts, supported rows and leg press. Brace hard, no rounding, and stop at any sharp or shooting pain.","أسفل الظهر: استُبدل الديدلفت والتجديف بالبار والسكوات الثقيل بالهيب ثرست والتجديف المسنود والليغ برس. شدّ البطن، لا تقوّس الظهر، وتوقف عند أي ألم حاد أو ممتد."),
+    knee:A("Knee: squats, lunges and leg extensions are swapped for hip-led moves. Use a pain-free range, no jumping, and keep knees in line with toes.","الركبة: استُبدل السكوات والطعنات وتمديد الساق بتمارين يقودها الورك. تمرّن ضمن مدى بلا ألم، بلا قفز، والركبة باتجاه أصابع القدم."),
+    shoulder:A("Shoulder: overhead presses, dips and barbell bench are swapped for lateral raises, dumbbell press and pushdowns. Warm up with face pulls, no behind-the-neck moves.","الكتف: استُبدل الضغط فوق الرأس والمتوازي والبنش بالبار برفرفة جانبية وضغط دمبل وبوش داون. سخّن بالفيس بول، ولا تمارين خلف الرقبة."),
+    elbow:A("Elbow or wrist: skull crushers, overhead extensions and straight curls are swapped for pushdowns and hammer curls. Use wrist wraps and a neutral grip.","الكوع أو الرسغ: استُبدلت السكل كراشر والتمديد فوق الرأس والبايسبس العادي بالبوش داون والهامر. استخدم رباط الرسغ والقبضة المحايدة."),
+    neck:A("Neck: no heavy shrugs, keep the head neutral on every lift, and avoid bar on the neck. Ask your coach to check squat bar position.","الرقبة: بلا شرغ ثقيل، أبقِ الرأس محايداً في كل رفعة، ولا تضع البار على الرقبة. اطلب من مدربك فحص مكان البار في السكوات."),
+    hip:A("Hip: deep squats, lunges and split squats are swapped for leg press and RDLs. Stay in a pain-free depth.","الورك: استُبدل السكوات العميق والطعنات بالليغ برس والديدلفت الروماني. ابقَ في عمق بلا ألم."),
+    ankle:A("Ankle: lunges, split squats and sprints are swapped for leg press and steady cardio. Wear stable shoes.","الكاحل: استُبدلت الطعنات والسبرنت بالليغ برس والكارديو الهادئ. البس حذاءً ثابتاً.")};
+  (p.inj || []).forEach(k => IN[k] && out.push("🩹 " + IN[k]));
+  if ((p.inj || []).length) out.push(A("With an injury: if pain lasts more than 2 weeks, gets worse, or comes with swelling, numbness or weakness, see a doctor or physiotherapist before training that area.","مع الإصابة: إذا استمر الألم أكثر من أسبوعين أو ازداد أو رافقه تورّم أو خدر أو ضعف، راجع طبيباً أو أخصائي علاج طبيعي قبل تمرين تلك المنطقة."));
+  if (hasCond("bp") || hasCond("heart")) out.push(A("Blood pressure or heart: get your doctor's OK first. Breathe out on every rep (never hold your breath), stop 2 or more reps before failure, and skip caffeine and pre-workouts (hidden in Fuel). Stop at chest pain, dizziness or unusual breathlessness.","الضغط أو القلب: خذ موافقة طبيبك أولاً. ازفر مع كل تكرار ولا تحبس النفس، وتوقف قبل الفشل بتكرارين أو أكثر، وتجنب الكافيين والبري ورك أوت (أُخفيت في المكملات). توقف عند ألم الصدر أو الدوخة أو ضيق النفس غير المعتاد."));
+  if (hasCond("asthma")) out.push(A("Asthma: keep your inhaler with you, warm up 10 minutes, and choose steady cardio over sprints on bad days.","الربو: أبقِ البخاخ معك، سخّن 10 دقائق، واختر الكارديو الهادئ بدل السبرنت في الأيام الصعبة."));
+  if (hasCond("preg")) out.push(A("Pregnancy: train only with your doctor's OK. No lying flat on your back after the first months, no heavy straining, keep 3 or more reps in reserve, and no supplements without your doctor.","الحمل: تمرّني فقط بموافقة طبيبك. لا استلقاء على الظهر بعد الأشهر الأولى، ولا شدّ ثقيل، واتركي 3 تكرارات أو أكثر في الرصيد، ولا مكملات بلا طبيبك."));
+  if (NUT.bf == null && NUT.bmi >= 25) out.push(A("Tip: add your body-fat % in Enlist (from a gym scale or your coach). BMI cannot tell muscle from fat, so the plan will be more accurate.","نصيحة: أضف نسبة الدهون في التجنيد (من ميزان النادي أو مدربك). مؤشر كتلة الجسم لا يفرّق بين العضل والدهون، فتصبح الخطة أدق."));
+  if (NUT.bmi >= 30 && !(NUT.bf != null && NUT.cls !== "high" && NUT.cls !== "above")) out.push(A("BMI is high. Start with the first 2 weeks at 3 or more reps in reserve and add walking. A doctor's check is a good idea.","كتلة الجسم مرتفعة. ابدأ أول أسبوعين بـ 3 تكرارات أو أكثر في الرصيد وأضف المشي. فحص الطبيب فكرة جيدة."));
+  if (NUT.bmi < 18.5 && (NUT.bf == null || NUT.cls === "vlean")) out.push(A("BMI is low. Eat first: the calorie target is your most important workout.","كتلة الجسم منخفضة. كُل أولاً: هدف السعرات أهم تمرين لك."));
   if (!out.length) out.push(A("Max effort here means hard, clean sets, not ugly ones. Stop a set when form breaks. Never train through sharp pain.","أقصى جهد هنا يعني مجموعات صعبة ونظيفة لا مشوهة. أوقف المجموعة عند انهيار الأداء. لا تتدرب أبداً مع ألم حاد."));
   return out.map(t => `<p class="note">${t}</p>`).join("");
 }
@@ -2775,7 +2850,8 @@ function closeMove(){
 
 function renderFuel(){
   const p = PROFILE, t = trainMins(), kid = youth();
-  const list = SUPPS.filter(s => !(kid && s.adult));
+  const noStim = kid || hasCond("heart") || hasCond("bp") || hasCond("preg");
+  const list = SUPPS.filter(s => !(noStim && s.adult) && !(hasCond("preg") && s.id === "creatine"));
   const tiers = isAr() ? {1:"مثبتة علمياً",2:"أساسيات مفيدة",3:"اختيارية، أدلة متفاوتة"} : {1:"Proven",2:"Helpful basics",3:"Optional, mixed evidence"};
   const cp = Math.min(5, Math.max(3, Math.round(p.w*0.1*2)/2));
   const line = (time, what) => `<li><b>${time}</b>${what}</li>`;
@@ -2783,10 +2859,11 @@ function renderFuel(){
   const dinnerLine = (t+60 >= 21*60) ? "" : line(hm(dinnerMin), A("Dinner. Include a fat source (olive oil, fish, nuts). Vitamin D3 and omega-3 with it.","العشاء. أضف مصدر دهون (زيت زيتون، سمك، مكسرات). فيتامين D3 وأوميغا 3 معه."));
   $("#t-fuel").innerHTML = `<h2>${A("Fuel","المكملات")}</h2>
   <p class="sub">${A("Food first. Supplements are the last 5%. Doses below are computed for "+p.w+" kg.","الطعام أولاً. المكملات هي آخر 5%. الجرعات أدناه محسوبة لوزن "+p.w+" كغم.")}</p>
+  ${!kid && noStim ? `<p class="note">${A("Because of your health notes (heart, blood pressure or pregnancy), caffeine, pre-workouts and stimulants are hidden. Ask your doctor before any supplement.","بسبب ملاحظاتك الصحية (القلب أو الضغط أو الحمل) أُخفي الكافيين والبري ورك أوت والمنبهات. اسأل طبيبك قبل أي مكمل.")}</p>` : ""}
   ${kid ? `<p class="note">${A("You are under 18, so caffeine, pre-workouts and similar products are hidden. Build the base with food, sleep and training. Talk to a doctor before any creatine.","عمرك أقل من 18، لذلك أُخفيت منتجات الكافيين والبري ورك أوت وما شابهها. ابنِ الأساس بالطعام والنوم والتمرين. استشر طبيباً قبل أي كرياتين.")}</p>` : ""}
   <div class="card hero"><h3>${A("Training day timeline (training at ","جدول يوم التمرين (التمرين الساعة ")}${hm(t)})</h3><ul class="tl">
     ${line(hm(t-120), A("Pre-workout meal: protein + carbs, low fat (see Eat tab).","وجبة قبل التمرين: بروتين + كاربوهيدرات وقليلة الدهن (انظر تبويب الأكل)."))}
-    ${line(hm(t-60), kid ? A("Water and a banana or dates.","ماء وموزة أو تمر.") : A(`Caffeine, if you use it: about ${Math.round(p.w*2)} to ${Math.round(p.w*3)} mg.`,`الكافيين إن كنت تستخدمه: نحو ${Math.round(p.w*2)} إلى ${Math.round(p.w*3)} ملغم.`))}
+    ${line(hm(t-60), noStim ? A("Water and a banana or dates.","ماء وموزة أو تمر.") : A(`Caffeine, if you use it: about ${Math.min(300, Math.round(p.w*2))} to ${Math.min(400, Math.round(p.w*3))} mg.`,`الكافيين إن كنت تستخدمه: نحو ${Math.min(300, Math.round(p.w*2))} إلى ${Math.min(400, Math.round(p.w*3))} ملغم.`))}
     ${line(hm(t), A("Train. Sip water, add a pinch of salt if you sweat a lot.","تمرّن. اشرب الماء على رشفات وأضف رشة ملح إن كنت تتعرق كثيراً."))}
     ${line(hm(t+60), A(`Post-workout meal with ${Math.round(p.w*0.3)} to ${Math.round(p.w*0.4)} g protein. Take creatine here: ${cp} g.`,`وجبة بعد التمرين فيها ${Math.round(p.w*0.3)} إلى ${Math.round(p.w*0.4)} غم بروتين. خذ الكرياتين هنا: ${cp} غم.`))}
     ${dinnerLine}
