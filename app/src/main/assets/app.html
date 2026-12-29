@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kraytous Spartan</title>
-<meta name="ks-build" content="1798524798">
+<meta name="ks-build" content="1798558378">
 <script>
 /* Live update check (only inside the installed app shell): newest version is fetched from GitHub and used at the next open. */
 window.addEventListener('load', function(){ if (!window.__ksShell) return; setTimeout(function(){
@@ -915,17 +915,34 @@ function createFigure(host, exId, opts){
   if (cfg.keys) pat.keys = cfg.keys;
   const keys = pat.keys;
   host.innerHTML = "";
-  const svg = mk("svg", {viewBox:"0 0 260 250", class:"fig", role:"img", "aria-label":"Movement animation"}, host);
+  const fit = (() => {
+    let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+    const sc = (cfg.scene || pat.scene || []).length > 0;
+    keys.forEach(k => { const q = solve(pat, k);
+      [q.H,q.S,q.W,q.kneeN,q.kneeF,q.A,q.A2,q.footN,q.footF,q.elbow,q.head].forEach(p => { const a = SC(p); x0=Math.min(x0,a[0]); x1=Math.max(x1,a[0]); y0=Math.min(y0,a[1]); y1=Math.max(y1,a[1]); });
+      const w = SC(q.W), r = (pat.gear === "bar" ? (pat.barR||15) : 8) + 3; y0=Math.min(y0,w[1]-r); x0=Math.min(x0,w[0]-r); x1=Math.max(x1,w[0]+r); });
+    const padX = sc ? 40 : 34, padT = 22;
+    x0 -= padX; x1 += padX; y0 -= padT; y1 = GROUND + 8;
+    let w = x1-x0, h = y1-y0; const AR = 1.2;
+    if (w/h < AR){ const nw = h*AR; x0 -= (nw-w)/2; w = nw; } else { const nh = w/AR; y0 -= (nh-h); h = nh; }
+    if (x0 < -50){ x0 = -50; w = Math.max(w, 0); }
+    return [x0,y0,w,h];
+  })();
+  const svg = mk("svg", {viewBox:fit.map(F1).join(" "), class:"fig", role:"img", "aria-label":"Movement animation"}, host);
   const defs = mk("defs", {}, svg);
   const gr = (id, c1, c2) => { const g = mk("linearGradient",{id:id+host.id, x1:0,y1:0,x2:0,y2:1},defs); mk("stop",{offset:0,"stop-color":c1},g); mk("stop",{offset:1,"stop-color":c2},g); };
   const uid = host.id || "f";
   const gid = n => `url(#${n}${host.id})`;
   gr("sk", "#cfd3da", "#9ea3ad"); gr("fk", "#a9aeb8", "#7d828d"); gr("ht", "#f06a3e", "#c23a17"); gr("bg", "#ffffff", "#e7e8ec");
-  mk("rect",{x:0,y:0,width:260,height:250,fill:gid("bg")},svg);
-  mk("rect",{x:0,y:GROUND,width:260,height:250-GROUND,fill:"#d9dbe0"},svg);
-  mk("line",{x1:0,y1:GROUND,x2:260,y2:GROUND,stroke:"#b4b7be","stroke-width":1.5},svg);
+  mk("rect",{x:-80,y:-140,width:420,height:390,fill:gid("bg")},svg);
+  mk("rect",{x:-80,y:GROUND,width:420,height:250-GROUND,fill:"#d9dbe0"},svg);
+  mk("line",{x1:-80,y1:GROUND,x2:340,y2:GROUND,stroke:"#b4b7be","stroke-width":1.5},svg);
   const scenes = (cfg.scene || pat.scene || []);
   const eqBack = []; scenes.forEach(n => eqBack.push(drawEquipment(svg, pat, n, defs)));
+  const gTrail = mk("g",{},svg), gGhost = mk("g",{},svg);
+  const trailPts = [];
+  for (let i=0;i<keys.length;i++) for (let j=0;j<12;j++){ const q = solve(pat, mixKey(keys[i], keys[(i+1)%keys.length], ease(j/12))); const w = SC(q.W); trailPts.push(F1(w[0])+","+F1(w[1])); }
+  mk("polygon",{points:trailPts.join(" "),fill:"none",stroke:"#d9a21b","stroke-width":1.6,"stroke-dasharray":"1.5 4","stroke-linecap":"round",opacity:.9},gTrail);
   const shadow = mk("ellipse",{cx:112,cy:GROUND+2,rx:58,ry:5,fill:"rgba(0,0,0,.12)"},svg);
   const gFar = mk("g",{},svg), gBody = mk("g",{},svg), gLeg = mk("g",{},svg), gHot = mk("g",{},svg), gNear = mk("g",{},svg), gHot2 = mk("g",{},svg), gGear = mk("g",{},svg);
   const hl = cfg.hl || [];
@@ -933,6 +950,8 @@ function createFigure(host, exId, opts){
   const cable = mk("line",{stroke:"#7d818b","stroke-width":1.6},gGear);
   cable.style.display = "none";
 
+  const gArrow = mk("g",{},svg);
+  const gLab = mk("g",{},svg);
   const state = {i:0, t:0, playing:!opts.paused, speed:1, hold:0.35, move:1.0};
   function part(parent, d, fill, extra){ return mk("path", Object.assign({d, fill, stroke:C.line, "stroke-width":0.8, "stroke-linejoin":"round"}, extra||{}), parent); }
   function hot(parent, d, far){ return mk("path",{d, fill: far ? "#c9482a" : gid("ht"), stroke:C.hotD, "stroke-width":1, "stroke-linejoin":"round", opacity: far ? .75 : .95}, parent); }
@@ -1020,11 +1039,32 @@ function createFigure(host, exId, opts){
     }
     if (c){ cable.style.display = ""; gGear.appendChild(cable); cable.setAttribute("x1",F1(c[0][0])); cable.setAttribute("y1",F1(c[0][1])); cable.setAttribute("x2",F1(c[1][0])); cable.setAttribute("y2",F1(c[1][1])); }
     else cable.style.display = "none";
+    // ghost of the start pose (dashed gold) so the range of motion is visible
+    gGhost.innerHTML = "";
+    if (opts.static === undefined){
+      const q = solve(pat, keys[0]), gh = (a,b) => mk("line",{x1:F1(a[0]),y1:F1(a[1]),x2:F1(b[0]),y2:F1(b[1]),stroke:"#d9a21b","stroke-width":3,"stroke-linecap":"round","stroke-dasharray":"2 5",opacity:.55},gGhost);
+      const h0 = SC(q.H), s0 = SC(q.S), k0 = SC(q.kneeN), a0 = SC(q.A), e0 = SC(q.elbow), w0 = SC(q.W);
+      gh(h0,s0); gh(h0,k0); gh(k0,a0); gh(s0,e0); gh(e0,w0);
+      mk("circle",{cx:F1(SC(q.head)[0]),cy:F1(SC(q.head)[1]),r:8.5,fill:"none",stroke:"#d9a21b","stroke-width":2,"stroke-dasharray":"2 4",opacity:.55},gGhost);
+    }
+    // direction arrow on the hand / bar, pointing where it is going next
+    gArrow.innerHTML = "";
+    if (opts.static === undefined && opts.dir){
+      const d = opts.dir, l = Math.hypot(d[0],d[1]);
+      if (l > 6){
+        const ux = d[0]/l, uy = d[1]/l, r = (pat.gear === "bar" ? (pat.barR||15) : 8) + 6, L2 = Math.min(30, Math.max(16, l*0.6));
+        const x1 = W[0]+ux*r, y1 = W[1]+uy*r, x2 = x1+ux*L2, y2 = y1+uy*L2, nx2 = -uy, ny2 = ux;
+        mk("line",{x1:F1(x1),y1:F1(y1),x2:F1(x2),y2:F1(y2),stroke:"#e2502b","stroke-width":3.4,"stroke-linecap":"round"},gArrow);
+        mk("path",{d:`M${FP([x2+ux*6,y2+uy*6])}L${FP([x2+nx2*5,y2+ny2*5])}L${FP([x2-nx2*5,y2-ny2*5])}Z`,fill:"#e2502b"},gArrow);
+      }
+    }
   }
+  const dirFor = i => { const a = SC(solve(pat, keys[i % keys.length]).W), b = SC(solve(pat, keys[(i+1) % keys.length]).W); return [b[0]-a[0], b[1]-a[1]]; };
+  opts.dir = dirFor(0);
   const poseAt = (i,t) => mixKey(keys[i % keys.length], keys[(i+1) % keys.length], ease(t));
   const api = {
     state, keys, pattern: cfg.pat,
-    goto(i){ state.i = i; state.t = 0; state.hold = 0.35; render(poseAt(i,0)); opts.onPhase && opts.onPhase(i, keys[i]); },
+    goto(i){ state.i = i; state.t = 0; state.hold = 0.35; opts.dir = dirFor(i); render(poseAt(i,0)); opts.onPhase && opts.onPhase(i, keys[i]); },
     play(){ state.playing = true; }, pause(){ state.playing = false; },
     setSpeed(v){ state.speed = v; },
     destroy(){ cancelAnimationFrame(api.raf); }
@@ -1037,7 +1077,7 @@ function createFigure(host, exId, opts){
       if (state.hold > 0){ state.hold -= dt*state.speed; }
       else {
         state.t += dt*state.speed/state.move;
-        if (state.t >= 1){ state.t = 0; state.i = (state.i+1) % keys.length; state.hold = 0.35; opts.onPhase && opts.onPhase(state.i, keys[state.i]); }
+        if (state.t >= 1){ state.t = 0; state.i = (state.i+1) % keys.length; state.hold = 0.35; opts.dir = dirFor(state.i); opts.onPhase && opts.onPhase(state.i, keys[state.i]); }
       }
       render(poseAt(state.i, state.hold>0 ? 0 : state.t));
     }
