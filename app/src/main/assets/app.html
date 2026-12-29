@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kraytous Spartan</title>
-<meta name="ks-build" content="1798523188">
+<meta name="ks-build" content="1798524798">
 <script>
 /* Live update check (only inside the installed app shell): newest version is fetched from GitHub and used at the next open. */
 window.addEventListener('load', function(){ if (!window.__ksShell) return; setTimeout(function(){
@@ -2976,6 +2976,54 @@ function start(){
 }
 
 start();
+</script>
+<script>
+/* ===== 📝 Trainee notes: small button on every screen; notes are kept on the phone and can be sent to the coach ===== */
+(function(){
+  const KEY = "ks_notes";
+  const ar = () => (typeof isAr === "function" ? isAr() : false);
+  const T = (e, a) => ar() ? a : e;
+  const get = () => { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch(e){ return []; } };
+  const put = l => { try { localStorage.setItem(KEY, JSON.stringify(l)); } catch(e){} };
+  const esc2 = x => String(x == null ? "" : x).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const where = () => { try { const tab = (typeof state !== "undefined" && state.tab) || ""; const names = {camp:T("Camp","المعسكر"), train:T("Train","التمرين"), moves:T("Moves","الحركات"), fuel:T("Fuel","المكملات"), eat:T("Eat","الأكل"), council:T("Coaches","المدربون"), enlist:T("Enlist","التجنيد")};
+      let w = names[tab] || tab; if (tab === "train" && typeof state !== "undefined") w += " · " + T("week ","أسبوع ") + state.week + " · " + T("day ","يوم ") + (state.day + 1); return w; } catch(e){ return ""; } };
+  const btn = document.createElement("button");
+  btn.id = "ksNoteBtn"; btn.type = "button"; btn.setAttribute("aria-label", "Notes");
+  btn.style.cssText = "position:fixed;inset-inline-start:14px;bottom:78px;z-index:60;width:46px;height:46px;border-radius:50%;border:1px solid var(--bronze,#b08d57);background:rgba(14,10,8,.92);color:#efe6d2;font-size:20px;box-shadow:0 4px 14px #000a;cursor:pointer";
+  btn.textContent = "📝";
+  const badge = document.createElement("b"); badge.style.cssText = "position:absolute;top:-4px;inset-inline-end:-4px;background:#e0361b;color:#fff;border-radius:9px;font-size:10px;padding:1px 5px;display:none"; btn.appendChild(badge);
+  const box = document.createElement("div");
+  box.id = "ksNoteBox";
+  box.style.cssText = "position:fixed;inset-inline:10px;bottom:132px;z-index:61;max-width:480px;margin-inline:auto;background:rgba(14,10,8,.97);border:1px solid var(--bronze,#b08d57);border-radius:14px;padding:12px;display:none;max-height:65vh;overflow:auto;box-shadow:0 10px 30px #000c;color:#efe6d2";
+  function count(){ const n = get().filter(x => !x.sent).length; badge.textContent = n; badge.style.display = n ? "block" : "none"; }
+  function render(){
+    const l = get();
+    box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><b>📝 ${T("My notes","ملاحظاتي")}</b><button type="button" id="ksNX" style="background:none;border:0;color:#efe6d2;font-size:18px;cursor:pointer">✕</button></div>
+      <p style="font-size:12px;opacity:.75;margin:4px 0 8px">${T("Write how a move felt, pain, a weight, a question… Send them to your coach so he can adjust your plan.","اكتب كيف شعرت بالحركة، ألم، وزن، سؤال… أرسلها لمدربك ليعدّل خطتك.")}</p>
+      <textarea id="ksNT" rows="3" maxlength="500" style="width:100%;box-sizing:border-box;background:#1a1410;color:#efe6d2;border:1px solid #5a4630;border-radius:10px;padding:8px;font:inherit" placeholder="${T("e.g. shoulder hurts on bench at 60 kg","مثلاً: الكتف يؤلمني في البنش على 60 كغم")}"></textarea>
+      <div style="display:flex;gap:6px;margin-top:6px"><button type="button" id="ksNS" style="flex:1;padding:9px;border-radius:10px;border:1px solid var(--bronze,#b08d57);background:#b08d57;color:#0b0908;font-weight:700;cursor:pointer">${T("Save note","حفظ الملاحظة")}</button>
+        <button type="button" id="ksNW" style="flex:1;padding:9px;border-radius:10px;border:1px solid #25d366;background:transparent;color:#25d366;font-weight:700;cursor:pointer">${T("Send to coach","أرسل للمدرب")}</button></div>
+      <div style="margin-top:10px">${l.length ? l.slice().reverse().map((x, i) => { const k = l.length - 1 - i; return `<div style="border-top:1px dashed #5a4630;padding:6px 0;font-size:13px${x.sent ? ";opacity:.6" : ""}"><div style="display:flex;justify-content:space-between;gap:6px"><span style="font-size:11px;opacity:.75">${esc2(x.d)} · ${esc2(x.w)}${x.sent ? " · ✓ " + T("sent","أُرسلت") : ""}</span><button type="button" data-kd="${k}" style="background:none;border:0;color:#e0361b;cursor:pointer">🗑</button></div><div>${esc2(x.t)}</div></div>`; }).join("") : `<p style="font-size:12px;opacity:.6">${T("No notes yet.","لا توجد ملاحظات بعد.")}</p>`}</div>`;
+    box.querySelector("#ksNX").onclick = () => { box.style.display = "none"; };
+    box.querySelector("#ksNS").onclick = () => { const t = box.querySelector("#ksNT").value.trim(); if (!t) return; const l2 = get(); const d = new Date(); l2.push({t, w: where(), d: d.toISOString().slice(0,10) + " " + d.toTimeString().slice(0,5)}); put(l2); render(); count(); };
+    box.querySelector("#ksNW").onclick = async () => {
+      const typed = box.querySelector("#ksNT").value.trim(); if (typed){ const l2 = get(); const d = new Date(); l2.push({t: typed, w: where(), d: d.toISOString().slice(0,10) + " " + d.toTimeString().slice(0,5)}); put(l2); }
+      const all = get(), todo = all.filter(x => !x.sent); if (!todo.length){ render(); return; }
+      let who = ""; try { const pr = JSON.parse(localStorage.getItem("ks_profile") || "null"); if (pr) who = pr.name + " · " + pr.age + T("y · ","سنة · ") + pr.w + T(" kg"," كغم"); } catch(e){}
+      const text = "📝 Kraytous Spartan — " + who + "\n" + todo.map(x => "• " + x.d + " (" + x.w + "): " + x.t).join("\n");
+      try { if (navigator.share) await navigator.share({text}); else window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank"); }
+      catch(e){ try { window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank"); } catch(_){} }
+      all.forEach(x => { if (!x.sent) x.sent = 1; }); put(all); render(); count();
+    };
+    box.querySelectorAll("[data-kd]").forEach(b => b.onclick = () => { const l2 = get(); l2.splice(+b.dataset.kd, 1); put(l2); render(); count(); });
+  }
+  btn.onclick = () => { if (box.style.display === "block"){ box.style.display = "none"; return; } render(); box.style.display = "block"; setTimeout(() => { const t = box.querySelector("#ksNT"); if (t) t.focus(); }, 50); };
+  function mount(){ if (!document.body) return setTimeout(mount, 300); document.body.appendChild(btn); document.body.appendChild(box); count(); }
+  mount();
+  // only once the player is past the access screen
+  setInterval(() => { let ok = false; try { ok = !!localStorage.getItem("ks_profile"); } catch(e){} const lock = document.querySelector('[style*="z-index:99999"]'); btn.style.display = ok && !(lock && getComputedStyle(lock).display !== "none") ? "block" : "none"; if (btn.style.display === "none") box.style.display = "none"; }, 1500);
+})();
 </script>
 </body>
 </html>
