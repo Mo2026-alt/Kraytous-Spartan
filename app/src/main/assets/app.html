@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kraytous Spartan</title>
-<meta name="ks-build" content="1798558378">
+<meta name="ks-build" content="1798558886">
 <script>
 /* Live update check (only inside the installed app shell): newest version is fetched from GitHub and used at the next open. */
 window.addEventListener('load', function(){ if (!window.__ksShell) return; setTimeout(function(){
@@ -672,6 +672,11 @@ const PAT = {
   {label:"Pull",d:"Elbows go back past the body. Bar to the lower ribs.",A:[112,8],H:[76,70],tor:72,Wr:[-26,-20]},
   {label:"Squeeze",d:"Shoulder blades together for one second.",A:[112,8],H:[76,70],tor:72,Wr:[-33,-14]},
   {label:"Lower",d:"Arms straight again, torso stays still.",A:[112,8],H:[76,70],tor:72,Wr:[-1,-61]}]},
+ dbrow1:{anchor:"H", kp:"front", kp2:"down", ep:"back", epF:"back", gear:"db", head:72, scene:["rowbench"], keys:[
+  {label:"Hang",d:"One knee and the same-side hand on the bench. Back flat, dumbbell hangs straight down, shoulder stretched.",A:[100,8],A2:[66,53],H:[114,98],tor:82,Wr:[-1,-61],Wf:[158,51]},
+  {label:"Row",d:"Pull the elbow up and back past the ribs. The dumbbell travels to your hip. Do not twist.",A:[100,8],A2:[66,53],H:[114,98],tor:82,Wr:[-38,-14],Wf:[158,51]},
+  {label:"Squeeze",d:"Elbow high, shoulder blade squeezed toward the spine. Hold one second.",A:[100,8],A2:[66,53],H:[114,98],tor:82,Wr:[-46,-6],Wf:[158,51]},
+  {label:"Lower",d:"Slowly lower to a full stretch. Keep the back flat the whole time.",A:[100,8],A2:[66,53],H:[114,98],tor:82,Wr:[-20,-44],Wf:[158,51]}]},
  pullup:{anchor:"S", kp:"back", ep:"down", gear:"none", scene:["pullbar"], keys:[
   {label:"Hang",d:"Dead hang, shoulder blades set down.",A:[120,52],S:[129,163],tor:-4,W:[130,224]},
   {label:"Pull",d:"Drive the elbows down toward the ribs.",A:[119,78],S:[128,190],tor:-4,W:[130,224]},
@@ -780,7 +785,7 @@ const ease = t => t*t*(3-2*t);
 function lerpPt(a,b,t){ return a && b ? [lerp(a[0],b[0],t), lerp(a[1],b[1],t)] : (b||a); }
 function mixKey(k0,k1,t){
   return {A:lerpPt(k0.A,k1.A,t), A2:lerpPt(k0.A2||k0.A,k1.A2||k1.A,t), H:lerpPt(k0.H,k1.H,t), S:lerpPt(k0.S,k1.S,t),
-    tor:lerp(k0.tor,k1.tor,t), Wr:lerpPt(k0.Wr,k1.Wr,t), W:lerpPt(k0.W,k1.W,t), Wh:lerpPt(k0.Wh,k1.Wh,t)};
+    tor:lerp(k0.tor,k1.tor,t), Wr:lerpPt(k0.Wr,k1.Wr,t), W:lerpPt(k0.W,k1.W,t), Wh:lerpPt(k0.Wh,k1.Wh,t), Wf:lerpPt(k0.Wf,k1.Wf,t)};
 }
 function solve(pat, p){
   const T = dirA(p.tor);
@@ -791,6 +796,7 @@ function solve(pat, p){
   const legN = ik(H, A, L.thigh, L.shin, pat.kp);
   const legF = ik(H, A2, L.thigh, L.shin, pat.kp2 || pat.kp);
   const arm = ik(S, W, L.ua, L.fa, pat.ep);
+  const farArm = p.Wf ? ik(S, p.Wf, L.ua, L.fa, pat.epF || pat.ep) : null;
   const headAng = pat.head !== undefined ? pat.head : p.tor*0.75;
   const head = add(S, mul(dirA(headAng), L.neck + L.head));
   const foot = (a, knee) => {
@@ -800,7 +806,7 @@ function solve(pat, p){
     if (a[1] > 40) return [a[0] + 14, a[1] - 8];
     return [a[0] + Math.sqrt(Math.max(16, L.foot*L.foot - a[1]*a[1])), 0];
   };
-  return {H, S, W:arm.end, head, kneeN:legN.joint, kneeF:legF.joint, elbow:arm.joint, A, A2, footN:foot(A, legN.joint), footF:foot(A2, legF.joint)};
+  return {H, S, W:arm.end, head, kneeN:legN.joint, kneeF:legF.joint, elbow:arm.joint, farElbow:farArm && farArm.joint, farW:farArm && farArm.end, A, A2, footN:foot(A, legN.joint), footF:foot(A2, legF.joint)};
 }
 
 /* ===== renderer: realistic grey body, red muscle highlights, light-grey equipment ===== */
@@ -839,7 +845,7 @@ function slab(a, b, ra, rb, t0, t1, side){                     // highlight slab
 }
 
 const FRONT_T = {chest:[.45,.93], abs:[.06,.5]}, BACK_T = {lats:[.3,.86], traps:[.8,1.0], lowback:[.04,.34]};
-const PROF_F = [10,9.5,11,14,11.5,6.5], PROF_B = [11.5,9,9.5,12,10,6.5], PROF_T = [0,.2,.45,.7,.9,1];
+const PROF_F = [11,10,12.5,16,13,7], PROF_B = [12.5,10,10.5,14,12,7], PROF_T = [0,.2,.45,.7,.9,1];
 const interp = (arr, t) => { for (let i=0;i<PROF_T.length-1;i++) if (t <= PROF_T[i+1]){ const k=(t-PROF_T[i])/(PROF_T[i+1]-PROF_T[i]); return arr[i]+(arr[i+1]-arr[i])*k; } return arr[arr.length-1]; };
 
 function drawEquipment(svg, pat, sceneName, defs){
@@ -852,6 +858,10 @@ function drawEquipment(svg, pat, sceneName, defs){
     line(40,Y(112),52,Y(112),4,C.fl2); line(150,Y(112),162,Y(112),4,C.fl2);
     rect(28,Y(46),150,10,C.pad,4,C.line); rect(58,Y(36),7,36,C.fl,1); rect(138,Y(36),7,36,C.fl,1);
     rect(46,Y(4),30,4,C.fl2,1); rect(126,Y(4),30,4,C.fl2,1);
+  }
+  if (sceneName === "rowbench"){
+    rect(44,Y(48),126,11,C.pad,5,C.line); rect(62,Y(38),7,38,C.fl,1); rect(146,Y(38),7,38,C.fl,1);
+    rect(50,Y(4),32,4,C.fl2,1); rect(132,Y(4),32,4,C.fl2,1);
   }
   if (sceneName === "incbench"){
     rect(48,Y(50),52,9,C.pad,4,C.line); rect(68,Y(42),7,42,C.fl,1); rect(110,Y(4),1,1,C.fl);
@@ -965,9 +975,10 @@ function createFigure(host, exId, opts){
     const limb = (parent, a,b,ra,rb, fill) => part(parent, capsule(a,b,ra,rb), fill);
     // far leg and far arm (darker)
     const farArmEnd = [W[0]-3, W[1]+1];
-    limb(gFar, H,kF,10,7.2,gid("fk")); limb(gFar, kF,aF,7.2,4.3,gid("fk")); limb(gFar, aF,fF,4.4,3,gid("fk"));
-    const farA = [S[0]-2, S[1]+1];
-    limb(gFar, S,[E[0]-2,E[1]+1],6,4.8,gid("fk")); limb(gFar,[E[0]-2,E[1]+1],farArmEnd,4.8,3.6,gid("fk"));
+    limb(gFar, H,kF,11.4,8,gid("fk")); limb(gFar, kF,aF,8.2,4.5,gid("fk")); limb(gFar, aF,fF,4.4,3,gid("fk"));
+    if (s.farElbow){ const fe = SC(s.farElbow), fw = SC(s.farW);
+      limb(gFar, S,fe,7,5.4,gid("fk")); limb(gFar, fe,fw,5.4,4,gid("fk")); mk("circle",{cx:F1(fw[0]),cy:F1(fw[1]),r:4.4,fill:gid("fk"),stroke:C.line,"stroke-width":0.8},gFar); }
+    else { limb(gFar, S,[E[0]-2,E[1]+1],7,5.4,gid("fk")); limb(gFar,[E[0]-2,E[1]+1],farArmEnd,5.4,4,gid("fk")); }
     // torso
     const ux = (S[0]-H[0]), uy = (S[1]-H[1]), tl = Math.hypot(ux,uy)||1, ax = ux/tl, ay = uy/tl, nx = -ay, ny = ax;   // n = front
     const at = t => [H[0]+ax*tl*t, H[1]+ay*tl*t];
@@ -982,10 +993,22 @@ function createFigure(host, exId, opts){
     mk("path",{d:`M${FP([HD[0]+hnx*9.8,HD[1]+hny*9.8])}L${FP([HD[0]+hnx*13,HD[1]+hny*13+0.8])}L${FP([HD[0]+hnx*9.2+hux*-3,HD[1]+hny*9.2+huy*-3])}Z`,fill:gid("sk"),stroke:C.line,"stroke-width":0.7},gBody);
     // glute
     const gl = [H[0]-nx*7, H[1]-ny*7];
-    mk("circle",{cx:F1(gl[0]),cy:F1(gl[1]),r:11,fill:gid("sk"),stroke:C.line,"stroke-width":0.8},gBody);
+    mk("circle",{cx:F1(gl[0]),cy:F1(gl[1]),r:12,fill:gid("sk"),stroke:C.line,"stroke-width":0.8},gBody);
     // near leg
-    limb(gLeg, H,kN,10.5,7.5,gid("sk")); limb(gLeg, kN,aN,7.5,4.4,gid("sk")); limb(gLeg, aN,fN,4.6,3.2,gid("sk"));
+    limb(gLeg, H,kN,11.8,8.4,gid("sk")); limb(gLeg, kN,aN,8.6,4.6,gid("sk")); limb(gLeg, aN,fN,4.6,3.2,gid("sk"));
     mk("circle",{cx:F1(aN[0]),cy:F1(aN[1]),r:4.4,fill:gid("sk")},gLeg);
+    // muscle definition (soft, always on) and shorts
+    const mus = (parent, d) => mk("path",{d, fill:"rgba(86,92,104,.22)", stroke:"rgba(50,54,62,.38)", "stroke-width":0.7, "stroke-linejoin":"round"}, parent);
+    const lp = (a,b,t) => [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t];
+    mus(gLeg, slab(H,kN,11.8,8.4,0.3,0.92,"front")); mus(gLeg, slab(H,kN,11.8,8.4,0.25,0.9,"back")); mus(gLeg, slab(kN,aN,8.6,4.6,0.06,0.7,"back"));
+    mus(gFar, slab(H,kF,11.4,8,0.3,0.92,"front")); mus(gFar, slab(kF,aF,8.2,4.5,0.06,0.7,"back"));
+    part(gFar, capsule(H, lp(H,kF,.46), 12.2, 11.2), "#26407a"); part(gLeg, capsule(H, lp(H,kN,.46), 12.6, 11.8), "#2f4c92");
+    mk("path",{d:capsule(lp(H,kN,.46), lp(H,kN,.5), 11.8, 11.8), fill:"#22397a"},gLeg);
+    mk("circle",{cx:F1(H[0]),cy:F1(H[1]),r:12.4,fill:"#2f4c92",stroke:C.line,"stroke-width":0.7},gLeg);
+    mus(gNear, slab(S,E,7.8,5.8,0.2,0.9,"front")); mus(gNear, slab(S,E,7.8,5.8,0.15,0.9,"back")); mus(gNear, slab(E,W,5.8,4.2,0.08,0.8,"both"));
+    const dl = (parent,p,q) => mk("path",{d:`M${FP(p)}L${FP(q)}`,stroke:"rgba(50,54,62,.38)","stroke-width":0.9,"stroke-linecap":"round",fill:"none"},parent);
+    [.2,.3,.4].forEach(t => { const c = at(t); dl(gBody, [c[0]+nx*2,c[1]+ny*2], [c[0]+nx*interp(PROF_F,t)*0.8, c[1]+ny*interp(PROF_F,t)*0.8]); });
+    { const c1 = at(.58), c2 = at(.84); mk("path",{d:`M${FP([c1[0]+nx*interp(PROF_F,.58)*.85,c1[1]+ny*interp(PROF_F,.58)*.85])}Q${FP([c1[0]+nx*2,c1[1]+ny*2])} ${FP([c2[0]+nx*interp(PROF_F,.84)*.9,c2[1]+ny*interp(PROF_F,.84)*.9])}`,stroke:"rgba(50,54,62,.4)","stroke-width":1,fill:"none"},gBody); }
     // highlights
     const torsoHot = (t0,t1,side) => {
       const f = [], b = [], N = 5;
@@ -1001,18 +1024,18 @@ function createFigure(host, exId, opts){
     if (has("lowback")) hot(gHot, torsoHot(...BACK_T.lowback,"back"));
     if (has("glute")) hot(gHot, `M${FP([gl[0]+11,gl[1]])}A11 11 0 1 0 ${FP([gl[0]-11,gl[1]])}A11 11 0 1 0 ${FP([gl[0]+11,gl[1]])}Z`);
     const legHot = (a,k,ank,far) => {
-      if (has("quad")) hot(far?gFar:gHot, slab(a,k,10.5,7.5,0.08,0.92,"front"), far);
-      if (has("ham")) hot(far?gFar:gHot, slab(a,k,10.5,7.5,0.1,0.92,"back"), far);
-      if (has("calf")) hot(far?gFar:gHot, slab(k,ank,7.5,4.4,0.08,0.72,"back"), far);
+      if (has("quad")) hot(far?gFar:gHot, slab(a,k,11.8,8.4,0.08,0.92,"front"), far);
+      if (has("ham")) hot(far?gFar:gHot, slab(a,k,11.8,8.4,0.1,0.92,"back"), far);
+      if (has("calf")) hot(far?gFar:gHot, slab(k,ank,8.6,4.6,0.08,0.72,"back"), far);
     };
     legHot(H,kN,aN,false); legHot(H,kF,aF,true);
     // near arm
-    limb(gNear, S,E,6.8,5,gid("sk")); limb(gNear, E,W,5,3.8,gid("sk"));
-    mk("circle",{cx:F1(S[0]),cy:F1(S[1]),r:8.2,fill:gid("sk"),stroke:C.line,"stroke-width":0.8},gNear);
-    if (has("biceps")) hot(gHot2, slab(S,E,6.8,5,0.2,0.9,"front"));
-    if (has("triceps")) hot(gHot2, slab(S,E,6.8,5,0.15,0.9,"back"));
-    if (has("forearm")) hot(gHot2, slab(E,W,5,3.8,0.08,0.8,"both"));
-    if (has("delt")) hot(gHot2, `M${FP([S[0]+8,S[1]])}A8 8 0 1 0 ${FP([S[0]-8,S[1]])}A8 8 0 1 0 ${FP([S[0]+8,S[1]])}Z`);
+    limb(gNear, S,E,7.8,5.8,gid("sk")); limb(gNear, E,W,5.8,4.2,gid("sk"));
+    mk("circle",{cx:F1(S[0]),cy:F1(S[1]),r:9.6,fill:gid("sk"),stroke:C.line,"stroke-width":0.8},gNear);
+    if (has("biceps")) hot(gHot2, slab(S,E,7.8,5.8,0.2,0.9,"front"));
+    if (has("triceps")) hot(gHot2, slab(S,E,7.8,5.8,0.15,0.9,"back"));
+    if (has("forearm")) hot(gHot2, slab(E,W,5.8,4.2,0.08,0.8,"both"));
+    if (has("delt")) hot(gHot2, `M${FP([S[0]+9,S[1]])}A9 9 0 1 0 ${FP([S[0]-9,S[1]])}A9 9 0 1 0 ${FP([S[0]+9,S[1]])}Z`);
     mk("circle",{cx:F1(W[0]),cy:F1(W[1]),r:4.2,fill:gid("sk"),stroke:C.line,"stroke-width":0.8},gNear);
     // equipment in the hands
     const g = pat.gear;
@@ -1115,7 +1138,7 @@ const ANIM = {
  dbohp:{pat:"ohp",over:{gear:"db"},hl:["delt","triceps"]},
  latraise:{pat:"latraise",hl:["delt"]},
  row:{pat:"row",hl:["lats","traps","biceps"]},
- dbrow:{pat:"row",over:{gear:"db"},hl:["lats","traps","biceps"]},
+ dbrow:{pat:"dbrow1",hl:["lats","traps","biceps","delt"]},
  pullup:{pat:"pullup",hl:["lats","biceps"]},
  pulldown:{pat:"pulldown",hl:["lats","biceps"]},
  seatedrow:{pat:"seatedrow",hl:["lats","traps","biceps"]},
@@ -1148,7 +1171,6 @@ const ANIM = {
  hiit:{pat:"run",hl:["quad","ham","calf"]}
 };
 Object.keys(ANIM).forEach(id => { if (typeof EX !== "undefined" && EX[id]) EX[id].pat = ANIM[id].pat; });
-
 </script>
 <script>
 /* ===== Arabic content: exercises, animation phases ===== */
