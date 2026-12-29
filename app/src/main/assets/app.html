@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kraytous Spartan</title>
-<meta name="ks-build" content="1798559158">
+<meta name="ks-build" content="1798559913">
 <script>
 /* Live update check (only inside the installed app shell): newest version is fetched from GitHub and used at the next open. */
 window.addEventListener('load', function(){ if (!window.__ksShell) return; setTimeout(function(){
@@ -1625,6 +1625,24 @@ const mkProg = o => PROGRAMS.push(o);
 })();
 /* order: Hany Rambod stays first, rest in a friendly order */
 (function(){ const o=["rambod","yates","mentzer","arnold","coleman","levrone","cbum","cutler","pakulski","nippard","israetel","schoenfeld","helms","kuba","rippetoe","regpark","wendler","westside","milo"]; PROGRAMS.sort((a,b)=>o.indexOf(a.id)-o.indexOf(b.id)); })();
+/* core work: every coach program gets 2 to 3 abs/core days a week (hanging leg raise + plank) when it has none */
+(function(){
+  PROGRAMS.forEach(p => { ["b","i","a"].forEach(lv => {
+    const v = p.lv && p.lv[lv]; if (!v) return;
+    const days = v.days, has = d => d.rows.some(r => EX[r.id] && EX[r.id].m === "Core");
+    const target = days.length >= 6 ? 3 : 2;
+    let have = days.filter(has).length;
+    if (have >= target) return;
+    const order = [1,3,5,2,4,0].filter(i => i < days.length);
+    for (const i of order){
+      if (have >= target) break;
+      const d = days[i]; if (has(d)) continue;
+      days[i] = Object.assign({}, d, {rows: d.rows.concat([X("hlr",[2,3,3],"10 to 15","60 s"), X("plank",[2,3,3],"40 to 60 s","45 s")])});
+      have = days.filter(has).length;
+    }
+  }); });
+})();
+
 /* Coach Lab metadata: phase, recommended block weeks, goal fit */
 const LABMETA = {
  rambod:{ph:"intensity",wk:[4,8],fit:{muscle:3,strength:1,fatloss:2,recomp:2}, why:"FST-7 is a shock method used in blocks, not all year.", whyAr:"FST-7 أسلوب صدمة يُستخدم في كتل وليس طوال العام."},
