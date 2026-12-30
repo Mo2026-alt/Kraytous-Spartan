@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kraytous Spartan</title>
-<meta name="ks-build" content="1798561419">
+<meta name="ks-build" content="1798604609">
 <script>
 /* Live update check (only inside the installed app shell): newest version is fetched from GitHub and used at the next open. */
 window.addEventListener('load', function(){ if (!window.__ksShell) return; setTimeout(function(){
@@ -1981,6 +1981,110 @@ function coachFit(){
   }).sort((a,b) => b.s - a.s);
 }
 function allBlocks(){ const ph = progHist(), now = Date.now(); return ph.map((b,i) => ({id:b.id, t0:b.t0, t1: i < ph.length-1 ? ph[i+1].t0 : now + DAY})); }
+/* ===== Coach match engine (Dec 2026): uses the trainee's whole profile and body indices ===== */
+const COACH_TRAITS = {
+ /* vol: weekly volume 1-5, hv: heaviness 1-5, rec: recovery demand 1-5, skl: technique demand 1-5,
+    j: joint stress {back,knee,shoulder,hip,elbow}, gym: how much it needs a full gym 0-1, fail: goes to or near failure */
+ rambod:{vol:4,hv:3,rec:4,skl:2,j:{back:2,knee:1,shoulder:2,hip:1,elbow:2},gym:.9,fail:1},
+ yates:{vol:1,hv:5,rec:3,skl:3,j:{back:4,knee:3,shoulder:3,hip:2,elbow:3},gym:1,fail:1},
+ mentzer:{vol:1,hv:5,rec:2,skl:3,j:{back:3,knee:3,shoulder:3,hip:2,elbow:3},gym:1,fail:1},
+ arnold:{vol:5,hv:3,rec:4,skl:3,j:{back:4,knee:3,shoulder:4,hip:2,elbow:3},gym:1,fail:0},
+ coleman:{vol:4,hv:5,rec:5,skl:4,j:{back:5,knee:4,shoulder:4,hip:3,elbow:3},gym:1,fail:0},
+ levrone:{vol:4,hv:4,rec:4,skl:3,j:{back:3,knee:3,shoulder:4,hip:2,elbow:3},gym:1,fail:0},
+ cbum:{vol:4,hv:3,rec:4,skl:3,j:{back:2,knee:2,shoulder:3,hip:2,elbow:2},gym:1,fail:0},
+ cutler:{vol:5,hv:3,rec:4,skl:3,j:{back:3,knee:3,shoulder:3,hip:2,elbow:3},gym:1,fail:0},
+ pakulski:{vol:3,hv:2,rec:3,skl:4,j:{back:1,knee:1,shoulder:2,hip:1,elbow:2},gym:.8,fail:0},
+ nippard:{vol:3,hv:2,rec:3,skl:2,j:{back:2,knee:2,shoulder:2,hip:1,elbow:2},gym:.8,fail:0},
+ israetel:{vol:4,hv:2,rec:3,skl:3,j:{back:2,knee:2,shoulder:2,hip:1,elbow:2},gym:.8,fail:0},
+ schoenfeld:{vol:3,hv:2,rec:2,skl:2,j:{back:2,knee:2,shoulder:2,hip:1,elbow:2},gym:.7,fail:0},
+ helms:{vol:3,hv:3,rec:3,skl:3,j:{back:3,knee:3,shoulder:2,hip:2,elbow:2},gym:.8,fail:0},
+ kuba:{vol:1,hv:3,rec:2,skl:3,j:{back:2,knee:2,shoulder:2,hip:1,elbow:2},gym:.8,fail:.5},
+ rippetoe:{vol:1,hv:4,rec:2,skl:4,j:{back:4,knee:3,shoulder:3,hip:3,elbow:2},gym:1,fail:0},
+ regpark:{vol:2,hv:4,rec:3,skl:3,j:{back:4,knee:3,shoulder:3,hip:3,elbow:2},gym:1,fail:0},
+ wendler:{vol:2,hv:5,rec:3,skl:4,j:{back:4,knee:4,shoulder:4,hip:3,elbow:2},gym:1,fail:0},
+ westside:{vol:3,hv:5,rec:4,skl:5,j:{back:5,knee:4,shoulder:5,hip:4,elbow:4},gym:1,fail:0},
+ milo:{vol:2,hv:2,rec:2,skl:1,j:{back:1,knee:1,shoulder:1,hip:1,elbow:1},gym:.3,fail:0}
+};
+const INJ_JOINT = {back:"back",knee:"knee",shoulder:"shoulder",hip:"hip",elbow:"elbow",neck:"shoulder",ankle:"knee"};
+
+function bodyIndex(p){
+  p = p || PROFILE; const h = (+p.h || 175)/100, w = +p.w || 75, age = +p.age || 25, male = p.sex !== "f";
+  const bmi = w/(h*h);
+  let bf = parseFloat(p.bf), est = false;
+  if (!(bf > 3 && bf < 60)){ bf = Math.max(4, Math.min(50, 1.2*bmi + 0.23*age - 10.8*(male?1:0) - 5.4)); est = true; }
+  const lean = w*(1 - bf/100), ffmi = lean/(h*h) + 6.1*(1.8 - h);
+  const cls = male ? (bf < 10 ? 0 : bf < 15 ? 1 : bf < 21 ? 2 : bf < 26 ? 3 : 4) : (bf < 18 ? 0 : bf < 23 ? 1 : bf < 29 ? 2 : bf < 34 ? 3 : 4);
+  const names = [["very lean","نحيف جداً"],["lean","رشيق"],["average","متوسط"],["high","مرتفع"],["very high","مرتفع جداً"]];
+  return {bmi, bf, est, lean, ffmi, cls, clsName:names[cls], male, age};
+}
+
+function coachFit(){
+  const p = PROFILE, goal = p.goal, order = {b:0,i:1,a:2}, B = bodyIndex(p), inj = p.inj || [], conds = p.cond || [];
+  const hc = k => conds.includes(k), days = +p.days || 4, age = B.age;
+  /* effective goal: body composition can move the target */
+  const goalNotes = []; let gw = {muscle:0,strength:0,fatloss:0,recomp:0}; gw[goal] = 1;
+  if (goal === "muscle" && B.cls >= 3){ gw = {muscle:.4,strength:0,fatloss:.2,recomp:.4}; goalNotes.push(A("Your body fat is high, so plans that build muscle and burn fat together score higher.","دهونك مرتفعة، لذلك تتقدم البرامج التي تبني العضل وتحرق الدهون معاً.")); }
+  if (goal === "fatloss" && B.cls <= 0){ gw = {muscle:.4,strength:0,fatloss:.2,recomp:.4}; goalNotes.push(A("You are already very lean, so cutting more is not advised. Muscle-building plans score higher.","أنت نحيف جداً أصلاً، فلا يُنصح بتنشيف أكثر. برامج بناء العضل تتقدم.")); }
+  if (hc("heart") || hc("bp") || hc("preg") || hc("diabetes")) goalNotes.push(A("Health note: get your doctor's OK before starting any plan, and stop if you feel chest pain, dizziness or unusual pain.","ملاحظة صحية: خذ موافقة طبيبك قبل أي خطة، وتوقف إن شعرت بألم في الصدر أو دوخة أو ألم غير معتاد."));
+  if (goal === "muscle" && B.bmi < 18.5) goalNotes.push(A("Your BMI is low: eat in a surplus and choose lower-volume plans.","مؤشر كتلة جسمك منخفض: كُل بفائض سعرات واختر برامج بحجم أقل."));
+  /* recovery capacity 1-5 */
+  let cap = 3 + (age < 25 ? .5 : age < 35 ? 0 : age < 45 ? -.5 : age < 55 ? -1 : -1.5) + (p.act === "high" ? .5 : p.act === "low" ? -.5 : 0) + (p.level === "a" ? .5 : p.level === "b" ? -.5 : 0);
+  if (hc("bp")) cap -= .7; if (hc("heart")) cap -= 1.5; if (hc("diabetes")) cap -= .2; if (B.bmi >= 32) cap -= .3;
+  return PROGRAMS.map(pr => {
+    const m = pr.meta, tr = COACH_TRAITS[pr.id] || {vol:3,hv:3,rec:3,skl:3,j:{},gym:1,fail:0}, v = pr.lv[p.level], plus = [], warn = []; let block = false;
+    /* 1. goal (30) */
+    const fit = Object.keys(gw).reduce((a,k) => a + gw[k]*(m.fit[k] ?? 1), 0);
+    let g = 30*fit/3; if (fit >= 2.5) plus.push(A("built for your goal","مبني لهدفك"));
+    if (goal === "fatloss" && tr.vol <= 1) g -= 4;
+    /* 2. level (20) */
+    const dl = order[p.level] - order[pr.rec]; let lv = dl === 0 ? 20 : dl > 0 ? (dl === 1 ? 14 : 9) : (dl === -1 ? 8 : 2);
+    if (p.level === "b" && tr.skl >= 4){ lv -= 4; warn.push(A("needs good technique: learn it with a coach first","يحتاج تقنية جيدة: تعلّمه مع مدرب أولاً")); }
+    if (dl === 0) plus.push(A("made for your level","مصمم لمستواك"));
+    /* 3. schedule (15) */
+    const pd = v.days.length === 3 && v.alt ? 3 : v.wd.length, dd = Math.abs(pd - days);
+    let sc = dd === 0 ? 15 : dd === 1 ? 10 : dd === 2 ? 4 : 0;
+    if (pd > days) warn.push(A("needs "+pd+" days a week, you chose "+days,"يحتاج "+pd+" أيام أسبوعياً وأنت اخترت "+days)); else if (dd === 0) plus.push(A("fits your "+days+" days","يناسب أيامك الـ "+days));
+    /* 4. recovery (15) */
+    const gap = tr.rec - cap; let rc = gap <= 0 ? 15 : Math.max(0, 15 - 5*gap);
+    if (gap > .8) warn.push(A("asks for more recovery than your age and routine suggest","يطلب تعافياً أكثر مما يناسب عمرك وروتينك"));
+    else if (gap <= 0 && tr.rec <= 2) plus.push(A("gentle on recovery","لطيف على التعافي"));
+    /* 5. safety (20) */
+    let sf = 20;
+    inj.forEach(k => { const jk = INJ_JOINT[k]; if (!jk) return; const st = (tr.j[jk] || 1); const pen = st >= 4 ? 7 : st === 3 ? 4 : st === 2 ? 1.5 : 0; sf -= pen; if (st >= 4) warn.push(A("hard on your "+k,"قاسٍ على "+k)); else if (st <= 1) plus.push(A("easy on your "+k,"لطيف على "+k)); });
+    if (hc("heart")){ if (tr.fail || tr.hv >= 4){ sf -= 16; block = true; warn.push(A("not advised with a heart condition","لا يُنصح به مع مشكلة القلب")); } else sf -= 4; }
+    if (hc("bp")){ if (tr.fail || tr.hv >= 4){ sf -= 9; warn.push(A("heavy or to-failure work raises blood pressure: ask your doctor","الأوزان الثقيلة أو الفشل ترفع الضغط: استشر طبيبك")); } }
+    if (hc("preg")){ if (tr.hv >= 3 || tr.fail){ sf -= 16; block = true; warn.push(A("not advised during pregnancy","لا يُنصح به أثناء الحمل")); } else sf -= 3; }
+    if (age >= 60 && tr.hv >= 4) sf -= 9; else if (age >= 50 && tr.hv >= 4) sf -= 5; else if (age >= 50 && tr.fail) sf -= 3;
+    if (age < 18 && tr.hv >= 4) sf -= 8;
+    if (age < 16 && pr.heavy){ sf -= 20; block = true; }
+    if (B.bmi >= 35 && (tr.j.knee >= 4 || tr.j.back >= 4)) sf -= 4;
+    if (hc("diabetes") && tr.vol >= 5) sf -= 1;
+    sf = Math.max(0, sf);
+    /* equipment */
+    let eq = 0; if (p.equip === "home"){ eq = -15*tr.gym; if (tr.gym >= .9) warn.push(A("built around gym machines and barbells","مبني على أجهزة الجيم والبار")); else if (tr.gym <= .5) plus.push(A("works at home","يصلح في البيت")); }
+    /* history */
+    let hist = 0; const tried = analyze(store.get("ks_hist", []), allBlocks(), Date.now()).filter(x => x.id === pr.id && x.score != null);
+    if (tried.length){ const best = Math.max(...tried.map(x => x.score)); hist = Math.max(-10, Math.min(10, (best-50)/4)); if (best >= 65) plus.push(A("worked well for you before","نجح معك سابقاً")); else if (best < 40) warn.push(A("did not work well for you before","لم ينجح معك سابقاً")); }
+    let pct = Math.round(g + lv + sc + rc + sf + eq + hist); pct = Math.max(0, Math.min(97, pct));
+    if (block) pct = Math.min(pct, 20);
+    const reasons = plus.slice(0, 3).concat(warn.slice(0, 2).map(w => "⚠ " + w));
+    return {pr, s:pct, pct, reasons, plus, warn, block, parts:{g,lv,sc,rc,sf,eq,hist}, goalNotes};
+  }).sort((a,b) => b.s - a.s);
+}
+
+function matchCard(){
+  const p = PROFILE, B = bodyIndex(p), fit = coachFit(), top = fit.filter(f => !f.block).slice(0,3), notes = fit[0].goalNotes || [];
+  const lvN = LVN()[p.level];
+  const idx = `${A("BMI","مؤشر الكتلة")} <b>${B.bmi.toFixed(1)}</b> · ${A("Body fat","الدهون")} <b>${B.bf.toFixed(0)}%</b>${B.est ? " "+A("(estimated)","(تقديري)") : ""} · ${A("Lean mass","الكتلة الخالية من الدهون")} <b>${B.lean.toFixed(0)} kg</b> · ${A("Body fat level","مستوى الدهون")}: <b>${esc(isAr() ? B.clsName[1] : B.clsName[0])}</b>`;
+  const cur = progId();
+  return `<div class="card hero"><div class="tagline">${A("BEST COACHES FOR YOU","أفضل المدربين لك")}</div>
+    <p class="mini">${A("Chosen from your age, sex, height, weight, body fat, goal, level ("+lvN+"), days, equipment, injuries and health notes.","مختارون حسب عمرك وجنسك وطولك ووزنك ودهونك وهدفك ومستواك ("+lvN+") وأيامك ومعداتك وإصاباتك وملاحظاتك الصحية.")}</p>
+    <p class="mini">${idx}</p>
+    ${notes.map(n => `<p class="note gold">${esc(n)}</p>`).join("")}
+    ${top.map((f,i) => `<div class="match"><div><b>${i+1}. ${esc(isAr()?f.pr.ar:f.pr.n)}</b> <span class="pill ${f.pct>=75?"t2":"t1"}">${f.pct}%</span><div class="mini">${esc(f.reasons.join(" · ") || (isAr()?f.pr.meta.whyAr:f.pr.meta.why))}</div></div>${cur===f.pr.id ? `<span class="pill t1">${A("active","مفعّل")}</span>` : `<button class="primary progOn" data-p="${f.pr.id}">${A("Use","استخدم")}</button>`}</div>`).join("")}
+    <p class="mini" style="margin-top:6px">${A("A match score is a guide, not a prescription. Anyone with pain, a heart or blood-pressure issue, or pregnancy should check with a doctor first.","درجة التوافق إرشاد وليست وصفة. من لديه ألم أو مشكلة قلب أو ضغط أو حمل فليستشر طبيباً أولاً.")}</p></div>`;
+}
+
 /* ---------- cards ---------- */
 function clockCard(){
   const cur = progId() || "own", ph = progHist(), last = ph[ph.length-1], m = metaOf(cur), weeksOn = (Date.now() - last.t0)/WEEK, pct = clamp01(weeksOn/m.wk[1])*100;
@@ -3224,11 +3328,12 @@ function progBanner(small){
 }
 function progCards(){
   const lvl = PROFILE.level, names = LVN(), cur = progId(), kids = PROFILE.age < 16;
-  const order = {b:0,i:1,a:2};
-  return `<div class="card hero progsec"><h3>${A("Coach programs","برامج المدربين")}</h3><p class="mini">${A("Pick a coach and the Train tab switches to his real training style, scaled to your level ("+names[lvl]+"). Your own plan stays saved, switch back any time.","اختر مدرباً فيتحول تبويب التمرين إلى أسلوبه الحقيقي ومضبوطاً على مستواك ("+names[lvl]+"). خطتك تبقى محفوظة وتعود إليها متى شئت.")}</p></div>
+  const order = {b:0,i:1,a:2}, MT = {}; coachFit().forEach(f => MT[f.pr.id] = f);
+  return matchCard() + `<div class="card hero progsec"><h3>${A("Coach programs","برامج المدربين")}</h3><p class="mini">${A("Pick a coach and the Train tab switches to his real training style, scaled to your level ("+names[lvl]+"). Your own plan stays saved, switch back any time.","اختر مدرباً فيتحول تبويب التمرين إلى أسلوبه الحقيقي ومضبوطاً على مستواك ("+names[lvl]+"). خطتك تبقى محفوظة وتعود إليها متى شئت.")}</p></div>
   ${PROGRAMS.map((p,ix) => { const v = p.lv[lvl], act = cur === p.id, blocked = kids && p.heavy, lower = order[lvl] < order[p.rec];
-    return `<div class="card coach prog ${act?"active":""}"><div class="tagline">${esc(isAr() ? p.tagAr : p.tag)}</div><h3>${esc(isAr() ? p.ar : p.n)} ${ix===0 ? `<span class="pill t1">${A("FEATURED","مميز")}</span>` : ""} ${p.rec===lvl ? `<span class="pill t2">${A("best for your level","الأنسب لمستواك")}</span>` : ""}</h3>
+    return `<div class="card coach prog ${act?"active":""}"><div class="tagline">${esc(isAr() ? p.tagAr : p.tag)}</div><h3>${esc(isAr() ? p.ar : p.n)} ${ix===0 ? `<span class="pill t1">${A("FEATURED","مميز")}</span>` : ""} ${p.rec===lvl ? `<span class="pill t2">${A("best for your level","الأنسب لمستواك")}</span>` : ""} ${MT[p.id] ? `<span class="pill ${MT[p.id].pct>=75?"t2":"t1"}">${A("MATCH","توافق")} ${MT[p.id].pct}%</span>` : ""}</h3>
     <p>${esc(isAr() ? p.bioAr : p.bio)}</p>
+    ${MT[p.id] && MT[p.id].warn.length ? `<p class="mini" style="color:#e0a33a;margin:4px 0">⚠ ${esc(MT[p.id].warn.slice(0,2).join(" · "))}</p>` : ""}
     ${p.src ? `<p class="mini" style="margin:4px 0"><span class="pill ${p.kind==='doc'?'t2':'t1'}">${p.kind==='doc'?A('PUBLISHED ROUTINE','روتين منشور'):p.kind==='part'?A('PUBLISHED STRUCTURE','بنية منشورة'):A('BUILT ON HIS PRINCIPLES','مبني على مبادئه')}</span> ${esc(isAr() ? p.srcAr : p.src)}</p>` : ""}
     <p class="mini" style="margin:6px 0"><b style="color:var(--gold)">${A("For you ("+names[lvl]+"):","لك ("+names[lvl]+"):")}</b> ${esc(isAr() ? v.descAr : v.desc)} ${lower ? A("This style is made for stronger lifters, so you get the gentle version.","هذا الأسلوب لمتدربين أقوى، لذلك تحصل على النسخة اللطيفة.") : ""}</p>
     ${typeof cxDetails === "function" ? cxDetails(p) : ""}
