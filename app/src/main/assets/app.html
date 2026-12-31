@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kraytous Spartan</title>
-<meta name="ks-build" content="1798604610">
+<meta name="ks-build" content="1798604611">
 <script>
 /* Live update check (only inside the installed app shell): newest version is fetched from GitHub and used at the next open. */
 window.addEventListener('load', function(){ if (!window.__ksShell) return; setTimeout(function(){
@@ -2220,6 +2220,134 @@ function safetyCard(){
   ];
   return `<details class="card"><summary style="cursor:pointer"><b>${A("Staying safe: performance drugs","السلامة: عقاقير الأداء")}</b></summary><ul class="clean" style="margin-top:8px">${L.map(x => `<li><b>${x[0]}:</b> ${esc(x[1])}</li>`).join("")}</ul><p class="mini">${A("General health information only. It is not medical advice and not a guide to use. Talk to a doctor.","معلومات صحية عامة فقط. ليست نصيحة طبية ولا دليل استخدام. استشر طبيباً.")}</p></details>`;
 }
+/* ===== Cardio per coach: which kind, how long, on which weekday, with a counter ===== */
+const CD_KIND = {
+ walk:{n:["Incline walk","مشي على جهاز مائل"], tip:["Treadmill at 6 to 10% incline, 4 to 5.5 km/h, hands off the rails. You should still be able to speak in sentences.","جهاز المشي بميلان 6 إلى 10% وسرعة 4 إلى 5.5 كم/س دون الإمساك بالمقابض. يجب أن تستطيع الكلام بجمل."]},
+ z2:{n:["Easy bike or jog","دراجة أو جري هادئ"], tip:["Steady pace you could hold for an hour. Nose breathing or short sentences.","وتيرة ثابتة تستطيع الاستمرار عليها ساعة. تنفس بالأنف أو جمل قصيرة."]},
+ row:{n:["Easy rowing machine","جهاز تجديف هادئ"], tip:["Smooth strokes, legs then back then arms, easy pace.","ضربات سلسة: الأرجل ثم الظهر ثم الذراعان بوتيرة هادئة."]},
+ hiit:{int:1, n:["Interval cardio","كارديو فترات"], tip:["Bike, rower or treadmill. Hard means hard but clean form. Easy means fully slow down.","دراجة أو تجديف أو جهاز مشي. الشاق شاق بأداء نظيف. والهادئ تبطئ فيه تماماً."]},
+ hill:{int:1, n:["Hill or sprint intervals","فترات تلال أو عدو"], tip:["Short all-out sprints up a hill or on a bike, then walk back down. Warm up well first.","عدو قصير بأقصى جهد على تل أو دراجة ثم امشِ نزولاً. أحمِ جيداً أولاً."]},
+ gpp:{int:1, n:["Sled, carries or brisk walk","سحب زلاجة أو حمل أو مشي سريع"], tip:["Sled drag, farmer walk or a brisk walk. Work minute then easy minute. Keep it light enough to recover.","سحب زلاجة أو مشي المزارع أو مشي سريع. دقيقة عمل ثم دقيقة هادئة. اجعله خفيفاً بما يكفي للتعافي."]}
+};
+const CD_INT = {hiit:{b:[20,100,6],i:[30,90,8],a:[30,60,10]}, hill:{b:[8,52,6],i:[10,50,8],a:[10,50,10]}, gpp:{b:[45,75,6],i:[60,60,8],a:[60,60,10]}};
+const CD_SCI = ["Evidence-based plan: easy sessions for the heart and recovery, plus one interval session when fat loss is the goal. Kept away from leg days.","خطة مبنية على الأدلة: جلسات هادئة للقلب والتعافي، وجلسة فترات واحدة عند هدف خسارة الدهون. بعيداً عن أيام الأرجل."];
+const CD_STYLE = {
+ rambod:{k:["walk","z2"], n:{muscle:3,fatloss:4,strength:2,recomp:3}, note:["FST-7 leaves you pumped and stretched. Keep cardio easy so it does not eat recovery. Incline walking suits it.","FST-7 يتركك منتفخاً ومشدوداً. أبقِ الكارديو هادئاً كي لا يستهلك التعافي. المشي المائل مناسب له."]},
+ yates:{k:["walk","z2"], n:{muscle:1,fatloss:3,strength:1,recomp:2}, note:["Blood and Guts is short and brutal, so cardio stays light: walking and easy sessions, nothing extra that is hard.","التدريب قصير وقاسٍ لذلك يبقى الكارديو خفيفاً: مشي وجلسات هادئة دون أي جهد إضافي شاق."]},
+ mentzer:{k:["walk"], n:{muscle:0,fatloss:2,strength:0,recomp:0}, note:["Heavy Duty keeps all outside activity low so recovery pays for growth. No extra cardio unless fat loss is the goal, then short easy walks only.","الواجب الثقيل يقلل أي نشاط خارجي ليذهب التعافي للنمو. لا كارديو إضافي إلا لخسارة الدهون وعندها مشي قصير هادئ فقط."]},
+ arnold:{k:["z2","walk","row"], n:{muscle:3,fatloss:4,strength:2,recomp:3}, note:["High-volume training tolerates variety: bike, jog, row or swim at an easy pace, never before legs.","التدريب عالي الحجم يتحمل التنويع: دراجة أو جري أو تجديف أو سباحة بوتيرة هادئة وليس قبل الأرجل."]},
+ coleman:{k:["walk","z2"], n:{muscle:2,fatloss:4,strength:2,recomp:3}, note:["Heavy, high-volume days are taxing. Do cardio easy on off days and keep the legs fresh for squat and press days.","الأيام الثقيلة عالية الحجم مرهقة. اجعل الكارديو هادئاً في أيام الراحة وأبقِ الأرجل منتعشة لأيام السكوات والضغط."]},
+ levrone:{k:["z2","walk"], n:{muscle:3,fatloss:4,strength:2,recomp:3}, note:["Six training days leave little room: easy cardio on the free day and short walks after upper days.","ستة أيام تدريب تترك مساحة قليلة: كارديو هادئ في اليوم الحر ومشي قصير بعد أيام الجزء العلوي."]},
+ cbum:{k:["walk","z2"], n:{muscle:3,fatloss:4,strength:2,recomp:3}, note:["Push-pull-legs with a rest day: incline walking and easy sessions on rest days and after upper days.","دفع وسحب وأرجل مع يوم راحة: مشي مائل وجلسات هادئة في أيام الراحة وبعد أيام الجزء العلوي."]},
+ cutler:{k:["walk","z2"], n:{muscle:2,fatloss:4,strength:2,recomp:3}, note:["Heavy five-day split: cardio stays easy and sits on rest days or after upper-body days.","تقسيم ثقيل لخمسة أيام: يبقى الكارديو هادئاً في أيام الراحة أو بعد أيام الجزء العلوي."]},
+ pakulski:{k:["z2","walk"], note:CD_SCI}, nippard:{k:["z2","walk"], note:CD_SCI}, israetel:{k:["z2","walk"], note:CD_SCI}, schoenfeld:{k:["z2","walk"], note:CD_SCI}, helms:{k:["z2","walk"], note:CD_SCI}, kuba:{k:["z2","walk"], note:CD_SCI},
+ rippetoe:{k:["walk"], n:{muscle:2,fatloss:3,strength:2,recomp:2}, restOnly:1, note:["Strength recovers on food and sleep. Short walks and light conditioning on rest days, never hard cardio before squats or deadlifts.","القوة تتعافى بالأكل والنوم. مشي قصير وتكييف خفيف في أيام الراحة وليس كارديو شاقاً قبل السكوات أو الرفعة الميتة."]},
+ regpark:{k:["walk","z2"], n:{muscle:2,fatloss:3,strength:2,recomp:2}, restOnly:1, note:["Heavy 5x5 days need fresh legs and a full tank. Easy walking or biking on rest days only.","أيام 5x5 الثقيلة تحتاج أرجلاً منتعشة وطاقة كاملة. مشي أو دراجة هادئة في أيام الراحة فقط."]},
+ milo:{k:["walk","z2"], n:{muscle:2,fatloss:3,strength:2,recomp:2}, restOnly:1, note:["Slow steady strength work. Easy walks and bike on rest days keep recovery high.","عمل قوة بطيء ومنتظم. المشي والدراجة الهادئة في أيام الراحة يحافظان على التعافي."]},
+ wendler:{k:["hill","walk"], n:{muscle:2,fatloss:3,strength:2,recomp:2}, restOnly:1, note:["5/3/1 pairs lifting with short sprints, hill work, sled and jump rope. Conditioning stays short and away from squat and deadlift days.","5/3/1 يجمع الرفع مع عدو قصير وتلال وزلاجة وحبل. يبقى التكييف قصيراً وبعيداً عن أيام السكوات والرفعة الميتة."]},
+ westside:{k:["gpp","walk"], n:{muscle:2,fatloss:3,strength:2,recomp:2}, restOnly:1, note:["Westside builds general fitness (GPP) with sled drags, walking and carries on off days, never on max-effort days.","وست سايد يبني اللياقة العامة بسحب الزلاجة والمشي والحمل في أيام الراحة وليس في أيام الجهد الأقصى."]}
+};
+const CD_LEGRX = /^(squat|frontsq|legpress|hack|lunge|bss|rdl|dbrdl|deadlift|hipthrust|powerclean|goblet|legext|legcurl)$/;
+function cdIsLeg(d){
+  const ids = d ? (d.rows ? d.rows.map(r => r.id) : (d.ids || [])) : []; if (!ids.length) return false;
+  const n = ids.filter(id => CD_LEGRX.test(id) || (EX[id] && /^(Quads|Hamstrings|Glutes)$/.test(EX[id].m))).length;
+  return n >= 2 || n / ids.length >= .4;
+}
+function cdPick(list, k){ if (k >= list.length) return list.slice(); const o = []; for (let i = 0; i < k; i++) o.push(list[Math.floor(i * list.length / k + list.length / (2 * k))]); return o; }
+const CD_ORDER = [1,2,3,4,5,6,0];
+function cdPlan(prog, wk){
+  const cx = typeof cxPlan === "function" ? cxPlan(prog) : null; if (!cx) return null;
+  wk = wk || 1;
+  const st = CD_STYLE[prog.id] || {k:["z2","walk"]}, pf = PROFILE, goal = cx.goal, lvl = pf.level || "i", cond = pf.cond || [];
+  const walkOnly = cond.includes("heart") || cond.includes("preg"), noInt = walkOnly || cond.includes("bp") || pf.age >= 50 || pf.age < 16 || wk === 5;
+  let n = st.n && st.n[goal] != null ? st.n[goal] : cx.n;
+  const pl = PLAN && PLAN.prog && PLAN.prog.id === prog.id ? PLAN : buildProgPlan(pf, prog);
+  const wds = pl.weekdays, dayAt = i => { const L = pl === PLAN ? dayList(wk) : pl.days; return L[i % L.length]; };
+  const sched = {}; CD_ORDER.forEach(w => { const i = wds.indexOf(w); sched[w] = {w, day: i >= 0 ? dayAt(i) : null}; sched[w].leg = cdIsLeg(sched[w].day); });
+  const gap = (w, dir) => { for (let s = 1; s <= 7; s++){ if (sched[(w + dir * s + 14) % 7].leg) return s; } return 7; };
+  const rest = CD_ORDER.filter(w => !sched[w].day), extra = CD_ORDER.filter(w => sched[w].day && !sched[w].leg);
+  const kinds = st.k.slice(), wantInt = !noInt && !walkOnly && (kinds.some(k => CD_INT[k]) || cx.hiit);
+  const intKind = kinds.find(k => CD_INT[k]) || "hiit";
+  const steady = kinds.filter(k => !CD_INT[k]); if (!steady.length) steady.push("walk");
+  const cands = rest.concat(st.restOnly ? [] : extra), dist = w => Math.min(gap(w, 1), gap(w, -1));
+  let intW = null;
+  if (wantInt && n > 0){ const ok = cands.filter(w => dist(w) >= (intKind === "gpp" ? 1 : 2)).sort((a, b) => dist(b) - dist(a) || (sched[a].day ? 1 : 0) - (sched[b].day ? 1 : 0)); if (ok.length) intW = ok[0]; }
+  let chosen = intW != null ? [intW] : [];
+  const restLeft = rest.filter(w => w !== intW), extraLeft = st.restOnly ? [] : extra.filter(w => w !== intW), need = n - chosen.length;
+  let more = cdPick(restLeft, need); if (more.length < need) more = more.concat(cdPick(extraLeft, need - more.length));
+  chosen = chosen.concat(more).sort((a, b) => CD_ORDER.indexOf(a) - CD_ORDER.indexOf(b));
+  const out = {}; let si = 0;
+  chosen.forEach(w => {
+    const after = !!sched[w].day, kind = w === intW ? intKind : walkOnly ? "walk" : steady[si++ % steady.length];
+    let m = Math.min(cx.m, after ? 25 : 40); if (walkOnly) m = Math.min(m, 20); if (wk === 5) m = Math.max(15, Math.round(m * .8 / 5) * 5);
+    const s = {kind, w, after, wk, mode: CD_INT[kind] ? "int" : "steady", day: sched[w].day};
+    if (s.mode === "int"){ const c = CD_INT[kind][lvl] || CD_INT[kind].i; s.work = c[0]; s.rest = c[1]; s.rounds = c[2]; s.warm = 180; s.cool = 180; s.total = s.warm + s.cool + s.rounds * (s.work + s.rest); s.min = Math.round(s.total / 60); }
+    else { s.min = m; s.total = m * 60; }
+    out[w] = s;
+  });
+  return {by: out, n: chosen.length, note: st.note ? st.note[isAr() ? 1 : 0] : "", walkOnly, noInt, goal, cx};
+}
+function cdName(s){ return CD_KIND[s.kind].n[isAr() ? 1 : 0]; }
+function cdDesc(s){
+  return s.mode === "int" ? `${cdName(s)}: ${A("3 min warm-up, ","3 دقائق إحماء، ")}${s.rounds} × ${s.work} ${A("s hard / ","ث شاق / ")}${s.rest} ${A("s easy, 3 min cool-down (about "+s.min+" min)","ث هادئ، 3 دقائق تهدئة (نحو "+s.min+" دقيقة)")}` : `${cdName(s)} ${s.min} ${A("min, easy pace","دقيقة بوتيرة هادئة")}`;
+}
+const CD_DAYS = {en:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"], ar:["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"]};
+function cdWeekHtml(prog){
+  let P; try { P = cdPlan(prog, 1); } catch(e){ return ""; } if (!P) return "";
+  const nm = CD_DAYS[isAr() ? "ar" : "en"], ws = CD_ORDER.filter(w => P.by[w]);
+  let h = `<li><b>${A("Cardio","الكارديو")}:</b> ${P.note ? esc(P.note) + " " : ""}`;
+  if (!ws.length) h += A("No extra cardio on this plan. Walk daily for health.","لا كارديو إضافي في هذه الخطة. امشِ يومياً للصحة.") + "</li>";
+  else h += A("Your week ("+ws.length+" "+(ws.length === 1 ? "session" : "sessions")+"):","أسبوعك ("+ws.length+" جلسات):") + `<ul class="clean" style="margin-top:4px">${ws.map(w => `<li><b>${nm[w]}</b>: ${esc(cdDesc(P.by[w]))}, ${P.by[w].after ? A("after lifting","بعد الرفع") : A("rest day","يوم راحة")}</li>`).join("")}</ul>` + (P.walkOnly ? `<span class="mini">${A("Your health notes limit cardio to easy walking. Ask your doctor before more.","ملاحظاتك الصحية تحصر الكارديو بالمشي الهادئ. اسأل طبيبك قبل الزيادة.")}</span>` : P.noInt ? `<span class="mini">${A("No hard intervals for your age or health notes.","لا فترات شاقة بسبب عمرك أو ملاحظاتك الصحية.")}</span>` : "") + "</li>";
+  return h;
+}
+(function(){ const old = cxBody; cxBody = function(p){ let h = old(p); const x = cdWeekHtml(p); if (!x) return h;
+  h = h.replace(/<li><b>(Cardio|الكارديو):<\/b>[\s\S]*?<\/li>/, () => x);
+  return h.replace(/<li>[^<]*(10 minutes of intervals|10 دقائق فترات)[^<]*<\/li>/, ""); }; })();
+/* ---- counter ---- */
+const CDT = {}, CDS = {};
+const cdDoneKey = k => "ks_cdd_" + new Date().toISOString().slice(0, 10) + "_" + k;
+function cdEl(k){ const t = CDT[k] || {acc: 0}; return (t.acc || 0) + (t.run ? Date.now() - t.t0 : 0); }
+function cdPhase(s, sec){
+  if (s.mode !== "int") return {name: A("EASY PACE","وتيرة هادئة"), left: Math.max(0, s.total - sec), cls: "go", r: 0};
+  if (sec < s.warm) return {name: A("WARM UP","إحماء"), left: s.warm - sec, cls: "", r: 0};
+  let t = sec - s.warm; const per = s.work + s.rest;
+  if (t < s.rounds * per){ const r = Math.floor(t / per), u = t - r * per; return u < s.work ? {name: A("HARD","شاق"), left: s.work - u, cls: "go", r: r + 1} : {name: A("EASY","هادئ"), left: per - u, cls: "", r: r + 1}; }
+  return {name: A("COOL DOWN","تهدئة"), left: Math.max(0, s.total - sec), cls: "", r: s.rounds};
+}
+function cdInner(k){
+  const s = CDS[k]; if (!s) return ""; const sec = Math.floor(cdEl(k) / 1000), t = CDT[k] || {}, done = store.get(cdDoneKey(k), false) || sec >= s.total, ph = cdPhase(s, Math.min(sec, s.total));
+  const pct = Math.min(100, Math.round(sec / s.total * 100));
+  return `<div style="text-align:center;margin:8px 0"><div class="big" dir="ltr" style="font-size:2.2rem;${ph.cls === "go" && t.run ? "color:var(--crimson2)" : ""}">${done && sec >= s.total ? A("DONE","تم") : mmss(s.mode === "int" ? ph.left : sec)}</div>
+   <div class="mini" dir="ltr">${s.mode === "int" ? `${esc(ph.name)}${ph.r ? " · " + A("round ","جولة ") + ph.r + "/" + s.rounds : ""} · ${mmss(sec)} / ${mmss(s.total)}` : `${mmss(sec)} / ${mmss(s.total)}`}</div>
+   <div style="height:8px;background:#0003;border-radius:6px;margin:8px 0;overflow:hidden"><div style="height:100%;width:${pct}%;background:var(--crimson2)"></div></div></div>
+   <div class="row" style="justify-content:center"><button data-cda="${t.run ? "pause" : "start"}" data-cdk="${k}">${t.run ? A("Pause","إيقاف مؤقت") : sec > 0 && sec < s.total ? A("Resume","متابعة") : A("Start","ابدأ")}</button><button data-cda="reset" data-cdk="${k}">${A("Reset","إعادة")}</button><button data-cda="done" data-cdk="${k}">${store.get(cdDoneKey(k), false) ? A("Done ✓","تم ✓") : A("Mark done","تم الإنجاز")}</button></div>`;
+}
+function cdCard(s, k){
+  CDS[k] = s; const P = PLAN.prog;
+  return `<div class="card cdCard"><div class="row" style="flex-wrap:nowrap"><span class="num">♥</span><h3>${A("Cardio: ","كارديو: ")}${esc(cdName(s))}</h3></div>
+   <p class="mini">${esc(cdDesc(s))} · ${s.after ? A("after lifting","بعد الرفع") : A("rest-day session","جلسة يوم الراحة")}</p>
+   <p class="mini">${esc(CD_KIND[s.kind].tip[isAr() ? 1 : 0])} ${s.after && s.day && s.mode === "steady" ? A("Do it after the weights, not before.","افعله بعد الأثقال وليس قبلها.") : ""}</p>
+   ${s.mode === "steady" ? `<p class="mini">${A("Target heart rate about ","النبض المستهدف نحو ")}${Math.round((220 - PROFILE.age) * .6)}–${Math.round((220 - PROFILE.age) * .7)} ${A("beats a minute.","نبضة في الدقيقة.")}</p>` : ""}
+   <div class="cdBox" data-cdk="${k}">${cdInner(k)}</div></div>`;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-cda]"); if (!b) return; const k = b.dataset.cdk, a = b.dataset.cda, t = CDT[k] = CDT[k] || {acc: 0};
+  if (a === "start" && !t.run){ t.run = true; t.t0 = Date.now(); if (typeof AC !== "undefined" || true) try { beep(); } catch(_){} }
+  else if (a === "pause" && t.run){ t.acc += Date.now() - t.t0; t.run = false; }
+  else if (a === "reset"){ CDT[k] = {acc: 0}; store.set(cdDoneKey(k), false); }
+  else if (a === "done"){ const v = !store.get(cdDoneKey(k), false); store.set(cdDoneKey(k), v); if (v && t.run){ t.acc += Date.now() - t.t0; t.run = false; } }
+  document.querySelectorAll('.cdBox[data-cdk="' + k + '"]').forEach(el => el.innerHTML = cdInner(k));
+});
+let CD_LAST = {};
+setInterval(() => {
+  document.querySelectorAll(".cdBox").forEach(el => { const k = el.dataset.cdk, t = CDT[k], s = CDS[k]; if (!s || !t || !t.run) return;
+    const sec = Math.floor(cdEl(k) / 1000), ph = cdPhase(s, Math.min(sec, s.total)), tag = ph.name + ph.r;
+    if (CD_LAST[k] !== undefined && CD_LAST[k] !== tag){ try { beep(); } catch(_){} }
+    CD_LAST[k] = tag;
+    if (sec >= s.total){ t.acc = s.total * 1000; t.run = false; store.set(cdDoneKey(k), true); try { beep(); } catch(_){} }
+    el.innerHTML = cdInner(k); });
+}, 500);
+
 /* ===== Smart Load: predicts the next weight for every set from the logged weights and reps ===== */
 const SL = {};
 const slNums = s => (String(s).match(/\d+(?:\.\d+)?/g) || []).map(Number);
@@ -3400,6 +3528,43 @@ function start(){
   go(PROFILE ? (["camp","train","moves","fuel","eat","council"].includes(h) ? h : "camp") : "enlist");
   addEventListener("hashchange", () => { const x = (location.hash || "").slice(1); if (PROFILE && ["camp","train","moves","fuel","eat","council"].includes(x) && x !== state.tab) go(x); });
 }
+/* ---- hook into the day, and the rest-day home card ---- */
+(function(){
+  const oldD = dayExercises;
+  dayExercises = function(day, week){
+    const rows = oldD(day, week); if (!day || !day.prog || !PLAN.prog) return rows;
+    const out = rows.filter(r => !(r.ex && r.ex.id === "cardioz2" && r.cardioNote));
+    try {
+      const L = dayList(week); let i = L.indexOf(day); if (i < 0) i = L.findIndex(d => d.name === day.name && d.title === day.title);
+      const w = i >= 0 ? PLAN.weekdays[i] : -1, P = cdPlan(PLAN.prog, week);
+      if (P && P.by[w]) out.push({ex: EX.cardioz2, main: false, sets: 1, reps: "", rest: "-", cd: P.by[w], cdk: (progId() || "own") + "_" + week + "_" + w});
+    } catch(e){}
+    return out;
+  };
+  const oldC = exCard;
+  exCard = function(r, i, wk){ return r.cd ? cdCard(r.cd, r.cdk) : oldC(r, i, wk); };
+  const oldT = renderTrain;
+  renderTrain = function(){
+    oldT.apply(this, arguments);
+    try {
+      if (!PLAN.prog) return; const wk = state.week, P = cdPlan(PLAN.prog, wk), nm = CD_DAYS[isAr() ? "ar" : "en"]; if (!P) return;
+      const ws = CD_ORDER.filter(w => P.by[w] && !P.by[w].day); const root = document.querySelector("#t-train"); if (!root) return;
+      const all = CD_ORDER.filter(w => P.by[w]);
+      let html = `<div class="card"><h3>${A("Cardio this week","الكارديو هذا الأسبوع")}</h3><p class="mini">${P.note ? esc(P.note) : ""}</p>` + (all.length ? `<ul class="clean">${all.map(w => `<li><b>${nm[w]}</b>: ${esc(cdDesc(P.by[w]))}, ${P.by[w].after ? A("after lifting","بعد الرفع") : A("rest day","يوم راحة")}</li>`).join("")}</ul>` : `<p>${A("No extra cardio on this plan. Walk daily for health.","لا كارديو إضافي في هذه الخطة. امشِ يومياً للصحة.")}</p>`) + `</div>`;
+      html += ws.map(w => `<details class="card"><summary style="cursor:pointer"><b>${nm[w]}</b> · ${esc(cdName(P.by[w]))} ${P.by[w].min} ${A("min","دقيقة")} <span class="mini">(${A("rest day, tap for the counter","يوم راحة، اضغط للعداد")})</span></summary>${cdCard(P.by[w], (progId() || "own") + "_" + wk + "_" + w)}</details>`).join("");
+      root.insertAdjacentHTML("beforeend", html);
+    } catch(e){}
+  };
+  const oldR = renderCamp;
+  renderCamp = function(){
+    oldR.apply(this, arguments);
+    try {
+      const ts = todaySession(); if (ts.day || !PLAN.prog) return;
+      const w = new Date().getDay(), P = cdPlan(PLAN.prog, ts.wk), s = P && P.by[w]; if (!s) return;
+      const h = document.querySelector("#t-camp .hero"); if (h) h.insertAdjacentHTML("afterend", cdCard(s, (progId() || "own") + "_" + ts.wk + "_" + w));
+    } catch(e){}
+  };
+})();
 
 start();
 </script>
