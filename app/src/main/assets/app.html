@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kraytous Spartan</title>
-<meta name="ks-build" content="1798604609">
+<meta name="ks-build" content="1798604610">
 <script>
 /* Live update check (only inside the installed app shell): newest version is fetched from GitHub and used at the next open. */
 window.addEventListener('load', function(){ if (!window.__ksShell) return; setTimeout(function(){
@@ -2229,7 +2229,9 @@ const slW = (e, R, rir) => e / (1 + (R + rir) / 30);
 function slStep(ex){ return /dumbbell/i.test(ex.eq) ? 2 : 2.5; }
 const slRound = (x, st) => Math.max(0, Math.round(x / st) * st);
 const slFmt = x => (Math.round(x * 100) / 100).toString();
-const SL_START = {squat:1,deadlift:1.25,bench:.8,ohp:.5,row:.6,rdl:.9,hipthrust:1,legpress:1.5,pulldown:.6,seatedrow:.6,curl:.25,pushdown:.3,latraise:.08,dbbench:.3,incdb:.27,dbohp:.2,dbrow:.3,hammer:.12,legcurl:.35,legext:.45,skull:.2,calf:1,lunge:.2,bss:.2,facepull:.2,ohext:.2,goblet:.25,dbrdl:.3,dbfloor:.28};
+const SL_START = {squat:1,deadlift:1.25,bench:.8,ohp:.5,row:.6,rdl:.9,hipthrust:1,legpress:1.5,pulldown:.6,seatedrow:.6,curl:.25,pushdown:.3,latraise:.08,dbbench:.3,incdb:.27,dbohp:.2,dbrow:.3,hammer:.12,legcurl:.35,legext:.45,skull:.2,calf:1,lunge:.2,bss:.2,facepull:.2,ohext:.2,goblet:.25,dbrdl:.3,dbfloor:.28, incbar:.65, machpress:.7, pecdeck:.4, crossover:.25, tbar:.5, hack:.9, upright:.3, preacher:.2, cgbench:.65, seatedcalf:.6, cablecrunch:.35, pullover:.2, dbfly:.12, reardelt:.06, powerclean:.5, wrist:.12, frontsq:.75, strarm:.3, shrug:.9};
+const SL_INJ = {back:/^(deadlift|rdl|dbrdl|row|tbar|squat|frontsq|backext|powerclean|hack|shrug|dbrow|seatedrow|goblet)$/, knee:/^(squat|legpress|lunge|bss|hack|legext|frontsq|goblet|legcurl)$/, shoulder:/^(bench|incbar|dbbench|incdb|dbfloor|ohp|dbohp|upright|latraise|dips|machpress|facepull|reardelt)$/, neck:/^(ohp|dbohp|shrug|upright)$/, elbow:/^(skull|curl|hammer|preacher|pushdown|cgbench|ohext|wrist)$/, hip:/^(hipthrust|rdl|dbrdl|squat|lunge|bss|glutebridge|deadlift)$/, ankle:/^(calf|seatedcalf|lunge|squat)$/};
+const slInjHit = id => (PROFILE.inj || []).some(k => SL_INJ[k] && SL_INJ[k].test(id));
 function slSessions(id){
   const pid = progId() || "own", now = Date.now();
   const h = (store.get("ks_hist", []) || []).filter(e => e.id === id && e.w > 0 && e.r > 0 && !(e.p === pid && e.wk === state.week && e.d === state.day && now - e.t < 12*36e5)).sort((a,b) => a.t - b.t), out = [];
@@ -2243,6 +2245,8 @@ function slRir(tag, wk){
   else if (tag === "T" || tag === "W") r = 1;
   else if (tag === "P5" || tag === "L" || tag === "M") r = 2;
   if (careful()) r = Math.max(r, hasCond("preg") ? 3 : 2);
+  if ((PROFILE.cond || []).includes("heart") || (PROFILE.cond || []).includes("bp")) r = Math.max(r, 3);
+  if (PROFILE.age >= 50) r = Math.max(r, 2);
   if (wk === 5) r = 4;
   return r;
 }
@@ -2251,37 +2255,46 @@ function smartLoad(r, wk, saved){
   const ex = r.ex; if (ex.cardio) return null;
   const st = slStep(ex), [lo, hi] = slRange(r.reps), tag = r.tag || "", n = r.sets, rir = slRir(tag, wk), ses = slSessions(ex.id);
   const bw = /^Bodyweight$|Pull-up|Dip bars/.test(ex.eq);
-  let W0, kind, lastW = 0, last = null;
+  let W0, kind, lastW = 0, last = null, E1 = 0;
   if (ses.length){
     last = ses[ses.length-1]; lastW = Math.max.apply(null, last.sets.map(e => e.w));
     if (bw && !lastW) return null;
     const use = ses.slice(-3).reverse(), wt = [.6,.25,.15];
     let num = 0, den = 0; use.forEach((s,i) => { num += wt[i] * Math.max.apply(null, s.sets.map(e => slE1(e.w, e.r))); den += wt[i]; });
-    let e1 = num / den; const gap = (Date.now() - last.t1) / 864e5; if (gap > 21) e1 *= 0.95;
+    let e1 = num / den; E1 = e1; const gap = (Date.now() - last.t1) / 864e5; if (gap > 21) e1 *= 0.95;
     const R = (tag === "T" || tag === "W") ? lo : hi;
     W0 = slW(e1, R, rir);
     const ws = last.sets.filter(e => e.w >= lastW * 0.95), allHit = ws.length && ws.every(e => e.r >= hi), avgR = ws.reduce((a,e) => a + e.r, 0) / (ws.length || 1);
     if (wk === 5){ W0 = Math.min(W0, lastW * 0.9); kind = "deload"; }
     else {
       W0 = Math.max(lastW * 0.9, Math.min(W0, lastW * 1.06));
-      if (allHit && W0 <= lastW) W0 = lastW + st;
-      if (avgR < lo - 1 && W0 > lastW * 0.95) W0 = lastW * 0.95;
+      if (allHit) W0 = Math.max(W0, lastW + st);                       /* every set reached the top of the range: add weight */
+      else if (avgR >= lo - 0.5) W0 = Math.max(W0, lastW);            /* inside the range: keep the weight and chase reps */
+      else if (W0 > lastW * 0.95) W0 = lastW * 0.95;                   /* clearly under the range: a little lighter */
       kind = W0 > lastW + st / 2 ? "up" : W0 < lastW - st / 2 ? "down" : "hold";
     }
     W0 = slRound(W0, st);
   } else {
     const k = SL_START[ex.id]; if (!k || bw) return {hint:true};
+    const BI = bodyIndex(PROFILE), bwE = Math.min(PROFILE.w, BI.lean / 0.8), up = /^(Chest|Back|Shoulders|Biceps|Triceps)$/.test(ex.m), age = PROFILE.age;
     let f = PROFILE.level === "b" ? .6 : PROFILE.level === "a" ? 1.25 : 1;
-    if (PROFILE.sex === "f") f *= .65; if (PROFILE.age < 18) f *= .8; if (PROFILE.age > 50) f *= .85;
-    W0 = slRound(k * PROFILE.w * f * 0.85, st); kind = "start"; if (W0 <= 0) return {hint:true};
+    if (PROFILE.sex === "f") f *= up ? .55 : .7;
+    f *= age < 18 ? .8 : age >= 60 ? .75 : age >= 50 ? .85 : age >= 40 ? .93 : 1;
+    if (slInjHit(ex.id)) f *= .85;
+    E1 = k * bwE * f * 0.85 * 1.4;                                   /* estimated max for this lifter */
+    W0 = slW(E1, Math.min(20, (tag === "T" || tag === "W") ? lo : hi), rir);
+    if (tag === "F") W0 *= .7;
+    W0 = slRound(W0, st); kind = "start"; if (W0 <= 0) return {hint:true};
   }
+  if (tag === "WD" && E1){ W0 = slRound(.55 * E1, st); if (ses.length) kind = W0 > lastW + st / 2 ? "up" : W0 < lastW - st / 2 ? "down" : "hold"; }
   if ((r.occ || 0) > 0) W0 = slRound(W0 * Math.pow(.88, r.occ), st);
+  if (/^Barbell/.test(ex.eq) && !/EZ/.test(ex.eq) && tag !== "M" && tag !== "WD") W0 = Math.max(W0, 20);   /* an empty bar is the lightest barbell load */
   const base = [];
   for (let s = 0; s < n; s++){
     let w = W0;
     if (tag === "T" && s > 0) w = slRound(W0 * .92, st);
     else if (tag === "W" && s > 0) w = slRound(W0 * .9, st);
-    else if (tag === "M"){ const P = wk >= 4 ? [.4,.5,.6] : [[.65,.75,.85],[.7,.8,.9],[.75,.85,.95]][wk-1]; const tm = (ses.length ? W0 * (1 + (hi + rir) / 30) * 0.9 : W0 * 1.25); w = slRound(tm * (P[Math.min(s,2)] * (s > 2 ? .8 : 1)), st); }
+    else if (tag === "M"){ const P = wk >= 4 ? [.4,.5,.6] : [[.65,.75,.85],[.7,.8,.9],[.75,.85,.95]][wk-1]; const tm = E1 * 0.9; w = slRound(tm * (P[Math.min(s,2)] * (s > 2 ? .8 : 1)), st); }
     base.push(w);
   }
   /* adapt to what was just done in this workout */
