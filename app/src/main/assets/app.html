@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kraytous Spartan</title>
-<meta name="ks-build" content="1798604611">
+<meta name="ks-build" content="1798604612">
 <script>
 /* Live update check (only inside the installed app shell): newest version is fetched from GitHub and used at the next open. */
 window.addEventListener('load', function(){ if (!window.__ksShell) return; setTimeout(function(){
@@ -2261,6 +2261,7 @@ function cdPlan(prog, wk){
   const st = CD_STYLE[prog.id] || {k:["z2","walk"]}, pf = PROFILE, goal = cx.goal, lvl = pf.level || "i", cond = pf.cond || [];
   const walkOnly = cond.includes("heart") || cond.includes("preg"), noInt = walkOnly || cond.includes("bp") || pf.age >= 50 || pf.age < 16 || wk === 5;
   let n = st.n && st.n[goal] != null ? st.n[goal] : cx.n;
+  if (pf.aim === "shred") n = Math.max(n, prog.id === "mentzer" || prog.id === "yates" ? 3 : 4); else if (pf.aim === "bulk") n = Math.min(n, 2);
   const pl = PLAN && PLAN.prog && PLAN.prog.id === prog.id ? PLAN : buildProgPlan(pf, prog);
   const wds = pl.weekdays, dayAt = i => { const L = pl === PLAN ? dayList(wk) : pl.days; return L[i % L.length]; };
   const sched = {}; CD_ORDER.forEach(w => { const i = wds.indexOf(w); sched[w] = {w, day: i >= 0 ? dayAt(i) : null}; sched[w].leg = cdIsLeg(sched[w].day); });
@@ -2279,7 +2280,7 @@ function cdPlan(prog, wk){
   const out = {}; let si = 0;
   chosen.forEach(w => {
     const after = !!sched[w].day, kind = w === intW ? intKind : walkOnly ? "walk" : steady[si++ % steady.length];
-    let m = Math.min(cx.m, after ? 25 : 40); if (walkOnly) m = Math.min(m, 20); if (wk === 5) m = Math.max(15, Math.round(m * .8 / 5) * 5);
+    let m = Math.min(cx.m, after ? 25 : 40); if (walkOnly || pf.aim === "bulk") m = Math.min(m, 20); if (wk === 5) m = Math.max(15, Math.round(m * .8 / 5) * 5);
     const s = {kind, w, after, wk, mode: CD_INT[kind] ? "int" : "steady", day: sched[w].day};
     if (s.mode === "int"){ const c = CD_INT[kind][lvl] || CD_INT[kind].i; s.work = c[0]; s.rest = c[1]; s.rounds = c[2]; s.warm = 180; s.cool = 180; s.total = s.warm + s.cool + s.rounds * (s.work + s.rest); s.min = Math.round(s.total / 60); }
     else { s.min = m; s.total = m * 60; }
@@ -3089,10 +3090,14 @@ function renderEnlist(){
       <div class="field"><label for="pf-w">${A("Weight (kg)","الوزن (كغم)")}</label><input id="pf-w" type="number" inputmode="decimal" min="35" max="200" step="0.1" value="${p.w}"></div>
     </div>
     <div class="field"><label for="pf-goal">${A("Target","الهدف")}</label><select id="pf-goal">
-      <option value="muscle"${p.goal==="muscle"?" selected":""}>${A("Build muscle (bodybuilding)","بناء العضلات (كمال أجسام)")}</option>
-      <option value="strength"${p.goal==="strength"?" selected":""}>${A("Get stronger","زيادة القوة")}</option>
-      <option value="fatloss"${p.goal==="fatloss"?" selected":""}>${A("Lose fat, keep muscle","حرق الدهون مع الحفاظ على العضل")}</option>
-      <option value="recomp"${p.goal==="recomp"?" selected":""}>${A("Recomposition (slow and clean)","إعادة تشكيل الجسم (بطيء ونظيف)")}</option></select></div>
+      <option value="muscle"${(p.aim||p.goal)==="muscle"?" selected":""}>${A("Build muscle (bodybuilding)","بناء العضلات (كمال أجسام)")}</option>
+      <option value="bulk"${(p.aim||p.goal)==="bulk"?" selected":""}>${A("Bulk: gain maximum size (off-season)","تضخيم: أقصى حجم (موسم البناء)")}</option>
+      <option value="strength"${(p.aim||p.goal)==="strength"?" selected":""}>${A("Get stronger","زيادة القوة")}</option>
+      <option value="fatloss"${(p.aim||p.goal)==="fatloss"?" selected":""}>${A("Lose fat, keep muscle","حرق الدهون مع الحفاظ على العضل")}</option>
+      <option value="shred"${(p.aim||p.goal)==="shred"?" selected":""}>${A("Shred: get very lean (contest-style cut)","تنشيف: أقصى حدة وجفاف (تنشيف بطولات)")}</option>
+      <option value="recomp"${(p.aim||p.goal)==="recomp"?" selected":""}>${A("Recomposition (slow and clean)","إعادة تشكيل الجسم (بطيء ونظيف)")}</option></select></div>
+    <div class="field"><label for="pf-coach">${A("Your coach (optional)","مدربك (اختياري)")}</label><select id="pf-coach"><option value="auto">${A("Let the app advise me","دع التطبيق ينصحني")}</option>${PROGRAMS.map(x => `<option value="${x.id}"${progId()===x.id?" selected":""}>${esc(isAr() ? x.ar : x.n)}</option>`).join("")}</select>
+      <p class="mini">${A("You can pick your own coach. The app still shows how well each coach fits you, and you can switch any time in the Council tab.","يمكنك اختيار مدربك بنفسك. يبقى التطبيق يعرض مدى ملاءمة كل مدرب لك ويمكنك التغيير في أي وقت من تبويب المجلس.")}</p></div>
     <div class="grid g2">
       <div class="field"><label for="pf-level">${A("Experience","الخبرة")}</label><select id="pf-level">
         <option value="b"${p.level==="b"?" selected":""}>${A("Beginner (&lt;1 yr)","مبتدئ (< سنة)")}</option>
@@ -3117,7 +3122,7 @@ function renderEnlist(){
   $("#pf").onsubmit = e => {
     e.preventDefault();
     const v = id => $("#"+id).value;
-    const q = {name:v("pf-name").trim() || A("Warrior","محارب"), age:+v("pf-age"), sex:v("pf-sex"), h:+v("pf-h"), w:+v("pf-w"), goal:v("pf-goal"), level:v("pf-level"), days:+v("pf-days"), equip:v("pf-equip"), time:v("pf-time") || "18:00", act:v("pf-act"),
+    const q = {name:v("pf-name").trim() || A("Warrior","محارب"), age:+v("pf-age"), sex:v("pf-sex"), h:+v("pf-h"), w:+v("pf-w"), goal:({bulk:"muscle",shred:"fatloss"})[v("pf-goal")] || v("pf-goal"), aim:(v("pf-goal") === "bulk" || v("pf-goal") === "shred") ? v("pf-goal") : "", level:v("pf-level"), days:+v("pf-days"), equip:v("pf-equip"), time:v("pf-time") || "18:00", act:v("pf-act"),
       bf: v("pf-bf") ? +v("pf-bf") : "", inj:[...document.querySelectorAll('input[name="pf-inj"]:checked')].map(x => x.value), cond:[...document.querySelectorAll('input[name="pf-cond"]:checked')].map(x => x.value), note: v("pf-note").trim()};
     if (q.sex === "m") q.cond = q.cond.filter(c => c !== "preg");
     const err = [];
@@ -3129,6 +3134,7 @@ function renderEnlist(){
     if (err.length){ box.style.display = "block"; box.textContent = err.join(" "); return; }
     const first = !PROFILE;
     PROFILE = q; store.set("ks_profile", q);
+    try { const cv = v("pf-coach"); if (cv && cv !== "auto" && PROGRAMS.some(x => x.id === cv) && cv !== progId()){ const ph = progHist(); ph.push({id:cv, t0:Date.now()}); store.set("ks_proghist", ph); store.set("ks_prog", cv); } } catch(e){}
     if (first || !store.get("ks_start", 0)) store.set("ks_start", Date.now());
     boot(); go("camp");
   };
@@ -3164,7 +3170,7 @@ function renderCamp(){
   <div class="card"><h3>${A("The week","الأسبوع")}</h3><div class="scroll">${[1,2,3,4,5,6,0].map(wd => {
       const i = PLAN.weekdays.indexOf(wd), d = i >= 0 ? dayList(ts.wk)[i] : null, names = isAr() ? ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"] : ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
       const today = wd === new Date().getDay();
-      return `<div class="stat" style="min-width:92px;${today?"border-color:var(--crimson2);border-top-color:var(--crimson2)":""}"><span>${names[wd]}${today?A(" · today"," · اليوم"):""}</span><b style="font-size:.95rem;line-height:1.2;margin-top:4px">${d ? esc(DN(d.name)) : A("Rest","راحة")}</b></div>`; }).join("")}</div></div>
+      return `<div class="stat" style="min-width:92px;${today?(d?"border-color:#3ddc84;border-top-color:#3ddc84;box-shadow:0 0 0 2px #3ddc8455,0 0 16px #3ddc8477;background:#3ddc8418":"border-color:#6ea8ff;box-shadow:0 0 10px #6ea8ff55"):""}"><span>${names[wd]}${today?A(" · today"," · اليوم"):""}</span><b style="font-size:.95rem;line-height:1.2;margin-top:4px">${d ? esc(DN(d.name)) : A("Rest","راحة")}</b></div>`; }).join("")}</div></div>
   <div class="card"><h3>${A("Weigh-in","الوزن")}</h3>
     <p class="mini" style="margin-bottom:8px">${esc(wnote)}${avg ? ` ${A("7-day average:","متوسط 7 أيام:")} <b>${avg.toFixed(1)} ${A("kg","كغم")}</b>.` : ""}</p>
     <div class="row"><input id="wIn" type="number" inputmode="decimal" step="0.1" min="30" max="250" placeholder="${A("kg today","كغم اليوم")}" style="max-width:150px"><button id="wAdd">${A("Save","حفظ")}</button></div>
@@ -3241,8 +3247,8 @@ function renderTrain(){
   <div class="scroll" id="wkChips">${WEEK_PLAN.map(w => `<button class="chip ${w.w===wk?"on":""}" data-w="${w.w}">${A("W","أ")}${w.w} <small>${esc(wkInfo(w.w).tag)}</small></button>`).join("")}</div>
   <div class="card"><p><b>${esc(wkInfo(wk).tag)}.</b> ${esc(wkInfo(wk).note)}</p>
     <p class="mini" style="margin-top:6px">${effortLine(wk) ? esc(effortLine(wk)) : `${A("Effort: stop with ","الجهد: توقف وفي رصيدك ")}<b>${rirFor(wk)}</b> ${isAr() ? "تكرارات." : "rep"+(rirFor(wk)==="1"?"":"s")+" in reserve."} ${youth() ? A("Youth setting: never to failure.","إعداد الشباب: لا تصل إلى الفشل أبداً.") : ""}`}${wk===ts.wk?A(" This is your current week."," هذا أسبوعك الحالي."):""}</p></div>
-  <div class="scroll" id="dayChips">${list.map((d,i)=>`<button class="chip ${i===state.day?"on":""}" data-d="${i}">${A("D","ي")}${i+1} <small>${esc(DN(d.name))}</small></button>`).join("")}</div>
-  <div class="card hero"><h3 style="color:var(--bronze)">${A("Day ","اليوم ")}${state.day+1} · ${esc(DT(day.title))}</h3><p>${esc(DN(day.name))}. ${day.prog ? "" : A("Compounds first, then the rest.","التمارين المركبة أولاً ثم الباقي.")}</p></div>
+  <div class="scroll" id="dayChips">${list.map((d,i)=>`<button class="chip ${i===state.day?"on":""}${wk===ts.wk&&i===ts.idx?" today":""}" data-d="${i}" data-tl="${A("TODAY","اليوم")}">${A("D","ي")}${i+1} <small>${esc(DN(d.name))}</small></button>`).join("")}</div>
+  <div class="card hero" ${wk===ts.wk&&state.day===ts.idx?'style="border-color:#3ddc84;box-shadow:0 0 0 2px #3ddc8444,0 0 18px #3ddc8455"':""}><h3 style="color:var(--bronze)">${A("Day ","اليوم ")}${state.day+1} · ${esc(DT(day.title))} ${wk===ts.wk&&state.day===ts.idx?`<span class="pill" style="background:#3ddc84;color:#04210f;border-color:#3ddc84">${A("TODAY","اليوم")}</span>`:""}</h3><p>${esc(DN(day.name))}. ${day.prog ? "" : A("Compounds first, then the rest.","التمارين المركبة أولاً ثم الباقي.")}</p></div>
   <details class="card"><summary style="cursor:pointer"><b>${A("Warm-up (5 to 8 min)","الإحماء (5 إلى 8 دقائق)")}</b></summary><div style="margin-top:8px">${warm}</div></details>
   ${rows.map((r,i) => exCard(r,i,wk)).join("")}
   <div class="card"><h3>${A("Weekly sets this week (direct and half for helper muscles)","مجموعات هذا الأسبوع (مباشرة ونصف للعضلات المساعدة)")}</h3>
@@ -3564,6 +3570,89 @@ function start(){
       const h = document.querySelector("#t-camp .hero"); if (h) h.insertAdjacentHTML("afterend", cdCard(s, (progId() || "own") + "_" + ts.wk + "_" + w));
     } catch(e){}
   };
+})();
+
+/* ===== Aim: Bulk and Shred on top of the four base goals, coach choice next to the advice ===== */
+(function(){
+  const st = document.createElement("style");
+  st.textContent = ".chip.today{border-color:#3ddc84!important;box-shadow:0 0 0 2px #3ddc8466,0 0 14px #3ddc8499;color:#eafff3;position:relative;animation:tdp 2.2s ease-in-out infinite}.chip.today.on{background:#1f7a4d!important}.chip.today::after{content:attr(data-tl);position:absolute;top:-8px;right:6px;font-size:.55rem;background:#3ddc84;color:#04210f;padding:1px 6px;border-radius:8px;font-weight:700;letter-spacing:.06em}#dayChips{padding-top:12px}@keyframes tdp{0%,100%{box-shadow:0 0 0 2px #3ddc8444,0 0 8px #3ddc8466}50%{box-shadow:0 0 0 3px #3ddc8488,0 0 18px #3ddc88cc}}";
+  document.head.appendChild(st);
+  const aimName = a => a === "bulk" ? A("Bulk: gain maximum size","تضخيم: أقصى حجم") : A("Shred: get very lean","تنشيف: أقصى حدة");
+  /* nutrition */
+  const oldNut = calcNutrition;
+  calcNutrition = function(p){
+    const r = oldNut(p), aim = p && p.aim; if (!aim) return r;
+    try {
+      const B = bodyInfo(p), f = p.sex === "f", ar = isAr(), notes = r.notes.slice();
+      let kcal = r.kcal, protein = r.protein, fat = r.fat, carbs = r.carbs, rate = r.rate;
+      if (aim === "bulk" && r.goal === "muscle"){
+        let mult = B.cls === "high" ? 1.05 : B.cls === "above" ? 1.10 : p.level === "b" ? 1.17 : 1.13; if (p.age < 18) mult = Math.min(mult, 1.08);
+        kcal = Math.max(r.tdee * mult, r.bmr * 1.05); fat = Math.round(B.refW * 1.0); carbs = Math.round((kcal - protein * 4 - fat * 9) / 4);
+        const g = p.level === "b" ? (f ? [0.15,0.3] : [0.3,0.6]) : (f ? [0.1,0.2] : [0.2,0.4]);
+        rate = ar ? `+${g[0]} إلى ${g[1]} كغم أسبوعياً` : `+${g[0]} to ${g[1]} kg per week`;
+        notes.push(A("Bulk: eat clearly above maintenance to grow as much as possible. If your waist grows faster than your lifts, cut 150 kcal. Plan 12 to 20 weeks, then a cut or a maintenance block.","تضخيم: كُل فوق احتياجك بوضوح لتنمو أكبر قدر. إن كبر خصرك أسرع من قوتك فاخفض 150 سعرة. خطط لـ 12 إلى 20 أسبوعاً ثم تنشيف أو ثبات."));
+      } else if (aim === "shred" && r.goal === "fatloss" && p.age >= 18){
+        const mult = B.cls === "high" ? 0.72 : B.cls === "lean" ? 0.82 : 0.76;
+        kcal = Math.max(r.tdee * mult, r.bmr * 1.05); protein = B.lbm ? Math.round(B.lbm * (B.cls === "lean" ? 2.9 : 2.6)) : Math.round(B.refW * 2.4);
+        fat = Math.max(Math.round(B.refW * 0.7), Math.round(kcal * 0.2 / 9)); carbs = Math.max(0, Math.round((kcal - protein * 4 - fat * 9) / 4));
+        const lp = B.cls === "lean" ? [0.004,0.007] : [0.008,0.012];
+        rate = ar ? `-${(p.w*lp[0]).toFixed(1)} إلى -${(p.w*lp[1]).toFixed(1)} كغم أسبوعياً` : `-${(p.w*lp[0]).toFixed(1)} to -${(p.w*lp[1]).toFixed(1)} kg per week`;
+        notes.push(A("Shred: a deeper deficit is for 8 to 12 weeks at most. Keep lifting heavy to hold muscle, walk 10,000+ steps, and take a week at maintenance every 4 to 6 weeks. Stop if you feel weak, dizzy or cannot sleep.","تنشيف: العجز الأعمق لمدة 8 إلى 12 أسبوعاً كحد أقصى. واصل الرفع الثقيل للحفاظ على العضل وامشِ 10,000+ خطوة وخذ أسبوعاً على سعرات الثبات كل 4 إلى 6 أسابيع. توقف إن شعرت بضعف أو دوخة أو لم تستطع النوم."));
+        if (B.cls === "lean") notes.push(A("You are already lean: go slowly, expect some strength loss, and keep the cut short.","أنت نحيف أصلاً: اذهب ببطء وتوقع بعض فقدان القوة واجعل التنشيف قصيراً."));
+      } else if (aim === "shred"){
+        notes.push(A("Shredding is not advised for you right now (age, pregnancy or already very low body fat). The plan keeps a safe target instead.","التنشيف غير مناسب لك الآن (العمر أو الحمل أو دهون منخفضة أصلاً). تحتفظ الخطة بهدف آمن بدلاً منه."));
+      }
+      return Object.assign({}, r, {kcal: Math.round(kcal / 10) * 10, protein, fat, carbs, rate, notes});
+    } catch(e){ return r; }
+  };
+  /* coach fit by aim */
+  const oldFit = coachFit;
+  coachFit = function(){
+    const r = oldFit(), aim = PROFILE && PROFILE.aim; if (!aim) return r;
+    try {
+      const B = bodyIndex(PROFILE);
+      if (r[0] && r[0].goalNotes) r[0].goalNotes.push(aim === "bulk" ? A("Aim: Bulk. Plans with more weekly volume and heavy basics score higher.","الهدف: تضخيم. البرامج ذات الحجم الأسبوعي الأعلى والأساسيات الثقيلة تتقدم.") : A("Aim: Shred. Plans that keep heavy work with recoverable volume score higher, because a deficit cuts recovery.","الهدف: تنشيف. البرامج التي تبقي الأوزان الثقيلة بحجم يمكن التعافي منه تتقدم لأن العجز يقلل التعافي."));
+      r.forEach(f => {
+        const tr = COACH_TRAITS[f.pr.id] || {vol:3,hv:3,rec:3}; let d = 0;
+        if (aim === "bulk"){
+          if (tr.vol >= 4){ d += 5; f.plus.unshift(A("high volume for a bulk","حجم عالٍ مناسب للتضخيم")); }
+          if (tr.hv >= 3) d += 2;
+          if (tr.vol <= 1){ d -= 5; f.warn.unshift(A("low total volume: slower size gains in a bulk","حجم كلي قليل: نمو أبطأ في التضخيم")); }
+        } else {
+          if (tr.hv >= 3 && tr.vol <= 4){ d += 5; f.plus.unshift(A("keeps heavy work while dieting","يبقي الأوزان الثقيلة أثناء الحمية")); }
+          if (tr.vol >= 5){ d -= 6; f.warn.unshift(A("very high volume is hard to recover from in a deficit","الحجم العالي جداً يصعب التعافي منه في العجز")); }
+          if (tr.rec <= 2) d += 2;
+          if (B.cls <= 0) d -= 4;
+        }
+        const pt = f.parts || {}; f.raw = (pt.g + pt.lv + pt.sc + pt.rc + pt.sf + pt.eq + pt.hist + d) || f.pct + d; f.pct = Math.max(0, Math.min(97, f.pct + d)); if (f.block) f.pct = Math.min(f.pct, 20); f.s = f.pct;
+        f.reasons = f.plus.slice(0, 3).concat(f.warn.slice(0, 2).map(w => "⚠ " + w));
+      });
+      r.sort((a, b) => (b.block ? -1e3 : 0) + (b.raw != null ? b.raw : b.s) - ((a.block ? -1e3 : 0) + (a.raw != null ? a.raw : a.s)));
+    } catch(e){}
+    return r;
+  };
+  /* own-plan reps when shredding: keep compounds heavy */
+  const oldReps = repsFor;
+  repsFor = function(p, ex, main){ if (p && p.aim === "shred" && !ex.cardio && ex.tp === "c" && ex.id !== "plank") return "6 to 10"; return oldReps(p, ex, main); };
+  /* your coach next to the app's advice */
+  const oldMC = matchCard;
+  matchCard = function(){
+    let h = oldMC(); try {
+      const p = PROFILE, fit = coachFit(), cur = progId(), mine = cur && fit.find(f => f.pr.id === cur), best = fit.find(f => !f.block);
+      let x = p.aim ? `<p class="note gold"><b>${A("Your aim: ","هدفك: ")}${esc(aimName(p.aim))}</b></p>` : "";
+      if (mine){
+        const v = mine.pct >= 75 ? A("great fit","ملاءمة ممتازة") : mine.pct >= 55 ? A("fair fit","ملاءمة مقبولة") : A("weak fit for you","ملاءمة ضعيفة لك");
+        x += `<div class="match" style="border-color:#3ddc84"><div><b>${A("YOUR COACH: ","مدربك: ")}${esc(isAr() ? mine.pr.ar : mine.pr.n)}</b> <span class="pill ${mine.pct >= 75 ? "t2" : "t1"}">${mine.pct}%</span> <span class="mini">${esc(v)}</span><div class="mini">${esc(mine.reasons.join(" · ") || "")}</div>`;
+        if (best && best.pr.id !== cur && best.pct - mine.pct >= 10) x += `<div class="mini" style="margin-top:4px">${A("The app's advice: ","نصيحة التطبيق: ")}<b>${esc(isAr() ? best.pr.ar : best.pr.n)}</b> (${best.pct}%).</div></div><button class="primary progOn" data-p="${best.pr.id}">${A("Switch","بدّل")}</button></div>`;
+        else x += `<div class="mini" style="margin-top:4px">${A("Your choice matches the app's advice. Keep going.","اختيارك يتوافق مع نصيحة التطبيق. واصل.")}</div></div></div>`;
+      } else x += `<p class="mini">${A("You have not picked a coach yet. Choose one below, or tap Use on a match.","لم تختر مدرباً بعد. اختر من القائمة أدناه أو اضغط استخدم على أحد الترشيحات.")}</p>`;
+      const i = h.indexOf('<div class="match">'); const at = i >= 0 ? i : h.lastIndexOf('<p class="mini" style="margin-top:6px">');
+      h = h.slice(0, at) + x + h.slice(at);
+    } catch(e){}
+    return h;
+  };
+  const oldCamp = renderCamp;
+  renderCamp = function(){ oldCamp.apply(this, arguments); try { const ts = todaySession(), h = document.querySelector("#t-camp .hero"); if (ts.day && h){ h.style.borderColor = "#3ddc84"; h.style.boxShadow = "0 0 0 2px #3ddc8455, 0 0 20px #3ddc8466"; h.insertAdjacentHTML("afterbegin", `<p class="mini" style="margin:0 0 6px"><span class="pill" style="background:#3ddc84;color:#04210f;border-color:#3ddc84">${A("TRAINING DAY","يوم تمرين")}</span></p>`); } } catch(e){} };
 })();
 
 start();
